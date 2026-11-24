@@ -13,7 +13,7 @@
 
 ### 手動の取得(Actions → collect → Run workflow)の入力
 
-5 つ(`confirm` / `agents` / `yama_limit` / `yamabiyori_ref` / `publish`)。初期値のまま押すと、山 3 座だけ・棚に残さない。新しい棚にするには `confirm` = `yes-run-live`、`yama_limit` = `all`、`publish` にチェック、の 3 つを変える(`docs/manual-collect.md`)。
+5 つ(`confirm` / `agents` / `yama_limit` / `yamabiyori_ref` / `publish`)。初期値のまま押すと、山 3 座だけ・棚に残さない。新しい棚にするには `confirm` = `yes-run-live`、`yama_limit` = `all`、`publish` にチェック、の 3 つを変える(`docs/revise-20261122-report.md` の「5. main から、全 76 座・publish ありで実行する」)。
 
 ### 過去の所要時間の幅(分かる範囲)
 
