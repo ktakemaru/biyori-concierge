@@ -14,7 +14,7 @@ from collect.hoshibiyori import ranks
 
 from . import shelf as S
 from .common import JST, WEEKDAY_JA, md_label
-from .texts import data_time_label, runs_text
+from .texts import data_time_label, runs_text, time_with_age
 
 # 星の質問とみなす興味の語(schemas/biyori-vocabulary.yaml の note が hoshibiyori の語)
 INTERESTS = ("stars", "milky_way", "astrophotography")
@@ -28,6 +28,7 @@ NEW_LINE_KEYS = ("star_attribution_plain", "star_basis")      # 新しい出力�
 OSM_ORIGINS = ("viewpoint", "curated+viewpoint")
 ATTR_OSM = "地点は © OpenStreetMap contributors(ODbL)、"
 SLOTS = (("evening", "宵"), ("midnight", "夜半"), ("dawn", "明け方"))      # ホシビヨリの highlights の時間帯(スキーマの enum)
+EVENING_END = (22, 0)      # 宵の終わり(ホシビヨリの highlights の「宵」の枠の終わり 22:00。晴れ間が終わる理由の文の言い方だけに使う)
 NOT_VISIBLE_SAY = "今の時期は見えない"
 MODE_FEW = "天の川モードの候補が少ないため、"      # 天の川を聞かれたのに、星空・星座モードの結果で答えるとき
 MODE_TEXT = {"stars": "星は、星空・星座モード(銀河中心の高度・地形を条件にしない)で調べた結果です。",
@@ -105,11 +106,46 @@ def _site_fact(s, night, site, d, rank, origin, B, c):
            "regime": night["forecast_regime"], "rank": rank, "requires_lift_access": site["requires_lift_access"],
            "lat": site["lat"], "lon": site["lon"], "distance_km": round(km, 1), "distance_say": dist, "main_ok": not ng, "main_ng": ng,
            "selected_by": None, "values": values, "near": [], "say": list(dict.fromkeys(say))}
+    end = window_end_cause(s, night)
+    if end:                                     # 晴れ間の時間帯が終わる理由(2026-11-29。理由が分からなければ入れない)
+        out["window_end"] = end
     if "night_rank" in s:                       # その夜の中の順位(新しい出力だけ。無い出力の資料は 1 バイトも変えない)。答えに書かない(rank と同じ)
         out["night_rank"] = s["night_rank"]
     if "origin" in site:                        # 地点の出どころ(新しい出力だけ。ODbL の表示に使う)
         out["origin"] = site["origin"]
     return out
+
+
+def window_end_cause(s, night):
+    """地点の晴れ間の時間帯が終わる理由 → {cause: moon / cloud, at: 終わる時刻, illuminated_pct: 月の輝面(%。moon のときだけ)} か None。
+    - cloud: 晴れ間が、月の無い時間帯より先に終わる(その先は雲の条件を通らない)。
+    - moon: 晴れ間が月の無い時間帯の終わりまで続き、その夜の月の無い時間帯が、月の出(ホシビヨリの moon.up_intervals の始まり)で終わる。
+      輝面はホシビヨリの moon.illuminated_fraction(その夜の値)。無ければ理由を作らない(自分で計算しない)。
+    - 明け方まで続く晴れ間(月の出で終わらない)は None。時刻は地点の値(晴れ間の時間帯の終わりと同じ)。"""
+    ce, we = s.get("clear_end"), s.get("window_end")
+    if not ce or not we or night.get("window_kind") != "moon_free":
+        return None
+    if datetime.fromisoformat(ce) < datetime.fromisoformat(we):
+        return {"cause": "cloud", "at": ce}
+    moon = night.get("moon") or {}
+    starts = {iv.get("start") for iv in moon.get("up_intervals") or []}
+    frac = moon.get("illuminated_fraction")
+    if night.get("window_end") in starts and night.get("window_end") != night.get("dark_end") and isinstance(frac, (int, float)):
+        pct = int(Decimal(str(frac * 100)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        return {"cause": "moon", "at": we, "illuminated_pct": pct}
+    return None
+
+
+def window_end_line(f):
+    """晴れ間が終わる理由の決まった文(星の事実 1 つに 1 つ)。宵(22:00 まで)に終わるなら「宵のうちが狙い目」。"""
+    w, d = f["window_end"], date.fromisoformat(f["date"])
+    at = clock(w["at"], d)
+    head = f"{night_says(d)[1]}の{f['name']}は、"
+    if w["cause"] == "cloud":
+        return f"{head}{at} ごろから雲が広がる見込みです。"
+    t = datetime.fromisoformat(w["at"]).astimezone(JST)
+    when = "宵のうちが狙い目です" if t.date() == d and (t.hour, t.minute) <= EVENING_END else "それまでが狙い目です"
+    return f"{head}{at} ごろに月(輝面{w['illuminated_pct']}%)が出るので、{when}。"
 
 
 def site_key(f, km):
@@ -174,10 +210,21 @@ def objects_index(hl):
     return sorted(names, key=lambda n: (-len(n), n)), sorted(unver - ok)
 
 
-def highlight_facts(hl, d):
+def clip(a, b, window):
+    """時間帯 [a, b](ISO)を window(ISO の組。None なら切らない)に切りそろえる → (始まり, 終わり) か None(重ならない)。"""
+    if not window:
+        return a, b
+    a2 = max(a, window[0], key=datetime.fromisoformat)
+    b2 = min(b, window[1], key=datetime.fromisoformat)
+    return (a2, b2) if datetime.fromisoformat(a2) < datetime.fromisoformat(b2) else None
+
+
+def highlight_facts(hl, d, window=None):
     """その夜の見どころ → (見える対象・見えない対象の事実, 流星群の事実, 座標を照らしていない対象の数)。夜の by_night が null・無いときは None。
     1 件は「夜と対象」(members[] の 1 つ。2 つ以上の時間帯に出る対象は 1 件にまとめ、時間帯ごとの時刻を持つ。並びはホシビヨリの並び)。
-    時刻は時間帯の中で高度 min_alt_deg 以上の最初と最後(時間帯で切られている。出・入りの時刻ではない)。"""
+    時刻は時間帯の中で高度 min_alt_deg 以上の最初と最後(時間帯で切られている。出・入りの時刻ではない)。
+    window(その夜の月の無い時間帯。基準の地点の値 = 見どころと同じ基準)があれば、時刻をその中に切りそろえ、外でしか見えない対象・時間帯は入れない
+    (2026-11-29。晴れ間の外の見どころを書かないため。最も高い時刻が外なら、最も高い時刻と高度は入れない)。"""
     ds = d.isoformat()
     bn = (hl.get("by_night") or {}).get(ds)
     if not bn:
@@ -193,6 +240,13 @@ def highlight_facts(hl, d):
                     continue
                 if not (m["start"] and m["end"]):
                     continue
+                cut = clip(m["start"], m["end"], window)
+                if cut is None:
+                    continue
+                m = dict(m, start=cut[0], end=cut[1])
+                if m["peak_time"] and window and not (
+                        datetime.fromisoformat(cut[0]) <= datetime.fromisoformat(m["peak_time"]) <= datetime.fromisoformat(cut[1])):
+                    m = dict(m, peak_time=None, peak_alt=None)
                 f = vis.setdefault(m["id"], dict(base, kind="star_highlight", object_id=m["id"], name=m["name"], object_kind=m["kind"], slots=[]))
                 say = [f"{clock(m['start'], d)}〜{clock(m['end'], d)}", clock(m["start"], d), clock(m["end"], d)]
                 if m["peak_time"]:
@@ -237,8 +291,9 @@ def B_num(v):
     return format(d.normalize(), "f") if d != d.to_integral() else str(int(d))
 
 
-def _highlights(n, target, pool):
-    """出力の highlights から、星の地点が付く夜の見どころの事実を作る。highlights の無い出力(1.2.0)なら None。"""
+def _highlights(n, target, pool, nights=None):
+    """出力の highlights から、星の地点が付く夜の見どころの事実を作る。highlights の無い出力(1.2.0)なら None。
+    時刻は、その夜の月の無い時間帯(requested_nights の window_start〜window_end)に切りそろえる(highlight_facts)。"""
     hl = n.get("highlights")
     if not isinstance(hl, dict):
         return None
@@ -248,7 +303,9 @@ def _highlights(n, target, pool):
     for d in target:
         if not pool.get(d.isoformat()):                  # 星の地点が付かない夜には、見どころを作らない(仮置き)
             continue
-        r = highlight_facts(hl, d)
+        nt = (nights or {}).get(d.isoformat()) or {}
+        win = (nt["window_start"], nt["window_end"]) if nt.get("window_kind") == "moon_free" and nt.get("window_start") and nt.get("window_end") else None
+        r = highlight_facts(hl, d, win)
         if r is None:
             out["null_nights"].append(night_label(d))
             continue
@@ -284,12 +341,12 @@ def build(sh, target, origin, now, c, B, interests=()):
             f["selected_by"] = "top"
         facts += cands[:sc["top_per_night"]]
         counts.append(_night_fact(d, night, len(cands), max_km, origin["name"], n["thresholds"]["min_clear_window_hours"], B))
-    hl = _highlights(n, target, pool)
+    hl = _highlights(n, target, pool, nights)
     e = sh["entry"]
     age = S.age_hours(e, now)
     stale = age is not None and age >= c["collect"]["stale_after_hours"]
     lines = {"star_data_time": (f"星の予報は {data_time_label(e)} 時点のもので、{int(age)} 時間前の古い予報です({runs_text(e.get('model_runs'))})。" if stale
-                                else f"星の予報は {data_time_label(e)} 時点のものです({runs_text(e.get('model_runs'))})。"),
+                                else f"星の予報は {time_with_age(e, age)}のものです({runs_text(e.get('model_runs'))})。"),
              "star_mode": (MODE_FEW if mode == "stars" and "milky_way" in interests else "") + MODE_TEXT[mode],
              "star_attribution": (f"星の気象データ: Weather data by Open-Meteo.com(CC BY 4.0)。雲量はホシビヨリ {e.get('version')} が加工した値です。"
                                   "地形は国土地理院 地理院タイル(標高タイル)を加工して作成、光害は NASA Black Marble VNP46A4、"
@@ -303,6 +360,7 @@ def build(sh, target, origin, now, c, B, interests=()):
         lines["star_basis"] = f"見られる星や惑星と時刻は、{hl['basis']}です。"
     extra = {"hl": hl} if hl is not None else {}
     return extra | {"mode": mode, "mode_reason": why, "data_time": e.get("data_time"), "age_hours": age, "stale": stale, "version": e.get("version"),
+            "model_runs": e.get("model_runs"),
             "status": e.get("status"), "facts": facts, "counts": counts, "lines": lines, "pool": pool,
             "index": [{"id": x["site_id"], "label": x["label"], "name": x["name"]} for x in n["site_index"] if x["site_id"] is not None]}
 
@@ -416,6 +474,7 @@ def finish(stars, plans, start_line, B, c):
           for f in facts if f["requires_lift_access"]]
     L += [{"key": "star_skips", "text": t["line"], "fact": t["id"], "date": t["date"]} for t in stars["counts"] if t["line"]]
     L += [{"key": "star_showers", "text": f["line_text"], "fact": f["id"]} for f in (hl or {}).get("showers") or []]
+    L += [{"key": "star_window_ends", "text": window_end_line(f), "fact": f["id"]} for f in facts if f.get("window_end")]      # 2026-11-29(番号は前からある文のあと)
     for i, x in enumerate(L, start_line):
         x["id"] = f"L{i}"
     doc = {"mode": stars["mode"], "mode_reason": stars["mode_reason"], "data_time": stars["data_time"], "age_hours": stars["age_hours"],
@@ -429,10 +488,10 @@ def finish(stars, plans, start_line, B, c):
 
 
 def lines_out(L):
-    out = {k: None for k in LINE_KEYS} | {"star_lifts": [], "star_skips": []}
+    out = {k: None for k in LINE_KEYS} | {"star_lifts": [], "star_skips": [], "star_window_ends": []}
     for x in L:
         item = {"id": x["id"], "text": x["text"]} | ({"fact": x["fact"]} if x.get("fact") else {})
-        if x["key"] in ("star_lifts", "star_skips", "star_showers"):
+        if x["key"] in ("star_lifts", "star_skips", "star_showers", "star_window_ends"):
             out.setdefault(x["key"], []).append(item)
         else:
             out[x["key"]] = item
@@ -443,11 +502,11 @@ def all_lines(brief):
     """資料の星の決まった文の全部(星の無い資料なら空)。"""
     L = brief["lines"]
     return ([L[k] for k in LINE_KEYS + NEW_LINE_KEYS if L.get(k)] + list(L.get("star_lifts") or []) + list(L.get("star_skips") or [])
-            + list(L.get("star_showers") or []))
+            + list(L.get("star_showers") or []) + list(L.get("star_window_ends") or []))
 
 
 RULES = [
-    "星の答えの形: 結論(1〜2文)→ 山の時点([L…])→ 星の時点とモード([L…] の決まった文をそのまま)→ おすすめは案ごとに時刻の順(朝〜日中の山 → 夜の星)→ 先の予報・ECMWF の夜・リフト要の決まった文 → 見送り → 注記 → 分からないこと → 出典(山と星)。",
+    "星の答えの形: 結論(1〜2文)→ 予報の時点の 1 行(data_time の [L…]。星の時点が入っていないときは、続けて星の時点 star_data_time)→ おすすめは案ごとに時刻の順(朝〜日中の山 → 夜の星 → 晴れ間が終わる理由の決まった文)→ 夜の見どころ(案のあと、空行で分けて夜ごとに 1 回)→ 先の予報・ECMWF の夜・リフト要の決まった文 → 見送り → 注記 → 分からないこと → 調べた座数・モデルの回(星の時点の文がモデルの回だけのときは、それも)・モード → 出典(山と星)。star_data_time に時点が入っているときは、時点とモードの文を結論のそばに置く(今までどおり)。",
     "案の枠の順番(朝〜日中 → 夜)を変えない。星が主役の質問でも、日中の山 → 夜の星の順に書く。1 つの案に山と星を無理にそろえない(星の付かない案には星を書かない)。",
     "星の地点・時刻・夜を書いた文の終わりに、星の事実の印 [S…] を付ける。地点の名前は「書いてよい表記」の形(市町村つき)で書く。山の名前も書く文には [Y…] も付ける。",
     "星の夜は「11月28日(土)の夜」「28日(土)の夜」と書く([S…]・[T…] を付けた文には必ず入れる)。「28日から29日」「28〜29日」「28日深夜」と書かない。夜中の 0 時を過ぎた時刻は「翌2:30」と書く。",
@@ -458,6 +517,7 @@ RULES = [
     "近くに星の地点が無い山のことは、足りないもの [G…] の「直線 20km 以内に、条件を通った星の地点がありません」の文で書く(自分で言い切らない)。",
     "聞かれた夜の雲の予報が調べられていないとき(足りないもの [G…])は、その文を必ず写す。ECMWF の夜・リフト要の地点を書いたら、その決まった文を必ず写す。",
     "[おすすめ] の行には、すすめた山 [Y…] と星 [S…] の id を書く。",
+    "すすめた星の地点に「晴れ間が終わる理由」の決まった文 [L…] があれば、その地点の夜の文のすぐあとに必ず写す(月の出か、雲が広がる見込みか。理由を自分で書き足さない)。",
 ]
 
 
@@ -470,6 +530,7 @@ HL_RULES = [
     "見どころの文には、夜の表記(「28日(土)の夜」)と、時間帯(宵・夜半・明け方)を書き、印 [H…] を付ける。「28日(土)の夜半」「28日(土)の明け方」とは書かない(「28日(土)の夜の明け方」「28日(土)の夜は、明け方に」と書く)。時刻は事実の時刻だけ(0 時を過ぎたら「翌」)。時刻は時間帯の中の目安で、出・入りの時刻ではない。",
     "見どころの文に、月・雲・晴れ間のことを混ぜない(それは星の地点の文 [S…] に、事実の値で書く)。",
     "「見えない」と書けるのは、「今の時期は見えない」の事実 [H…] の対象だけ。見どころに無い対象を「見えない」と書かない(時間帯ごとの上限と、短い時間しか見えない対象は入っていない)。",
+    "見どころは、案ごとに書かない。案を書き終えたあとに空行を入れ、夜ごとに 1 つの段落で 1 回だけ書く(案が 2 つで夜の場所が違っても、同じ夜なら 1 回)。案(山の印 [Y…] のある文)の段落に混ぜない。時刻は、その夜の月の無い時間帯に切りそろえてある資料の時刻だけ。",
 ]
 
 

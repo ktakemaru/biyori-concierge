@@ -54,7 +54,7 @@ class Ctx:
             self.ids[k["id"]] = ("K", k)
         for g in brief["gaps"]:
             self.ids[g["id"]] = ("G", g)
-        for x in (brief.get("comparisons") or []) + (brief.get("named_gaps") or []):
+        for x in (brief.get("comparisons") or []) + (brief.get("named_gaps") or []) + (brief.get("rank_notes") or []):
             self.ids[x["id"]] = ("C", x)
         for x in brief["hazard_counts"]:
             self.ids[x["id"]] = ("N", x)
@@ -70,7 +70,7 @@ class Ctx:
                 self.ids[x["id"]] = ("T", x)
             for f in self.star.hl.values():          # 見どころ(新しい出力だけ)
                 self.ids[f["id"]] = ("M" if f["kind"] == "star_shower" else "H", f)
-        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
+        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
         if self.star:
             from .stars import all_lines
             self.lines += all_lines(brief)
@@ -872,10 +872,11 @@ def check(draft, brief):
         if not f["reliable"] and not (L["lead_time"] and L["lead_time"]["id"] in present):
             errs.append(_err("lead_time_missing", None, f"{f['label']}は信用してよい範囲の外なのに、先の予報である旨の文がない",
                              f"[{(L['lead_time'] or {}).get('id', 'L…')}] の文をそのまま写す"))
+    _check_rank_note(X, sents, picks_, errs)
     if X.star:
         from .stars_verify import whole_errors
         whole_errors(X, body, sents, present, picks_, mre, lambda s, code, detail, fix: errs.append(_err(code, s, detail, fix)), R["stale"]["assert"])
-    final = strip_marks(place_note(body, X, mre, exempt_re), mre)
+    final = strip_marks(place_note(place_runs(body, X), X, mre, exempt_re), mre)
     plain = final
     for x in X.lines:
         plain = plain.replace(x["text"], " ")
@@ -905,6 +906,39 @@ def check(draft, brief):
         errs.append(_err("too_long", None, f"{len(final)} 字({mx} 字まで)", "短くする"))
     return {"ok": not errs, "errors": errs, "final": final, "picks": picks_, "checked": len(sents),
             "marked": sum(1 for s in sents if s["ids"])}
+
+
+def _check_rank_note(X, sents, picks, errs):
+    """点数が 1 位の山を 1 番目の案にしないとき(2026-11-29): 1 番目にすすめた山(本文で最初に印の出る、すすめた山)に、資料の
+    「点数が 1 位の山との違い」[C…](kind = rank_note)があれば、その印を付けた文(先に挙げる理由の 1 文)が要る。
+    理由の数字(風・危険信号)は、その文の山の事実の印で、今までどおり照らす。山を名指しした質問と、星が起点の質問(山の語が無い)では見ない。"""
+    notes = {x["fact"]: x for x in X.b.get("rank_notes") or []}
+    if not notes or X.b["filters"].get("mountains") or (X.star and not X.b["filters"].get("interest_resolved")):
+        return
+    first = next((i for s in sents for i in s["ids"] if i in picks and X.ids.get(i, ("",))[0] == "Y"), None)
+    n = notes.get(first)
+    if n and not any(n["id"] in s["ids"] for s in sents):
+        errs.append(_err("rank_reason_missing", None, f"点数が 1 位の山({'・'.join(X.ids[i][1]['name'] for i in n['among'])})でない{n['name']}を 1 番目に挙げたのに、理由の文がない",
+                         f"[{n['id']}] と両方の山の印を付けて、先に挙げる理由を危険信号と風の数字だけで 1 文で書く(例: 点数は陣馬山のほうが高いのですが、朝の風が強いので、風の弱い天上山を先に挙げます)"))
+
+
+def place_runs(body, X):
+    """モデルの回の決まった文(lines.data_runs。2026-11-29)が下書きに無ければ、coverage の行のすぐあとに 1 行で置く(無ければ出典の前、それも無ければ最後)。
+    書いてあれば、そのまま(位置も変えない)。"""
+    L = X.b["lines"]
+    r = L.get("data_runs")
+    if not r or r["text"] in body:
+        return body
+    add = f"{r['text']}[{r['id']}]"
+    rows = body.split(NL)
+    for key, after in (("coverage", True), ("attribution", False)):
+        x = L.get(key)
+        k = next((i for i, row in enumerate(rows) if x and x["text"] in row), None)
+        if k is not None:
+            rows[k + 1:k + 1] = [add] if after else []
+            rows[k:k] = [] if after else [add, ""]
+            return NL.join(rows)
+    return NL.join(rows + ["", add])
 
 
 NUMBER_HEAD = re.compile(r"^\s*(?:[-*・]\s*)?(?:\*\*)?(?:\d{1,2}[.)．]|[①-⑨])")

@@ -9,12 +9,14 @@ from . import named as N
 from . import stars as ST
 from .brief import CLOUD_CLEAR_SAY, LEVEL_RANK, main_key, skip_key
 from .common import NL
+from .texts import RUNS_MARK
 
 MAX_PICKS = 3
 MAX_SKIP_DAYS = 2      # 見送りのまとめの文を書く日の数の上限。仮置き
 MAX_NAMED_BLOCKS = 6    # 山を名指しした答えで書く、山と日の組の数の目安(超える日は省き、そのことを書く)。仮置き
 MAX_NAMED_SKIP = 4      # 名指しの山の見送りの文の数の上限(長い範囲で名指しが多いとき)。仮置き
 HL_PER_SLOT_SHORT = 2   # 字数の上限を超えるときの、見どころの 1 つの時間帯あたりの件数(段階 3 見どころの指示書 6 章。仮置き)
+SHORT_PICKS = 2         # それでも字数の上限を超えるときの、一日の流れの案の数(2026-11-29。仮置き)
 
 
 def picks(brief):
@@ -35,8 +37,26 @@ def picks(brief):
     return out
 
 
-def _fact_sentences(f):
-    first = (f"{f['label']}の{f['name']}(標高{_n(f['elevation_m'])}m・{f['distance_say']})は"
+class Namer:
+    """山の名前: 答えの中で 1 回目は資料の名前(「天上山(カチカチ山)」)、2 回目からは短い名前(「天上山」。資料の書いてよい表記にある形)。2026-11-29。"""
+
+    def __init__(self):
+        self.seen = set()
+
+    def __call__(self, f):
+        from .brief import _base_name
+        if f["mountain_id"] in self.seen:
+            return _base_name(f["name"])
+        self.seen.add(f["mountain_id"])
+        return f["name"]
+
+
+def _plain(f):
+    return f["name"]
+
+
+def _fact_sentences(f, nm=_plain):
+    first = (f"{f['label']}の{nm(f)}(標高{_n(f['elevation_m'])}m・{f['distance_say']})は"
              f"{_n(f['score'])}点で、基準の{_n(f['threshold'])}点を超えています。[{f['id']}]")
     vals = [v for v in f["values"] if v["key"] in ("ridge_wind_ms", "cloud_pct", "precip_wet_pct", "chill")]
     clear = []
@@ -173,7 +193,8 @@ def _draft_named(brief, compact):
         out.append(text)
         picks_ += best
     out += [] if stale else data_time
-    if L["coverage"]:
+    tail = not stale and bool(L.get("data_runs"))         # 調べた座数・モデルの回は、答えの末尾の出典の前(2026-11-29)
+    if L["coverage"] and not tail:
         out.append(f"{L['coverage']['text']}[{L['coverage']['id']}]")
     star_part, star_used = _named_stars(brief, picks_) if brief.get("stars") else ([], [])
     out += _star_head(brief) if brief.get("stars") else []
@@ -197,6 +218,8 @@ def _draft_named(brief, compact):
     if L.get("hazard_note") and any(h["text"] in x for h in L["hazards"] for x in out):
         out.append(f"{L['hazard_note']['text']}[{L['hazard_note']['id']}]")
     out += [f"{g['text']}[{g['id']}]" for g in gaps]
+    if tail:
+        out += [""] + _tail(brief)
     if L.get("refresh"):
         out += ["", f"{L['refresh']['text']}[{L['refresh']['id']}]"]
     if L["attribution"]:
@@ -211,17 +234,34 @@ def _ln(x):
     return f"{x['text']}[{x['id']}]"
 
 
-def _star_head(brief):
-    """星の時点とモードの決まった文。"""
+def _combined(brief):
+    """結論のあとの 1 行(data_time)に星の時点も入っていて、星の時点の文がモデルの回だけか(2026-11-29)。"""
+    x = brief["lines"].get("star_data_time")
+    return bool(x) and RUNS_MARK in x["text"]
+
+
+def _tail(brief):
+    """答えの末尾、出典の前に置く決まった文(古くない予報のとき。2026-11-29): 調べた座数・モデルの回・星の時点(モデルの回だけのとき)・モード。"""
     L = brief["lines"]
-    return [_ln(L["star_data_time"]), _ln(L["star_mode"])]
+    out = [_ln(L[k]) for k in ("coverage", "data_runs") if L.get(k)]
+    if brief.get("stars"):
+        out += ([_ln(L["star_data_time"])] if _combined(brief) else []) + [_ln(L["star_mode"])]
+    return out
 
 
-def _star_sentences(s, y=None):
+def _star_head(brief):
+    """星の時点とモードの決まった文(古い予報のとき・星の時点が 1 行に入っていないとき、結論のそばに置く分)。"""
+    L = brief["lines"]
+    if brief["shelf"].get("stale") or not L.get("data_runs"):
+        return [_ln(L["star_data_time"]), _ln(L["star_mode"])]
+    return [] if _combined(brief) else [_ln(L["star_data_time"])]
+
+
+def _star_sentences(s, y=None, nm=_plain):
     """夜の枠 1 つ: 夜・地点・距離・晴れ間の時間帯(事実だけ)。y は案の組の山(距離を書く)。"""
     vals = {v["key"]: v for v in s["values"]}
     near = next((n["say"][0] for n in s["near"] if y and n["fact"] == y["id"]), None)
-    where = f"({y['name']}から{near})" if near else f"({s['distance_say']})"
+    where = f"({nm(y)}から{near})" if near else f"({s['distance_say']})"
     mark = f"[{s['id']}]" + (f"[{y['id']}]" if near else "")
     out = f"{s['label']}は、{s['name']}{where}で、{vals['clear_window']['say'][0]}に晴れ間の見込みです。{mark}"
     moon = vals.get("moon_free_window")
@@ -270,6 +310,11 @@ def _star_attr(brief, shown):
     return L["star_attribution"]
 
 
+def _window_end(brief, s):
+    """その地点の、晴れ間が終わる理由の決まった文(2026-11-29。無ければ空)。"""
+    return [_ln(x) for x in brief["lines"].get("star_window_ends") or [] if x["fact"] == s["id"]]
+
+
 def _star_notes(brief, shown):
     """書いた星の地点の、確かさとリフトの決まった文。"""
     L, out = brief["lines"], []
@@ -293,7 +338,7 @@ def _dedup(lines):
     return [x for i, x in enumerate(lines) if not x or x not in lines[:i]]
 
 
-def day_picks(brief, compact=False):
+def day_picks(brief, compact=False, limit=None):
     """一日の流れの案から、日をまたいで順に 3 つまで(資料の並びのまま。同じ山・同じ地点の案は 1 回だけ)。"""
     by_day, out = {}, []
     for p in brief["plans"]:
@@ -305,9 +350,10 @@ def day_picks(brief, compact=False):
     def facts_of(p):
         return {f["fact"] for f in p["frames"] if f["fact"]}
     i, days = 0, sorted(by_day)
-    while len(out) < (1 if compact else MAX_PICKS) and any(i < len(by_day[d]) for d in days):
+    n = 1 if compact else (limit or MAX_PICKS)
+    while len(out) < n and any(i < len(by_day[d]) for d in days):
         for d in days:
-            if i < len(by_day[d]) and len(out) < (1 if compact else MAX_PICKS):
+            if i < len(by_day[d]) and len(out) < n:
                 p = by_day[d][i]
                 if not facts_of(p) & used:
                     out.append(p)
@@ -319,18 +365,23 @@ def day_picks(brief, compact=False):
 def _draft_day(brief, compact):
     """星の質問の控えの文(段階 3): 一日の流れの順(朝〜日中の山 → 夜の星)で、事実だけの骨組み。
     字数の上限を超えるときは、見どころを 1 つの時間帯あたり HL_PER_SLOT_SHORT 件までに絞る(仮置き。ホシビヨリの並びの上から)。"""
+    def long(t):
+        return len(re.sub(r"\[[A-Z]\d{1,3}\]", "", t)) > brief["limits"]["max_chars"]
     text = _draft_day_hl(brief, compact, None)
-    if brief["stars"].get("highlights") and len(re.sub(r"\[[A-Z]\d{1,3}\]", "", text)) > brief["limits"]["max_chars"]:
+    if brief["stars"].get("highlights") and long(text):
         text = _draft_day_hl(brief, compact, HL_PER_SLOT_SHORT)
+    if long(text) and not compact:                         # まだ長いときは、案を 2 つまでにする(晴れ間が終わる理由の文が増えたため。2026-11-29。仮置き)
+        text = _draft_day_hl(brief, compact, HL_PER_SLOT_SHORT, SHORT_PICKS)
     return text
 
 
-def _draft_day_hl(brief, compact, per_slot):
+def _draft_day_hl(brief, compact, per_slot, limit=None):
     L = brief["lines"]
     ys, ss = {f["id"]: f for f in brief["facts"]}, {f["id"]: f for f in brief["stars"]["facts"]}
     hz = {h["fact"]: h for h in L["hazards"]}
     stale = bool(brief["shelf"].get("stale"))
-    plans = day_picks(brief, compact)
+    nm = Namer()
+    plans = day_picks(brief, compact, limit)
     out = [_ln(L["data_time"])] if stale and L["data_time"] else []
     pairs = []
     for p in plans:
@@ -346,7 +397,7 @@ def _draft_day_hl(brief, compact, per_slot):
         if s and (p["main"]["kind"] == "stars" or not brief["filters"]["interest_resolved"]):
             out.append(f"{old_s}{s['label']}は、{s['name']}が星の候補です。[{s['id']}]")
         else:
-            out.append(f"{old}{y['label']}の{y['name']}が候補です。[{y['id']}]" if old else f"いちばんのおすすめは、{y['label']}の{y['name']}です。[{y['id']}]")
+            out.append(f"{old}{y['label']}の{nm(y)}が候補です。[{y['id']}]" if old else f"いちばんのおすすめは、{y['label']}の{nm(y)}です。[{y['id']}]")
             if s:
                 out.append(f"{old_s}{s['label']}は、近くの{s['name']}が星の候補です。[{s['id']}]")
     elif no_night or any(g["kind"] in ("day_not_in_forecast", "shelf_unavailable") for g in brief["gaps"]):      # 予報が無い日を「見送り」と言わない
@@ -355,23 +406,30 @@ def _draft_day_hl(brief, compact, per_slot):
         out.append("今回の対象の日には、条件のそろった案がありません。見送るのがよさそうです。")
     if L["data_time"] and not stale:
         out.append(_ln(L["data_time"]))
-    if L["coverage"]:
-        out.append(_ln(L["coverage"]))
+    if stale or not L.get("data_runs"):                    # 古い予報(今までどおり、結論のそばに)
+        if L["coverage"]:
+            out.append(_ln(L["coverage"]))
     out += _star_head(brief) + [""]
-    hl_days, hl_ids = set(), []
+    hl_days, hl_ids, hl_text = set(), [], []
     for i, (p, y, s) in enumerate(pairs, 1):
         num_ = f"{i}. " if len(pairs) > 1 else ""
         if y:
-            out.append(f"{num_}朝〜日中(山): " + "".join(_fact_sentences(y)))
+            out.append(f"{num_}朝〜日中(山): " + "".join(_fact_sentences(y, nm)))
             if y["id"] in hz:
                 out.append(_ln(hz[y["id"]]))
         if s:
-            hl, ids = ("", []) if s["date"] in hl_days else _hl_sentence(brief, s["date"], per_slot)
-            hl_days.add(s["date"])
-            hl_ids += ids
-            out.append(("" if y else num_) + "夜(星): " + _star_sentences(s, y) + hl)
+            out.append(("" if y else num_) + "夜(星): " + _star_sentences(s, y, nm))
+            out += _window_end(brief, s)
+            if s["date"] not in hl_days:                   # 見どころは夜ごとに 1 回、案のあとの段落に(2026-11-29)
+                hl, ids = _hl_sentence(brief, s["date"], per_slot)
+                hl_days.add(s["date"])
+                hl_ids += ids
+                if hl:
+                    hl_text.append(hl)
     if L["lead_time"] and any(y and not y["reliable"] for _, y, _ in pairs):
         out.append(_ln(L["lead_time"]))
+    if hl_text:
+        out += [""] + hl_text
     out += _hl_lines(brief, hl_ids)
     out += _star_notes(brief, [s for _, _, s in pairs if s])
     days = [] if compact or not any(y for _, y, _ in pairs) else _skip_days(brief)[:1]
@@ -388,6 +446,8 @@ def _draft_day_hl(brief, compact, per_slot):
     alone = any(y and not s for _, y, s in pairs)
     gaps = [g for g in brief["gaps"] if (g["kind"] != "star_none_near" or alone) and not compact or g["kind"] in ("no_safety_info", "shelf_unavailable", "day_not_in_forecast", "star_not_examined", "no_star_objects")]
     out += [_ln(g) for g in gaps]
+    if not stale and L.get("data_runs"):                   # 調べた座数・モデルの回・モードは、答えの末尾の出典の前(2026-11-29)
+        out += [""] + _tail(brief)
     if L.get("refresh"):
         out += ["", _ln(L["refresh"])]
     out.append("")
@@ -407,6 +467,7 @@ def _named_stars(brief, picks_):
         if s and s not in used:
             used.append(s)
             out.append("夜(星): " + _star_sentences(s, y))
+            out += _window_end(brief, s)
     return out + _star_notes(brief, used) + _star_skips(brief), used
 
 
@@ -425,12 +486,13 @@ def draft(brief, compact=False):
     if stale:                                              # 予報が古いとき: 最初の文は時点(古さ)。言い切らない
         if L["data_time"]:
             out.append(f"{L['data_time']['text']}[{L['data_time']['id']}]")
+    nm = Namer()
     if chosen:
         f = chosen[0]
         if stale:
-            out.append(f"古い予報では、{f['label']}の{f['name']}が候補です。[{f['id']}]")
+            out.append(f"古い予報では、{f['label']}の{nm(f)}が候補です。[{f['id']}]")
         else:
-            out.append(f"いちばんのおすすめは、{f['label']}の{f['name']}です。[{f['id']}]")
+            out.append(f"いちばんのおすすめは、{f['label']}の{nm(f)}です。[{f['id']}]")
     elif not brief["shelf"]["available"]:
         g = next(g for g in gaps if g["kind"] == "shelf_unavailable")
         out.append(f"{g['text']}[{g['id']}]")
@@ -441,12 +503,13 @@ def draft(brief, compact=False):
         gaps.remove(g)
     else:
         out.append("今回の対象の日には、条件のそろった山はありません。見送るのがよさそうです。")
+    tail = not stale and bool(L.get("data_runs"))         # 調べた座数・モデルの回は、答えの末尾の出典の前(2026-11-29)
     for key in ("data_time", "coverage"):
-        if L[key] and not (stale and key == "data_time"):
+        if L[key] and not (stale and key == "data_time") and not (tail and key == "coverage"):
             out.append(f"{L[key]['text']}[{L[key]['id']}]")
     out.append("")
     for i, f in enumerate(chosen, 1):
-        out.append((f"{i}. " if len(chosen) > 1 else "") + "".join(_fact_sentences(f)))      # 番号は、並べる山が 2 つ以上のときだけ
+        out.append((f"{i}. " if len(chosen) > 1 else "") + "".join(_fact_sentences(f, nm)))      # 番号は、並べる山が 2 つ以上のときだけ
         if f["id"] in hz:
             out.append(f"{hz[f['id']]['text']}[{hz[f['id']]['id']}]")
     if L["lead_time"] and any(not f["reliable"] for f in chosen):
@@ -473,6 +536,8 @@ def draft(brief, compact=False):
         out.append(f"{L['hazard_note']['text']}[{L['hazard_note']['id']}]")
     for g in gaps:
         out.append(f"{g['text']}[{g['id']}]")
+    if tail:
+        out += [""] + _tail(brief)
     if L.get("refresh"):
         out += ["", f"{L['refresh']['text']}[{L['refresh']['id']}]"]
     if L["attribution"]:

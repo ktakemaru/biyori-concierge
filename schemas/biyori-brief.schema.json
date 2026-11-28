@@ -15,9 +15,11 @@
       "required": ["spec", "rule", "days", "today"],
       "properties": {
         "spec": {"type": "string"},
-        "rule": {"enum": ["weekend", "next_weekend", "tomorrow", "date", "range"]},
+        "rule": {"enum": ["weekend", "next_weekend", "tomorrow", "date", "range", "weekend_after_cutoff", "next_weekend_after_cutoff"]},
         "days": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/day"}},
-        "today": {"type": "object", "required": ["date", "weekday"]}
+        "today": {"type": "object", "required": ["date", "weekday"]},
+        "cutoff": {"type": "string", "pattern": "^[0-9]{1,2}:[0-9]{2}$"},
+        "tonight": {"$ref": "#/$defs/day"}
       }
     },
     "origin": {

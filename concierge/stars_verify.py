@@ -4,6 +4,7 @@ import re
 from datetime import date
 
 from . import stars as ST
+from .common import NL
 
 SITE = "\ue003"             # 星の地点の名前の置き換え(山の名前の置き換えとは別の字)
 OBJ = "\ue004"              # 書いてよい見どころの名前の置き換え
@@ -202,6 +203,10 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
     for x in L["star_lifts"]:
         if x["fact"] in used | set(picks) and x["id"] not in present:
             mk(None, "line_missing", f"リフト要の地点を書いているのに、運行の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
+    for x in L.get("star_window_ends") or []:     # 晴れ間が終わる理由(2026-11-29): すすめた地点には必ず
+        if x["fact"] in picks and x["id"] not in present:
+            mk(None, "line_missing", f"すすめた星の地点の、晴れ間が終わる理由の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま、その地点の夜の文のあとに写す")
+    _highlight_place(X, body, sents, mk)
     for g in X.b["gaps"]:
         if g["kind"] == "star_not_examined" and g["text"] not in body:
             mk(None, "star_gap_missing", f"聞かれた夜の雲の予報が調べられていないことが書いていない([{g['id']}])", f"[{g['id']}] の文をそのまま写す")
@@ -245,3 +250,33 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
         for s in sents:
             if any(i in I.facts for i in s["ids"]) and _has(_cut(X.star.norm(s["clean"]), X.R["stale"]["ok"]), assert_words):
                 mk(s, "stale_assertion", "星の予報が古いのに、言い切ってすすめている", "「古い予報では、○○が候補です」の形で書く")
+
+
+def _highlight_place(X, body, sents, mk):
+    """見どころ [H…]・[M…] は、夜ごとに 1 つの段落にまとめて 1 回だけ書き、案(山の印 [Y…] のある文)の段落に混ぜない(2026-11-29)。
+    段落は空行で分ける。案が 2 つあって夜の場所が違っても、見どころは同じ夜なので 1 回。"""
+    I = X.star
+    para, n, prev = {}, 0, False
+    for i, row in enumerate(body.split(NL), 1):
+        if not row.strip():
+            if prev:
+                n += 1
+            prev = False
+            continue
+        para[i] = n
+        prev = True
+    by_night, with_y = {}, set()
+    for s in sents:
+        p = para.get(s["line"])
+        if any(i[0] == "Y" for i in s["ids"]):
+            with_y.add(p)
+        for i in s["ids"]:
+            if i in I.hl:
+                by_night.setdefault(I.hl[i]["date"], set()).add(p)
+    for ds, ps in sorted(by_night.items()):
+        lab = ST.night_label(date.fromisoformat(ds))
+        if len(ps) > 1:
+            mk(None, "highlight_repeated", f"{lab}の見どころを、2 か所以上に書いている", "見どころは夜ごとに 1 つの段落にまとめて 1 回だけ書く(案ごとに書かない)")
+        elif ps & with_y:
+            mk(None, "highlight_in_plan", f"{lab}の見どころを、案(朝〜日中の山と夜の地点)の段落の中に書いている",
+               "案を書き終えたあとに空行を入れ、見どころは夜の段落として 1 回だけ書く")

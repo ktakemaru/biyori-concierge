@@ -268,7 +268,8 @@ class NotePlaced(Base):
         i, gap = self.items(), self.w(self.gap)
         t = self.final(i[0], self.w(self.note), i[1], i[2], self.w(self.skip), f"警戒以上の山は 1 座です。[{self.n['id']}]", "ほかは名前の由来が楽しい山だといわれます。", gap)
         rest = [x for x in t.split("\n") if x and x != self.note["text"]]
-        self.assertEqual(rest[3:-1], [i[0].split("[")[0], self.h["text"], i[2].split("[")[0], self.skip["text"], "警戒以上の山は 1 座です。", "ほかは名前の由来が楽しい山だといわれます。", self.gap["text"]])
+        self.assertEqual(rest[3], self.doc["lines"]["data_runs"]["text"])      # モデルの回の文は verify が coverage のすぐあとに置く(2026-11-29)
+        self.assertEqual(rest[4:-1], [i[0].split("[")[0], self.h["text"], i[2].split("[")[0], self.skip["text"], "警戒以上の山は 1 座です。", "ほかは名前の由来が楽しい山だといわれます。", self.gap["text"]])
 
     def test_after_the_last_hazard_or_count_sentence(self):
         i, gap = self.items(), self.w(self.gap)

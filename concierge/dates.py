@@ -81,3 +81,23 @@ def resolve(when, today):
     r["spec"] = w
     r["today"] = {"date": today.isoformat(), "weekday": WEEKDAY_JA[today.weekday()]}
     return r
+
+
+def apply_today_cutoff(r, now, cutoff):
+    """決まり 4(4 つのビヨリ共通。2026-11-29): 日にちを言っていない質問(今週末・週末。--when の既定)で、答える時刻が cutoff(「16:00」。
+    config.yaml concierge.dates.today_cutoff。仮の値)を過ぎていたら、今日を対象の日から外す(明日から数える)。
+    外すと日が残らない(日曜の 16:00 過ぎの「今週末」)ときは、次の土〜日(来週末)にする。
+    夜の星は別: 今日を外したときは r["tonight"] に今日を入れる(その夜はまだ終わっていないので、星の夜の候補にしてよい)。
+    今日を外さないときは r をそのまま返す(項目も足さない)。now は日本時間に直して見る。"""
+    if r["rule"] != "weekend" or not cutoff:
+        return r
+    t = now.astimezone(JST)
+    hh, mm = (int(x) for x in str(cutoff).split(":"))
+    today = t.date()
+    if (t.hour, t.minute) < (hh, mm) or r["days"][0]["date"] != today.isoformat():
+        return r
+    rest = [d for d in r["days"] if d["date"] != today.isoformat()]
+    out = _range(date.fromisoformat(rest[0]["date"]), date.fromisoformat(rest[-1]["date"])) if rest else next_weekend(today)
+    out["rule"] = "weekend_after_cutoff" if rest else "next_weekend_after_cutoff"
+    out.update(spec=r["spec"], today=r["today"], cutoff=str(cutoff), tonight=_day_label(today))
+    return out

@@ -103,7 +103,7 @@ class Wording(unittest.TestCase):
         doc = self.doc({"m026": 8.1, "m029": 7.9}, extra=full_coverage)
         self.assertEqual(doc["lines"]["coverage"]["text"], "ヤマビヨリの 76 座すべての予報がそろっています。")
         one = self.doc({"m026": 8.1, "m029": 7.9}, extra=full_coverage, mountains=["鍋割山"])
-        self.assertEqual(one["lines"]["coverage"]["text"], "山は、ヤマビヨリの 76 座のうち 76 座を調べた予報です。")
+        self.assertEqual(one["lines"]["coverage"]["text"], "山は、ヤマビヨリの全76座を調べた予報です。")      # 全部の山のとき(2026-11-29)
         partial = self.doc({"m026": 8.1, "m029": 7.9})                        # 見本の棚は 3 座だけ: 今までどおり伝える
         self.assertIn("76 座のうち 3 座", partial["lines"]["coverage"]["text"])
 

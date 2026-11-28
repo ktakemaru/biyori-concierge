@@ -32,3 +32,27 @@ def coverage_counts(entry):
     c = (entry or {}).get("coverage") or {}
     total, fetched, pool = c.get("total_mountains"), c.get("fetched"), c.get("pool_size")
     return total, pool, fetched
+
+
+def age_say(age):
+    """予報の古さ(時間)→ 「約12時間前」(切り捨て。古い予報の文の「N 時間前」と同じ数え方)。1 時間に満たなければ「1時間以内」。分からなければ None。"""
+    if age is None:
+        return None
+    n = int(age)
+    return "1時間以内" if n < 1 else f"約{n}時間前"
+
+
+def time_with_age(entry, age):
+    """→ 「11月28日(土) 11:12 時点(約12時間前)」。古さが分からなければ「11月28日(土) 11:12 時点」。"""
+    a = age_say(age)
+    return f"{data_time_label(entry)} 時点" + (f"({a})" if a else "")
+
+
+RUNS_MARK = "のもとにしたモデルの回は、"
+
+
+def runs_line(head, model_runs):
+    """予報のもとにしたモデルの回の文(答えの末尾、出典の前に置く)。"""
+    if not any(init_label(((model_runs or {}).get(k) or {}).get("init")) for k in MODEL_JA):
+        return f"{head}{RUNS_MARK}記録にありません。"
+    return f"{head}{RUNS_MARK}{runs_text(model_runs)}です。"
