@@ -70,7 +70,7 @@ class Ctx:
                 self.ids[x["id"]] = ("T", x)
             for f in self.star.hl.values():          # 見どころ(新しい出力だけ)
                 self.ids[f["id"]] = ("M" if f["kind"] == "star_shower" else "H", f)
-        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
+        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
         if self.star:
             from .stars import all_lines
             self.lines += all_lines(brief)
@@ -717,7 +717,7 @@ def check(draft, brief):
     mre = re.compile(R["draft"]["marker_re"])
     errs = []
     body_lines, picks = split_draft(draft, R)
-    body = NL.join(body_lines)
+    body = drop_when_notice(NL.join(body_lines), X, mre)      # 次の週末で答える文は、照らす前に外し、最後に答えの最初へ置く(2026-11-29)
     # 決まった文: そのまま写してあるか(印つき)。写した部分は置き換えてから文に分ける
     present = set()
     masked = body
@@ -876,7 +876,7 @@ def check(draft, brief):
     if X.star:
         from .stars_verify import whole_errors
         whole_errors(X, body, sents, present, picks_, mre, lambda s, code, detail, fix: errs.append(_err(code, s, detail, fix)), R["stale"]["assert"])
-    final = strip_marks(place_note(place_runs(body, X), X, mre, exempt_re), mre)
+    final = put_when_notice(strip_marks(place_note(place_runs(body, X), X, mre, exempt_re), mre), X)
     plain = final
     for x in X.lines:
         plain = plain.replace(x["text"], " ")
@@ -939,6 +939,28 @@ def place_runs(body, X):
             rows[k:k] = [] if after else [add, ""]
             return NL.join(rows)
     return NL.join(rows + ["", add])
+
+
+def drop_when_notice(body, X, mre):
+    """次の週末で答える文(lines.when_notice。利用者の決定 2026-11-29)を、下書きから印ごと外す(どこに書いてあっても。文だけの行はなくす)。
+    資料に無ければ、そのまま。"""
+    w = X.b["lines"].get("when_notice")
+    if not w or w["text"] not in body:
+        return body
+    rows = []
+    for row in re.sub(re.escape(w["text"]) + rf"(?:\s*{mre.pattern})*[ \t　]*", HOLE, body).split(NL):
+        if HOLE in row:
+            row = row.replace(HOLE, "")
+            if not LIST_HEAD.sub("", row).strip():
+                continue
+        rows.append(row)
+    return NL.join(rows).lstrip(NL)
+
+
+def put_when_notice(final, X):
+    """答え(印を取ったあと)のいちばん最初に、次の週末で答える文を 1 行で置く(資料に無ければ、そのまま)。"""
+    w = X.b["lines"].get("when_notice")
+    return f"{w['text']}{NL}{final}" if w else final
 
 
 NUMBER_HEAD = re.compile(r"^\s*(?:[-*・]\s*)?(?:\*\*)?(?:\d{1,2}[.)．]|[①-⑨])")

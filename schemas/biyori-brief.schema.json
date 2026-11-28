@@ -115,6 +115,7 @@
         "attribution": {"$ref": "#/$defs/line_or_null"},
         "hazard_note": {"$ref": "#/$defs/line_or_null", "description": "危険信号の注記(危険信号つきの山が 1 つでもあれば入る)。2026-11-23 に追加"},
         "refresh": {"$ref": "#/$defs/line_or_null", "description": "予報が古いとき(shelf.stale)だけ入る、新しくする方法の文。2026-11-25 に追加"},
+        "when_notice": {"$ref": "#/$defs/line_or_null", "description": "日曜の境目すぎの「今週末」を次の週末で答えるとき(when.rule = next_weekend_after_cutoff)だけ入る、答えの最初の文。verify が最初に置く。2026-11-29 に追加"},
         "hazards": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/line"}, {"required": ["fact"]}]}},
         "star_data_time": {"$ref": "#/$defs/line_or_null", "description": "星の予報の時点。星の質問のときだけ。2026-11-25 に追加"},
         "star_mode": {"$ref": "#/$defs/line_or_null", "description": "どちらのモードの結果か。星の質問のときだけ。2026-11-25 に追加"},

@@ -46,11 +46,15 @@ def make(test, when="2026-11-28", interest=STARS, edit=None, q=Q, fix=HL_FIX, **
 
 def long_night_fn(d):
     """作り物: 11/28 の夜の月の無い時間帯を明け方(暗い時間帯の終わり)までにする。実物は 20:33 の月の出で終わるため、見どころが宵だけに
-    切りそろえられる(2026-11-29)。夜半・明け方の見どころの検査は、この作り物で見る。"""
+    切りそろえられる(2026-11-29)。夜半・明け方の見どころの検査は、この作り物で見る。
+    見どころは地点の晴れ間を合わせた幅で切りそろえる(利用者の決定 2026-11-29「ウ」)ので、地点の晴れ間・月の無い時間帯も明け方までにする。"""
     for r in d.get("requested_nights") or []:
         if r["night_date"] == "2026-11-28":
             r["window_end"] = r["dark_end"]
             r["moon"]["up_intervals"] = []
+            for s in r["sites"]:
+                if s.get("clear_end"):
+                    s["clear_end"] = s["window_end"] = r["dark_end"]
 
 
 long_night = stars_edit(long_night_fn, modes=("stars", "milkyway"))
@@ -187,7 +191,8 @@ class Highlights(unittest.TestCase):
         self.assertIn("高度約56度", sat["say"])
 
     def test_times_are_cut_to_the_moon_free_window(self):
-        """2026-11-29: 見どころの時刻は、その夜の月の無い時間帯(実物は 18:03〜20:33。20:33 の月の出で終わる)に切りそろえる。
+        """2026-11-29: 見どころの時刻は、その夜の資料の星の地点の晴れ間を合わせた幅(実物はどの地点も月の無い時間帯と同じで、20:33 ごろの月の出で終わる)に切りそろえる
+        (利用者の決定「ウ」。地点で幅が違うときは tests/test_concierge_replies.py)。
         外でしか見えない対象(木星・火星・すばる・冬の大三角)は入れない。最も高い時刻が外なら、最も高い時刻と高度は入れない。"""
         doc = make(self)
         h = doc["stars"]["highlights"]

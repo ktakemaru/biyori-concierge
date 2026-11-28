@@ -43,7 +43,18 @@ VALUE_FIELDS = (
     ("chill", "体感温度(稜線)", "℃", 1, "mountain_weather_mvp.py 表の列「体感温度℃(稜線)」"),
 )
 LINE_KEYS = ("data_time", "coverage", "lead_time", "attribution", "hazard_note", "refresh")      # 決まった文の並び(id の順)。危険信号の文はこのあと
-TAIL_KEYS = ("data_runs",)      # 星の文のあとに番号を振る決まった文(2026-11-29 に足した。前からある文の番号を変えないため)
+TAIL_KEYS = ("data_runs", "when_notice")      # 星の文のあとに番号を振る決まった文(2026-11-29 に足した。前からある文の番号を変えないため)
+WHEN_NOTICE_RULE = ("答えの最初の文は、決まった文 when_notice(今週末の日中が終わったので次の週末で答えること)。verify が答えのいちばん最初に 1 回だけ置くので、"
+                    "下書きに書かなくてよい(書くなら一字一句そのまま。どこに書いても最初に直る)。結論はその次から書く。")
+
+
+def when_notice(W):
+    """日曜の境目(決まり 4)を過ぎた「今週末」を次の週末で答えるときの、答えの最初の文(利用者の決定 2026-11-29)。ほかのときは None。
+    日付はコードで入れる(「12/5・12/6」。対象の日の全部)。"""
+    if W.get("rule") != "next_weekend_after_cutoff":
+        return None
+    ds = "・".join(f"{d.month}/{d.day}" for d in (date.fromisoformat(x["date"]) for x in W["days"]))
+    return f"今週末の日中はもう終わるので、次の週末({ds})で答えます。"
 UNIT_OUT = {"degC": "℃"}
 # 資料の Markdown に出す、山の行き方の表記(棚の値は変えない)。ヤマビヨリの access は乗り物の種類を分けていない
 # (高尾山・大山もケーブルカーなのに「ロープウェイ/ゴンドラ」)ため、ヤマビヨリの表示(2026-11-29)と同じ言い方にする
@@ -480,6 +491,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     star = ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys) if ssh and ssh["ok"] else None
     all_by_day, coords = {}, {}                                               # 日ごとの、その日の山の事実の全部(星の近くの山を探す)
     gaps, lines, facts = [], {}, []
+    if when_notice(W):
+        lines["when_notice"] = when_notice(W)
     excluded, counts_ = [], []
     max_km = c["origin"]["max_straight_line_km"]
 
@@ -632,12 +645,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     for t in (star or {}).get("counts") or []:
         if t["state"] == "not_examined":
             gap("star_not_examined", f"{t['label']}は、{ST.NOT_EXAMINED}", [t["label"]])
-    if star:                                                                 # 見どころの事実が無いとき(古い版の出力・その夜が null)だけ
-        hl = star.get("hl")
-        if not hl or not (hl["facts"] or hl["showers"]):
-            gap("no_star_objects", "どの星や惑星が見えるかは、この予報に含まれていません。")
-        elif hl["null_nights"]:
-            gap("no_star_objects", f"{'・'.join(hl['null_nights'])}は、どの星や惑星が見えるかが、この予報に含まれていません。", hl["null_nights"])
+    hl_gap_at = len(gaps)                  # 見どころの足りないもの(no_star_objects)の位置。見どころは案のあとに作り直すので、文はそこで入れる
     if other_ints:
         v = _vocab()["interests"]
         gap("interest_not_mountain", f"「{'・'.join(v[k]['label'] for k in other_ints)}」の情報はまだ使えないため、今回は山の予報だけで答えます。")
@@ -652,6 +660,15 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         coords = {m["id"]: (m["lat"], m["lon"]) for m in (sh["mountains"] or {}).get("mountains", [])}
         day_plans, add_m, add_s = ST.plan(star, facts, all_by_day, coords, not ints, sys.modules[__name__], c)
         star["facts"] += add_s
+        ST.cut_highlights(star)                                               # 見どころは、案に入る地点の晴れ間を合わせた幅で(2026-11-29)
+        hl, at = star.get("hl"), len(gaps)                                    # 見どころの事実が無いとき(古い版の出力・その夜が null)だけ
+        if not hl or not (hl["facts"] or hl["showers"]):
+            gap("no_star_objects", "どの星や惑星が見えるかは、この予報に含まれていません。")
+        elif hl["null_nights"]:
+            gap("no_star_objects", f"{'・'.join(hl['null_nights'])}は、どの星や惑星が見えるかが、この予報に含まれていません。", hl["null_nights"])
+        moved = gaps[at:]
+        del gaps[at:]
+        gaps[hl_gap_at:hl_gap_at] = moved
         facts = [f for ds in sorted({f["date"] for f in facts + add_m}) for f in [x for x in facts if x["date"] == ds] + [x for x in add_m if x["date"] == ds]]
         for t in star["counts"]:                                              # 夜の案を付けられなかった山(名指しの質問では名指しの山だけ)
             alone = [p["y"] for p in day_plans if p["date"] == t["date"] and p["kind"] == "mountain" and not p["s"] and (p["y"]["named"] or not named_specs)]
@@ -719,7 +736,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
            "filters": {"region": region_specs, "interest": list(interest or []), "interest_resolved": ints, "mountains": named_specs},
            "shelf": shelf_info, "facts": facts, "comparisons": comparisons, "named_gaps": named_gaps, "rank_notes": rank_notes, "hazard_counts": counts_, "candidates": excluded, "lines": lines_out, "plans": plans,
-           "cards": cards, "gaps": gaps, "rules": _rules(bool(sh["ok"] and named_specs)) + (CLOUD_RULES if any(f["cloud_clear"] for f in facts) else []) + (STALE_RULES if shelf_info.get("stale") else []) + (ST.rules(star_doc, bool(lines_out.get("star_attribution_plain"))) if star else []),
+           "cards": cards, "gaps": gaps, "rules": ([WHEN_NOTICE_RULE] if lines_out.get("when_notice") else []) + _rules(bool(sh["ok"] and named_specs)) + (CLOUD_RULES if any(f["cloud_clear"] for f in facts) else []) + (STALE_RULES if shelf_info.get("stale") else []) + (ST.rules(star_doc, bool(lines_out.get("star_attribution_plain"))) if star else []),
            "mountain_index": [{"id": m["id"], "name": m["name"]} for m in (sh["mountains"] or {}).get("mountains", [])] if sh["ok"] else [],
            "limits": {"max_chars": c["answer"]["max_chars"], "reliable_up_to_days": RELIABLE_UP_TO_DAYS,
                       "top_per_day": bc["top_per_day"], "skip_per_day": bc["skip_per_day"], "max_straight_line_km": max_km}}
@@ -777,9 +794,11 @@ def render_md(b):
             note = {f["id"]: f["name"] for f in b["stars"]["facts"]}.get(x.get("fact"))
             kind = "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else "リフト要"
             out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
+    tail_note = {"data_runs": "モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く",
+                 "when_notice": "答えの最初の文。書かなくても verify が答えのいちばん最初に置く"}
     for key in TAIL_KEYS:
         if L.get(key):
-            out.append(f"- [{L[key]['id']}](モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く) {L[key]['text']}")
+            out.append(f"- [{L[key]['id']}]({tail_note[key]}) {L[key]['text']}")
     out += ["", "## 候補(日ごと)", "",
             "(書き手への注: 「雲量」は、ヤマビヨリが採点に使う実効雲量(較正後)の値。答えには「雲量」とだけ書く)", ""]
     for day in b["when"]["days"]:
