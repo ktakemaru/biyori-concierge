@@ -22,7 +22,7 @@ SUBJECT_LABEL = {"autumn_leaves": "紅葉", "flowers": "花", "birds": "野鳥"}
 EVIDENCE_KINDS = ("current", "typical", "event", "safety")
 UNAVAILABLE = "花・紅葉・野鳥の情報は今回使えませんでした。"
 NO_SUBJECT = "「{labels}」の情報は、イキモノビヨリの資料にありません。"
-DAY_MISMATCH = "{days}の花・紅葉・野鳥の情報は、今回の資料の対象の日に入っていません。"
+DAY_MISMATCH = "{days}の花・紅葉・野鳥の情報は、今回は手元にありません。"      # 2026-11-30: 「資料」は内部の言葉(internal_word)に当たるため言い換えた
 
 
 def keys_of(interest_keys):

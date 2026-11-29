@@ -124,6 +124,18 @@ class NewerCurrent(unittest.TestCase):
         self.assertTrue(r["ok"], r["errors"])
 
 
+class DayMismatchSentence(unittest.TestCase):
+    """3-11 で見つけた: 対象の日がイキモノビヨリの期間に無いときの 1 文が、内部の言葉(資料)で止まっていた。"""
+
+    def test_the_sentence_passes(self):
+        doc = build(self, TAKAO_Q, ["登山・ハイキング", "紅葉"], "takao-climb-1130", mountains=["高尾山"], when="2026-11-30")
+        g = next(g for g in doc["gaps"] if g["kind"] == "nature_day_mismatch")
+        self.assertNotIn("資料", g["text"])
+        r = V.check(F.draft(doc), doc)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn(g["text"], r["final"])
+
+
 class WordsAndNames(unittest.TestCase):
     """3-10・3-3: 足した語と、花の名前にしない語。"""
 
