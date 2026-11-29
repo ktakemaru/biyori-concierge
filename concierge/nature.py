@@ -184,7 +184,7 @@ def _newer_current(cand, ev, first):
 FLOWER_NAME = r"[一-龥ァ-ヴー]{1,12}"
 
 
-def flower_names(ev, states, labels, first):
+def flower_names(ev, states, labels, first, stop=()):
     """3-3: 花の名所の事実の文から、花の名前と状態(と時点)。→ [{name, state, date, fact, source}](新しい順・同じ名前は 1 回)。
     形は 3 つだけ(推測で広げない): 「サザンカ: 開花中(11/27時点…)」・「見ごろの植物: サザンカ・秋バラ」(labels の見出し)・
     「皇帝ダリアは満開」「曙が開花」。状態は states の語を含むものだけ。日付は事実の観察の日(候補の「状態不明」の日付は使わない)。"""
@@ -208,7 +208,7 @@ def flower_names(ev, states, labels, first):
         if not found:
             found += [(m.group(1), m.group(2)) for m in re.finditer(rf"({FLOWER_NAME})(?:は|が)({st_re})", body)]
         for n, st in found:
-            if n in labels or any(w in n for w in states):
+            if n in labels or n in stop or any(w in n for w in states):
                 continue
             out.append({"name": n, "state": st, "date": str(e["observed"])[:10], "fact": e["source_fact"], "source": e.get("source")})
     seen, uniq = set(), []
@@ -314,7 +314,7 @@ def select(nat, keys, target_days, org, c, B):
         else:
             stale = [e["stale_days"] for e in ev if e["kind"] == "current" and e.get("stale_days")]
         src = newer["source"] if newer else _current_source(cand, ev)
-        fl = flower_names(ev, NV["states"], NV.get("flower_list_labels") or [], first) if sub == "flowers" else []
+        fl = flower_names(ev, NV["states"], NV.get("flower_list_labels") or [], first, NV.get("not_flower_names") or []) if sub == "flowers" else []
         say = [name, _base(name), SUBJECT_LABEL[sub]]
         if dsay:
             say += [dsay, dsay.replace("直線で", "")]

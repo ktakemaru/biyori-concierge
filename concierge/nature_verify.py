@@ -63,7 +63,7 @@ def _md_of(iso):
 
 
 def _newer_checks(X, t, es, ds, err):
-    """3-1: 新しい発表のある名所。文に出た時点を数え(答え全体の検査で使う)、「その後の発表は確かめられていません」を止める。
+    """3-1: 新しい発表のある名所。文に出た時点と「その後の発表は確かめられていません」の形を数える(止めるのは答え全体の検査)。
     → 時点を書いた文の状態の語を照らす文(新しい発表・その前の発表のどちらかの日付が文にあれば、その発表の文だけ)。無ければ None。"""
     allowed = []
     for f in es:
@@ -78,8 +78,7 @@ def _newer_checks(X, t, es, ds, err):
             seen.add("old")
             allowed += [(f.get("current_before") or {}).get("state") or ""] + [e["content"] or "" for e in f["evidence"] if _md_of(e.get("observed")) == old]
         if "その後" in t and _has(t, ["確かめられ", "確認でき", "分かりません", "分かっていません"]):
-            err("nature_newer_ignored", f"{f['name']}には {f['current_date']} の新しい発表があるのに、その後の発表が無いように書いている",
-                "資料の「いちばん新しい発表」を時点つきで書く")
+            seen.add("later")
     return " ".join(allowed) if allowed else None
 
 
@@ -118,6 +117,9 @@ def sentence_errors(X, s, t, found, ids, err):
     point = _has(t, NV["point_words"])
     if point and picked is not None:               # 3-1: 新しい発表・その前の発表の日付を書いた文は、その発表の状態の語だけ
         allowed = picked
+    elif point and any(f.get("current_from") == "fact" for f in es):   # 3-1: 日付の無い時点の文は、新しい発表の語だけ(古い発表を今の現況のように書かない)
+        allowed = " ".join(" ".join([f.get("current_state") or ""] + ([e["content"] or "" for e in f["evidence"][:1]] if f.get("current_from") == "fact" else
+                                    [e["content"] or "" for e in f["evidence"] if e["kind"] == "current"])) for f in es)
     elif point:                                    # 「○日時点では…でした」: 今年の現況の語だけ(見込み・例年の語を、時点の状態として書かない)
         allowed = " ".join(" ".join([f.get("current_state") or ""] + [e["content"] or "" for e in f["evidence"] if e["kind"] == "current"]) for f in es)
     else:
@@ -148,9 +150,9 @@ def whole_errors(X, body, present, picks, mre, err):
     if used and (not na or na["id"] not in present):
         err(None, "line_missing", f"生きものの出典の決まった文([{(na or {}).get('id', 'L…')}])がない", "生きものの出典の文をそのまま写す")
     for fid, seen in sorted(X.nat.mentions.items()):   # 3-1: その前の発表だけを書いて、新しい発表を書いていない
-        if "old" in seen and "new" not in seen:
+        if seen & {"old", "later"} and "new" not in seen:
             f = X.nat.facts[fid]
-            err(None, "nature_newer_ignored", f"{f['name']}の {(f.get('current_before') or {}).get('date')} の発表だけを書き、{f['current_date']} の新しい発表を書いていない",
+            err(None, "nature_newer_ignored", f"{f['name']}の {f['current_date']} の新しい発表を書かずに、その前の発表か「その後の発表は確かめられていません」を書いている",
                 "資料の「いちばん新しい発表」を時点つきで先に書く")
     for pid in picks:
         x = X.ids.get(pid)

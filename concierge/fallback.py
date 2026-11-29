@@ -533,12 +533,12 @@ def nature_only(brief):
                 and not brief.get("stars") and not N.is_named(brief))
 
 
-def nature_lines(brief, limit=3, starts_first=False):
+def nature_lines(brief, limit=3, starts_first=False, text=None):
     """案の順に、生きものの行を limit まで: 山の案に付いた名所・山の花 → 生きものが起点の案。同じ名所・同じ山の花は 1 回だけ。
     starts_first(3-6。生きものだけの質問): 生きものが起点の案を先に、山の案に付いた名所・山の花はそのあと。"""
     if starts_first:
         a = _start_lines(brief, limit)
-        rest = [x for x in nature_lines(brief, limit) if x not in a]
+        rest = [x for x in nature_lines(brief, limit, text=text) if x not in a]
         return (a + rest)[:limit]
     nd = brief["nature"]
     E = {f["id"]: f for f in nd["facts"]}
@@ -551,6 +551,8 @@ def nature_lines(brief, limit=3, starts_first=False):
             break
         if p["main"]["kind"] == "nature" or (named and not (p["main"]["kind"] == "mountain" and Y[p["main"]["fact"]]["named"])):
             continue                                       # 山を名指しした質問では、名指しの山の案だけ
+        if text is not None and p["main"]["kind"] == "mountain" and f"[{p['main']['fact']}]" not in text:
+            continue                                       # 控えの文に出ていない山の案からは拾わない(その山の危険信号の文などが増えるため。2026-11-30)
         for a in p["adds"]:
             if len(out) >= limit:
                 break
@@ -586,7 +588,7 @@ def _with_nature(text, brief, compact):
     L = brief["lines"]
     rows = text.rstrip(NL).split(NL)
     first = nature_only(brief)
-    block = ["", "花・紅葉・野鳥では、次の名所があります。"] + nature_lines(brief, 2 if compact else 3, starts_first=first)
+    block = ["", "花・紅葉・野鳥では、次の名所があります。"] + nature_lines(brief, 2 if compact else 3, starts_first=first, text=text)
     if len(block) == 2:
         return text
     na = L.get("nature_attribution")

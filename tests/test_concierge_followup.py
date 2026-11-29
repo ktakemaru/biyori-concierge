@@ -111,6 +111,36 @@ class NewerCurrent(unittest.TestCase):
         self.assertIn("nature_newer_ignored", nat(old_only + f"その後の発表は、ここでは確かめられていません。[{i}]"))
         mixed = f"高尾山の紅葉は、11月27日時点の高尾ビジターセンターの発表では色づき始めでした。[{i}]"            # 日付と状態の取り違え
         self.assertIn("nature_state_mismatch", nat(mixed))
+        undated = f"高尾山の紅葉は、高尾ビジターセンターの発表では色づき始めでした。[{i}]"                        # 日付の無い時点の文は新しい発表の語だけ
+        self.assertIn("nature_state_mismatch", nat(undated))
+        later_ok = f"高尾山の紅葉は、11月27日時点では散り始めでした。[{i}]その後の様子は確かめられていません。[{i}]"   # 新しい発表を書いたあとの「その後」は止めない
+        self.assertEqual(nat(later_ok), set())
+
+    def test_all_checks_pass_with_the_example_sentence(self):
+        d = F.draft(self.doc)
+        i = self.e["id"]
+        good = f"高尾山の紅葉は、11月27日時点の高尾ビジターセンターの発表では、麓・中腹・山頂・もみじ台が散り始め、ケーブルカー沿線が7割です。[{i}]"
+        r = V.check(_replace_line(d, i, good), self.doc)
+        self.assertTrue(r["ok"], r["errors"])
+
+
+class WordsAndNames(unittest.TestCase):
+    """3-10・3-3: 足した語と、花の名前にしない語。"""
+
+    def test_flower_names_skip_common_words(self):
+        from datetime import date
+        from concierge import nature as NT
+        from concierge.common import verify_rules
+        NV = verify_rules()["nature"]
+        ev = [{"kind": "current", "observed": "2026-11-27", "source_fact": "F1", "source": "x",
+               "content": f"どこかの園: {t}(11/27時点、x)"} for t in ("今が見頃です", "花が満開", "現在は見頃", "サクラが開花")]
+        got = NT.flower_names(ev, NV["states"], NV["flower_list_labels"], date(2026, 11, 28), NV["not_flower_names"])
+        self.assertEqual([x["name"] for x in got], ["サクラ"])
+
+    def test_aoba_is_not_a_state(self):
+        from concierge.common import verify_rules
+        self.assertNotIn("青葉", verify_rules()["nature"]["states"])
+        self.assertNotIn("だろう", verify_rules()["nature"]["hedge_words"])
 
 
 class OtherMountainIsNotNear(unittest.TestCase):
@@ -202,6 +232,14 @@ class NatureOnlyFallback(unittest.TestCase):
         self.assertIn("東京港野鳥公園", rows[2])
         self.assertLess(r["final"].index("東京港野鳥公園"), r["final"].index("陣馬山"))      # 山の行は後
 
+    def test_birds_with_a_fresh_shelf_and_the_short_form(self):
+        doc = build(self, "今週末、野鳥を見に行きたい", ["野鳥"], "birds", now="2026-11-24T09:00:00+09:00")
+        self.assertFalse(doc["shelf"].get("stale"))
+        for compact in (False, True):
+            r = V.check(F.draft(doc, compact), doc)
+            self.assertTrue(r["ok"], r["errors"])
+            self.assertEqual(r["final"].split("\n")[0], "花・紅葉・野鳥では、次の名所があります。")
+
     def test_mountain_question_keeps_the_old_order(self):
         doc = build(self, "今週末、大山の紅葉は?", ["登山・ハイキング", "紅葉"], "oyama")
         d = F.draft(doc)
@@ -231,6 +269,9 @@ class RankReasonNature(unittest.TestCase):
         self.assertNotIn("rank_reason_nature", codes)
         self.assertNotIn("rank_reason_missing", codes)
         self.assertNotIn("nature_score", codes)
+        rows2 = list(rows)
+        rows2.insert(2, f"{E[other]['name']}もあります。[{other}]")             # 次の行の別の名所の文は、理由の文の続きとして見ない
+        self.assertNotIn("rank_reason_nature", _codes("\n".join(rows2).replace("[@]", f"[{n['nature'][0]}]"), doc))
 
     def test_mountain_only_brief_has_no_nature_in_notes(self):
         base = base_with_shelf(self)
