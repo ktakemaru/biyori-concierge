@@ -1,0 +1,3026 @@
+{
+ "schema": "ikimonobiyori-guide-brief/1",
+ "generator": {
+  "name": "ikimonobiyori",
+  "version": "0.3.0",
+  "commit": null,
+  "dirty": null,
+  "generated_at": "2026-11-30T01:40:23+09:00"
+ },
+ "id": "b20261128-e6af8a3e",
+ "question": "今週末、野鳥を見に行きたい",
+ "now": "2026-11-28T09:00:00+09:00",
+ "previous": null,
+ "dates": {
+  "today": "2026-11-28",
+  "this_weekend": [
+   "2026-11-28",
+   "2026-11-29"
+  ],
+  "next_weekend": [
+   "2026-12-05",
+   "2026-12-06"
+  ],
+  "periods": [
+   [
+    "2026-11-28",
+    "2026-11-29"
+   ]
+  ],
+  "defaulted_date": false
+ },
+ "intent": "plan",
+ "route": "plan",
+ "off_season": false,
+ "scope": "no_origin",
+ "region": null,
+ "areas": [],
+ "subjects": [
+  "birds"
+ ],
+ "origin": "横浜",
+ "origin_source": "default",
+ "asked_mountain": null,
+ "candidates": [
+  {
+   "subject": "birds",
+   "rank": 1,
+   "name": "東京港野鳥公園",
+   "chosen": true,
+   "aim": "near",
+   "distance_km": 22,
+   "distance_estimated": false,
+   "score": 67.2,
+   "breakdown": {
+    "outlook": 40,
+    "freshness": 15,
+    "distance": 7.2,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 2,
+    "source": 3
+   },
+   "outlook": "見頃中の見込み",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-27",
+   "prefecture": "東京都",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "大田区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約22km",
+   "place_id": "ikimonobiyori:yacho-0001",
+   "lat": 35.6,
+   "lon": 139.8,
+   "coord_source": "catalog",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 2,
+   "name": "県立境川遊水地公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 15,
+   "distance_estimated": true,
+   "score": 17.0,
+   "breakdown": {
+    "outlook": 34,
+    "freshness": 5,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見頃に向かう見込み",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-18",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "今年の情報がない",
+   "reasons": [],
+   "city": "横浜市泉区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約15km",
+   "place_id": "ikimonobiyori:obs-yacho-0001",
+   "lat": 35.4,
+   "lon": 139.5,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 3,
+   "name": "鶴見川多目的遊水地",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 2,
+   "distance_estimated": true,
+   "score": -7.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 3,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "横浜市港北区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約2km",
+   "place_id": "ikimonobiyori:obs-yacho-0005",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 4,
+   "name": "県立座間谷戸山公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 20,
+   "distance_estimated": true,
+   "score": -8.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 2,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2002-11-30",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "座間市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約20km",
+   "place_id": "ikimonobiyori:obs-yacho-0004",
+   "lat": 35.5,
+   "lon": 139.4,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 5,
+   "name": "横浜自然観察の森",
+   "chosen": false,
+   "aim": "trek",
+   "distance_km": 19,
+   "distance_estimated": false,
+   "score": -8.6,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 2,
+    "distance": 4.4,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-05",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "横浜市栄区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約19km",
+   "place_id": "ikimonobiyori:obs-yacho-0003",
+   "lat": 35.3,
+   "lon": 139.6,
+   "coord_source": "catalog_via_spot",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 6,
+   "name": "手賀沼(我孫子市鳥の博物館の周辺)",
+   "chosen": false,
+   "aim": "drive",
+   "distance_km": 59,
+   "distance_estimated": false,
+   "score": -9.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 3,
+    "distance": 3.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": null,
+   "prefecture": "千葉県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": null,
+   "basis": "current",
+   "group": "埼玉・千葉・茨城",
+   "distance_text": "直線で約59km",
+   "place_id": "ikimonobiyori:yacho-0005",
+   "lat": 35.9,
+   "lon": 140.0,
+   "coord_source": "catalog",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 7,
+   "name": "葛西臨海公園 鳥類園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 29,
+   "distance_estimated": false,
+   "score": -26.6,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 6.4,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "東京都",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "江戸川区",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約29km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001"
+   ]
+  },
+  {
+   "subject": "birds",
+   "rank": 8,
+   "name": "生田緑地",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 17,
+   "distance_estimated": true,
+   "score": -28.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "川崎市多摩区",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約17km",
+   "place_id": "ikimonobiyori:obs-yacho-0006",
+   "lat": 35.6,
+   "lon": 139.6,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001"
+   ]
+  },
+  {
+   "subject": "birds",
+   "rank": 9,
+   "name": "県立相模原公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 22,
+   "distance_estimated": true,
+   "score": -28.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "相模原市",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約22km",
+   "place_id": "ikimonobiyori:obs-yacho-0007",
+   "lat": 35.5,
+   "lon": 139.4,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001"
+   ]
+  },
+  {
+   "subject": "birds",
+   "rank": 10,
+   "name": "舞岡公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 11,
+   "distance_estimated": true,
+   "score": -28.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "横浜市戸塚区",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約11km",
+   "place_id": "ikimonobiyori:obs-yacho-0002",
+   "lat": 35.4,
+   "lon": 139.6,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001"
+   ]
+  },
+  {
+   "subject": "birds",
+   "rank": 11,
+   "name": "谷津干潟",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 43,
+   "distance_estimated": false,
+   "score": -28.4,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 4.6,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "千葉県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "習志野市",
+   "basis": "typical",
+   "group": "埼玉・千葉・茨城",
+   "distance_text": "直線で約43km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": null,
+   "rank": null,
+   "name": "手賀沼",
+   "chosen": false,
+   "basis": "typical",
+   "group": "埼玉・千葉・茨城",
+   "prefecture": "千葉県",
+   "city": "我孫子市",
+   "distance_km": 57,
+   "theme": "野鳥",
+   "reasons": [
+    "例年の目安の候補(今年の現況はない)"
+   ],
+   "distance_text": "直線で約57km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": null,
+   "rank": null,
+   "name": "渡良瀬遊水地",
+   "chosen": false,
+   "basis": "typical",
+   "group": "栃木・群馬",
+   "prefecture": "栃木県",
+   "city": "栃木市",
+   "distance_km": 102,
+   "theme": "野鳥",
+   "reasons": [
+    "例年の目安の候補(今年の現況はない)"
+   ],
+   "distance_text": "直線で約102km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": null,
+   "rank": null,
+   "name": "越辺川(川島町)",
+   "chosen": false,
+   "basis": "typical",
+   "group": "埼玉・千葉・茨城",
+   "prefecture": "埼玉県",
+   "city": "川島町",
+   "distance_km": 59,
+   "theme": "冬鳥",
+   "reasons": [
+    "例年の目安の候補(今年の現況はない)"
+   ],
+   "distance_text": "直線で約59km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": null,
+   "name": "葛西臨海公園 鳥類園",
+   "chosen": false,
+   "basis": "highlight",
+   "group": "東京・神奈川",
+   "prefecture": "東京都",
+   "city": "江戸川区",
+   "theme": "冬の猛禽(ノスリ・オオタカ・ハイタカ)",
+   "highlight_cards": [
+    "葛西臨海公園の鳥類園の冬の猛禽類",
+    "葛西臨海公園のスイセン畑(各地の名所から来た5万7千球)"
+   ],
+   "reasons": [
+    "季節の目玉がある観察地"
+   ],
+   "distance_km": 29,
+   "distance_text": "直線で約29km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001"
+   ]
+  },
+  {
+   "subject": "birds",
+   "rank": null,
+   "name": "谷津干潟",
+   "chosen": false,
+   "basis": "highlight",
+   "group": "埼玉・千葉・茨城",
+   "prefecture": "千葉県",
+   "city": "習志野市",
+   "theme": "干潟のシギ・チドリとカモ",
+   "highlight_cards": [
+    "谷津干潟のシギ・チドリとカモの時期",
+    "谷津干潟の観察は潮の時刻を見て"
+   ],
+   "reasons": [
+    "季節の目玉がある観察地"
+   ],
+   "distance_km": 43,
+   "distance_text": "直線で約43km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": null,
+   "name": "多々良沼",
+   "chosen": false,
+   "basis": "highlight",
+   "group": "栃木・群馬",
+   "prefecture": "群馬県",
+   "city": "館林市",
+   "theme": "冬の白鳥",
+   "highlight_cards": [
+    "多々良沼公園(邑楽町側)の季節",
+    "多々良沼の白鳥の時期・種類と観察のマナー"
+   ],
+   "reasons": [
+    "季節の目玉がある観察地"
+   ],
+   "distance_km": 86,
+   "distance_text": "直線で約86km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": null,
+   "name": "霞ヶ浦(妙岐ノ鼻・稲波干拓)",
+   "chosen": false,
+   "basis": "highlight",
+   "group": "埼玉・千葉・茨城",
+   "prefecture": "茨城県",
+   "city": "稲敷市",
+   "theme": "オオヒシクイとチュウヒ",
+   "highlight_cards": [
+    "霞ヶ浦の冬鳥とオオヒシクイ・ハクチョウの飛来",
+    "霞ヶ浦の野鳥とオオヒシクイの越冬地"
+   ],
+   "reasons": [
+    "季節の目玉がある観察地"
+   ],
+   "distance_km": 84,
+   "distance_text": "直線で約84km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": null,
+   "name": "渡良瀬遊水地",
+   "chosen": false,
+   "basis": "highlight",
+   "group": "栃木・群馬",
+   "prefecture": "栃木県",
+   "city": "栃木市",
+   "theme": "冬の猛禽(チュウヒ・ハイイロチュウヒ・コミミズク)",
+   "highlight_cards": [
+    "渡良瀬遊水地の観察のマナー",
+    "渡良瀬遊水地の季節の野鳥と記録種数"
+   ],
+   "reasons": [
+    "季節の目玉がある観察地"
+   ],
+   "distance_km": 102,
+   "distance_text": "直線で約102km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": null,
+   "name": "涸沼",
+   "chosen": false,
+   "basis": "highlight",
+   "group": "埼玉・千葉・茨城",
+   "prefecture": "茨城県",
+   "city": "鉾田市",
+   "theme": "スズガモなど冬のカモ",
+   "highlight_cards": [
+    "涸沼のラムサール条約湿地とスズガモの越冬",
+    "涸沼水鳥・湿地センター(観察棟・展示施設)"
+   ],
+   "reasons": [
+    "季節の目玉がある観察地"
+   ],
+   "distance_km": null,
+   "distance_text": "距離は未計算",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  }
+ ],
+ "candidates_note": "横浜からの距離で選びました。",
+ "candidate_merges": [],
+ "candidate_merge_conflicts": [],
+ "facts": [
+  {
+   "id": "F001",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: 2026年11月27日の野鳥公園: レンジャーが39種を確認(ハシビロガモ・オカヨシガモ・マガモ・コガモ・ミサゴ・オオタカ・ノスリ・カワセミ・ジョウビタキ・タヒ(11/27時点、東京港野鳥公園 レンジャーブログ)",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [
+     "2026"
+    ],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港野鳥公園 レンジャーブログ",
+   "source_class": "official",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "observed": "2026-11-27",
+   "read_at": "2026-11-28T09:59:45+09:00",
+   "fields": {
+    "state": "2026年11月27日の野鳥公園: レンジャーが39種を確認(ハシビロガモ・オカヨシガモ・マガモ・コガモ・ミサゴ・オオタカ・ノスリ・カワセミ・ジョウビタキ・タヒ",
+    "state_norm": "状態不明",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F002",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: 開園 9:00〜16:30(11〜1月。入園受付は閉園30分前まで)、休園日は毎週月曜(祝日の場合は翌平日)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "1",
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港埠頭株式会社(指定管理者・東京港野鳥公園グループ)",
+   "source_class": "official",
+   "url": "https://www.tptc.co.jp/park/03_08/guide",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F003",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: アクセス: JR大森駅東口・京急平和島駅から京急バスで「野鳥公園」下車、徒歩5分。駐車場は無料(平日・土曜午前23台、土曜午後・日曜祝日40台)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [
+     "無料"
+    ],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港埠頭株式会社(指定管理者・東京港野鳥公園グループ)",
+   "source_class": "official",
+   "url": "https://www.tptc.co.jp/park/03_08/access",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F004",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "県立境川遊水地公園",
+   "content": "県立境川遊水地公園: 公園の水辺では、冬鳥たちの姿が増え(11/18時点、境川遊水地自然情報ブログ(県公園協会運用))",
+   "values": {
+    "dates": [
+     "11/18"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "境川遊水地自然情報ブログ(県公園協会運用)",
+   "source_class": "official",
+   "url": "https://sakaigawanature.blogspot.com/2026/11/20261118.html",
+   "observed": "2026-11-18",
+   "read_at": "2026-11-28T23:33:18+09:00",
+   "fields": {
+    "state": "公園の水辺では、冬鳥たちの姿が増え、少しずつ冬らしい景色になってきました。",
+    "state_norm": "状態不明",
+    "freshness": "古い",
+    "stale_days": 10
+   }
+  },
+  {
+   "id": "F005",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "県立境川遊水地公園",
+   "content": "県立境川遊水地公園: 10～2月 8:30～17:00(下飯田・今田遊水地は15分早く閉園)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10",
+     "2"
+    ],
+    "jun": [],
+    "times": [
+     "17:00",
+     "8:30"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "神奈川県公園協会・サカタのタネグリーンサービスグループ",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/sakaigawa/guide.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F006",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "県立境川遊水地公園",
+   "content": "県立境川遊水地公園: 12月29日～1月3日",
+   "values": {
+    "dates": [
+     "1/3",
+     "12/29"
+    ],
+    "years": [],
+    "months": [
+     "1",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "神奈川県公園協会・サカタのタネグリーンサービスグループ",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/sakaigawa/guide.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F007",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "鶴見川多目的遊水地",
+   "content": "鶴見川多目的遊水地: 公式の発信に「状態不明」とある(神奈川県。いつの記録かは資料にない。今の様子の根拠にしない)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "神奈川県",
+   "source_class": "official",
+   "url": "https://www.pref.kanagawa.jp/docs/ch3/kagaku/natureobservation.html",
+   "observed": null,
+   "read_at": "2026-11-11T09:57:30+09:00",
+   "fields": {
+    "state": "状態不明",
+    "state_norm": "状態不明",
+    "freshness": "かなり古い"
+   }
+  },
+  {
+   "id": "F008",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "鶴見川多目的遊水地",
+   "content": "鶴見川多目的遊水地: 鶴見川の周りで冬の野鳥を観察し、鶴見川流域センターで遊水地のはたらきを学ぶ。申込は神奈川県の電子申請",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "神奈川県",
+   "source_class": "official",
+   "url": "https://www.pref.kanagawa.jp/docs/ch3/kagaku/natureobservation.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F009",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "県立座間谷戸山公園",
+   "content": "県立座間谷戸山公園: アオサギ(サギ科) 撮影地:わき水の谷(11/30時点、県立座間谷戸山公園(野鳥アルバム。指定管理者 神奈川県公園協会))",
+   "values": {
+    "dates": [
+     "11/30"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "県立座間谷戸山公園(野鳥アルバム。指定管理者 神奈川県公園協会)",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/zamayatoyama/birdsalbum/webdir/index.html",
+   "observed": "2002-11-30",
+   "read_at": "2026-11-01T09:56:09+09:00",
+   "fields": {
+    "state": "アオサギ(サギ科) 撮影地:わき水の谷",
+    "state_norm": "状態不明",
+    "freshness": "かなり古い",
+    "stale_days": 8764
+   }
+  },
+  {
+   "id": "F010",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 記載なし(11/5時点、横浜自然観察の森(日本野鳥の会))",
+   "values": {
+    "dates": [
+     "11/5"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜自然観察の森(日本野鳥の会)",
+   "source_class": "official",
+   "url": "https://sancyokohama.sakura.ne.jp/",
+   "observed": "2026-11-05",
+   "read_at": "2026-11-08T07:21:19+09:00",
+   "fields": {
+    "state": "記載なし",
+    "state_norm": "状態不明",
+    "freshness": "かなり古い",
+    "stale_days": 23
+   }
+  },
+  {
+   "id": "F011",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 環状4号線歩道の一部が通行止め(延長)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜自然観察の森(日本野鳥の会)",
+   "source_class": "official",
+   "url": "https://sancyokohama.sakura.ne.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F012",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 園内：日の出から日の入りまで / 自然観察センター：9:00～16:30",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [
+     "16:30",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜市西区役所",
+   "source_class": "official",
+   "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/midori-koen/midori_up/1mori/kansatsu/kansatsunomori.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F013",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 自然観察センターは毎週月曜日（祝日の場合はその翌日）、年末年始（12月28日～１月４日）休館",
+   "values": {
+    "dates": [
+     "1/4",
+     "12/28"
+    ],
+    "years": [],
+    "months": [
+     "1",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜市西区役所",
+   "source_class": "official",
+   "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/midori-koen/midori_up/1mori/kansatsu/kansatsunomori.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F014",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "手賀沼(我孫子市鳥の博物館の周辺)",
+   "content": "手賀沼(我孫子市鳥の博物館の周辺): 公式の発信に「状態不明」とある(我孫子市。いつの記録かは資料にない。今の様子の根拠にしない)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "我孫子市",
+   "source_class": "official",
+   "url": "https://www.city.abiko.chiba.jp/event/shizennonaka/kouenryokuchi/park/citypark/teganumayuuhodo.html",
+   "observed": null,
+   "read_at": "2026-11-10T06:45:58+09:00",
+   "fields": {
+    "state": "状態不明",
+    "state_norm": "状態不明",
+    "freshness": "かなり古い"
+   }
+  },
+  {
+   "id": "F015",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "舞岡公園",
+   "content": "舞岡公園: 小谷戸の里 午前9時～午後5時(公園は通年開園)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [
+     "5:00",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜市西区役所",
+   "source_class": "official",
+   "url": "https://www.city.yokohama.lg.jp/business/kyoso/public-facility/kaku-katsuyou/kankyo/park/keikakuhoukoku/jigyokeikakuhoukoku.files/1013_20260710.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F016",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "舞岡公園",
+   "content": "舞岡公園: 小谷戸の里は毎月第1・3月曜(祝日の場合は翌日)と12月29日～1月3日",
+   "values": {
+    "dates": [
+     "1/3",
+     "12/29"
+    ],
+    "years": [],
+    "months": [
+     "1",
+     "12",
+     "3"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜市西区役所",
+   "source_class": "official",
+   "url": "https://www.city.yokohama.lg.jp/business/kyoso/public-facility/kaku-katsuyou/kankyo/park/keikakuhoukoku/jigyokeikakuhoukoku.files/1013_20260710.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F017",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: 今年の状況は確認できていません",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港野鳥公園",
+   "source_class": "official",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F018",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: この時期に見られる鳥はハシビロガモ・オカヨシガモ・オオタカ・カワセミ・ジョウビタキです",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港野鳥公園",
+   "source_class": "official",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F019",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: 開園 9:00〜16:30(11〜1月。入園受付は閉園30分前まで)、休園日は毎週月曜(祝日の場合は翌平日)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "1",
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港野鳥公園",
+   "source_class": "official",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F020",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "この地域で今年の情報が確認できた候補は1件です。",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F021",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "今年の情報が確認できていない候補",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F022",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "県立境川遊水地公園: 今年の情報は確認できていません",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "県立境川遊水地公園",
+   "source_class": "official",
+   "url": "https://sakaigawanature.blogspot.com/2026/11/20261118.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F023",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "鶴見川多目的遊水地: 今年の情報は確認できていません",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "神奈川県",
+   "source_class": "official",
+   "url": "https://www.pref.kanagawa.jp/docs/ch3/kagaku/natureobservation.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F024",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "県立座間谷戸山公園: 今年の情報は確認できていません",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "県立座間谷戸山公園",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/zamayatoyama/birdsalbum/webdir/index.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F025",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "ガイドの目: 新潟市のガイドブックは、野鳥を不安にさせない距離から静かに観察するよう求めている。新潟市のガイドブックは、餌付け・音声での誘引・ストロボ撮影を避けるよう求めている。新潟市のガイドブックは、希少な鳥の場所をネットに出すと人が集まるおそれがあると注意している(新潟市)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "新潟市",
+   "source_class": "official",
+   "url": "https://www.city.niigata.lg.jp/kurashi/kankyo/hozen/shizenfureai/biodiversity/guidebook_pamphlet.files/yatyokansatu_guidebook.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F026",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "ガイドの目: 糞を踏むとウイルスを運ぶおそれがあり近づきすぎない。追い立てたり捕まえようとしない。排泄物に触れたら手洗いとうがいをする(環境省)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "環境省",
+   "source_class": "official",
+   "url": "https://www.env.go.jp/content/900490305.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F027",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "手賀沼",
+   "content": "手賀沼(千葉県我孫子市): 例年 冬鳥は11月〜3月ごろ",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "3"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "我孫子市(鳥の博物館)",
+   "source_class": "official",
+   "url": "https://www.city.abiko.chiba.jp/bird-mus/info2/tegatan/tegatan2006_2016.files/tegatanpanf201601.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F028",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "渡良瀬遊水地",
+   "content": "渡良瀬遊水地(栃木県栃木市): 例年 11〜2月(チュウヒ)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "2"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "栃木市",
+   "source_class": "official",
+   "url": "https://www.city.tochigi.lg.jp/site/watarase-heartland/2875.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F029",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "越辺川(川島町)",
+   "content": "越辺川(川島町)(埼玉県川島町): 例年 11月中旬〜3月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "3"
+    ],
+    "jun": [
+     "11月中旬",
+     "3月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "埼玉県",
+   "source_class": "official",
+   "url": "https://www.pref.saitama.lg.jp/e1601/photo19/a4.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F030",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 行く前に(公式の案内): 環状4号線歩道の一部が通行止め(延長)(11/5時点の案内)",
+   "values": {
+    "dates": [
+     "11/5"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜自然観察の森(日本野鳥の会)",
+   "source_class": "official",
+   "url": "https://sancyokohama.sakura.ne.jp/",
+   "observed": "2026-11-05",
+   "read_at": "2026-11-08T07:21:19+09:00",
+   "fields": {
+    "must_attach": true
+   }
+  },
+  {
+   "id": "F031",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "県立境川遊水地公園",
+   "content": "県立境川遊水地公園: 公園の水辺では、冬鳥たちの姿が増え、少しずつ冬らしい景色になってきました。(11/18時点、境川遊水地自然情報ブログ(県公園協会運用))",
+   "values": {
+    "dates": [
+     "11/18"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "境川遊水地自然情報ブログ(県公園協会運用)",
+   "source_class": "official",
+   "url": "https://sakaigawanature.blogspot.com/2026/11/20261118.html",
+   "observed": "2026-11-18",
+   "read_at": "2026-11-28T23:33:18+09:00",
+   "fields": {
+    "state": "公園の水辺では、冬鳥たちの姿が増え、少しずつ冬らしい景色になってきました。",
+    "state_norm": "状態不明",
+    "part": null,
+    "freshness": "古い",
+    "stale_days": 10
+   }
+  },
+  {
+   "id": "F032",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "犀川白鳥湖",
+   "content": "犀川白鳥湖: 2羽(11/10時点、安曇野市(観光課)。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/10"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "安曇野市(観光課)",
+   "source_class": "official",
+   "url": "https://www.city.azumino.nagano.jp/soshiki/32/10320.html",
+   "observed": "2026-11-10",
+   "read_at": "2026-11-11T10:11:38+09:00",
+   "fields": {
+    "state": "2羽",
+    "state_norm": "状態不明",
+    "part": null,
+    "earlier": true,
+    "stale_days": 18
+   }
+  },
+  {
+   "id": "F033",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "御宝田遊水地",
+   "content": "御宝田遊水地: 8羽(11/10時点、安曇野市(観光課)。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/10"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "安曇野市(観光課)",
+   "source_class": "official",
+   "url": "https://www.city.azumino.nagano.jp/soshiki/32/10320.html",
+   "observed": "2026-11-10",
+   "read_at": "2026-11-11T10:11:38+09:00",
+   "fields": {
+    "state": "8羽",
+    "state_norm": "状態不明",
+    "part": null,
+    "earlier": true,
+    "stale_days": 18
+   }
+  },
+  {
+   "id": "F034",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 記載なし(11/5時点、横浜自然観察の森(日本野鳥の会)。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/5"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜自然観察の森(日本野鳥の会)",
+   "source_class": "official",
+   "url": "https://sancyokohama.sakura.ne.jp/",
+   "observed": "2026-11-05",
+   "read_at": "2026-11-08T07:21:19+09:00",
+   "fields": {
+    "state": "記載なし",
+    "state_norm": "状態不明",
+    "part": null,
+    "earlier": true,
+    "stale_days": 23
+   }
+  },
+  {
+   "id": "F035",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "長嶺大池",
+   "content": "長嶺大池: まだ(10/29時点、新潟県観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "10/29"
+    ],
+    "years": [],
+    "months": [
+     "10"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "新潟県観光協会",
+   "source_class": "official",
+   "url": "https://niigata-kankou.or.jp/season/swan/",
+   "observed": "2026-10-29",
+   "read_at": "2026-11-10T06:10:08+09:00",
+   "fields": {
+    "state": "まだ",
+    "state_norm": "状態不明",
+    "part": null,
+    "earlier": true,
+    "stale_days": 30
+   }
+  }
+ ],
+ "seasonal_obs": [
+  {
+   "id": "O001",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "birds",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・野鳥(11/16〜12/6ごろ・過去5年(2021〜2025年)): カルガモ(記録 362 件)、カワラバト(記録 307 件)、ハクセキレイ(記録 266 件)、アオサギ(記録 252 件)、ヒヨドリ(記録 245 件)、オオバン(記録 215 件)、コサギ(記録 184 件)、コガモ(記録 176 件)",
+   "species": [
+    "カルガモ",
+    "カワラバト",
+    "ハクセキレイ",
+    "アオサギ",
+    "ヒヨドリ",
+    "オオバン",
+    "コサギ",
+    "コガモ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  }
+ ],
+ "cards": [
+  {
+   "id": "K001",
+   "title": "河川敷の鳥の季節(ヨシ原・砂地・水面)",
+   "category": "季節の仕組み",
+   "place": "野鳥一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "なぜ今",
+    "なぜ今",
+    "どこをどう見る",
+    "どこをどう見る"
+   ],
+   "where": "野鳥一般",
+   "facts": [
+    "冬鳥は初冬にアジア大陸の北から寒さを避けて来て日本で冬を過ごし、春に北へ帰る渡り鳥",
+    "夏鳥は晩春に南から来て日本で卵を産みひなを育て、初秋に南へ帰る渡り鳥",
+    "利根川のヨシやオギの茂みでは、夏にバンやオオヨシキリが繁殖し、冬にはクイナが冬を越す",
+    "利根川の砂地では夏にツバメチドリやコアジサシが繁殖し、流れの緩やかな水面では冬にカモが小魚や水草の根を食べる"
+   ],
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "国土交通省 関東地方整備局 利根川上流河川事務所",
+   "url": "https://www.ktr.mlit.go.jp/tonejo/tonejo00194.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K002",
+   "title": "野鳥の簡単な見分け方(鳴き声・飛び方・歩き方・模様)",
+   "category": "出会い方・歩き方",
+   "place": "野鳥一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "見分け方",
+    "見分け方",
+    "見分け方",
+    "見分け方"
+   ],
+   "where": "野鳥一般",
+   "facts": [
+    "野鳥は鳴き声で見分けられ、ヒバリはビルル、ビルル、オオヨシキリはギョギョシ、ギョギョシと鳴く",
+    "野鳥は飛び方でも見分けられ、ムクドリ・キジバト・ツグミはまっすぐ、キセキレイ・コゲラ・ヒヨドリは波のように飛ぶ",
+    "野鳥は歩き方のくせでも見分けられ、スズメは両足でぴょんぴょん跳び、ムクドリはのこのこ歩く",
+    "野鳥は目立つ模様でも見分けられ、シジュウカラは胸から腹に黒い模様、ホオジロは尾のふちに白い羽がある"
+   ],
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "国土交通省 関東地方整備局 利根川上流河川事務所",
+   "url": "https://www.ktr.mlit.go.jp/tonejo/tonejo00194.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K003",
+   "title": "水辺の鳥と猛禽の漢字の名前(鳰・鶚・長元坊)",
+   "category": "名前・歴史・文化",
+   "place": "野鳥一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "その他",
+    "その他",
+    "その他"
+   ],
+   "where": "野鳥一般",
+   "facts": [
+    "野鳥のカイツブリは漢字で鳰、ミサゴは鶚、ノスリは野擦と書く",
+    "野鳥のチョウゲンボウは長元坊、トビは鳶と書く",
+    "冬のカモのキンクロハジロは金黒羽白、ヒドリガモは緋鳥鴨、ミコアイサは神子秋沙と書く"
+   ],
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "林野庁 東北森林管理局",
+   "url": "https://www.rinya.maff.go.jp/tohoku/koho/tohoku/3_zukan/2_dobutsu/2_tori.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K004",
+   "title": "バードウォッチングのフィールドマナー(新潟市)",
+   "category": "保全・マナー",
+   "place": "野鳥",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "どこをどう見る",
+    "その他",
+    "その他",
+    "その他",
+    "どこをどう見る"
+   ],
+   "where": "野鳥",
+   "facts": [
+    "新潟市のガイドブックは、野鳥を不安にさせない距離から静かに観察するよう求めている",
+    "新潟市のガイドブックは、餌付け・音声での誘引・ストロボ撮影を避けるよう求めている",
+    "新潟市のガイドブックは、希少な鳥の場所をネットに出すと人が集まるおそれがあると注意している",
+    "新潟市のガイドブックは、水辺は鳥から見えやすいので少しずつそっと近づくようすすめている",
+    "新潟市のガイドブックは、カモが飛び立ったら上空のタカの仲間も探すようすすめている"
+   ],
+   "months": [
+    11,
+    12,
+    1,
+    2
+   ],
+   "confidence": "公的資料",
+   "source": "新潟市",
+   "url": "https://www.city.niigata.lg.jp/kurashi/kankyo/hozen/shizenfureai/biodiversity/guidebook_pamphlet.files/yatyokansatu_guidebook.pdf",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K005",
+   "title": "夏鳥と冬鳥は見る場所で変わる",
+   "category": "季節の仕組み",
+   "place": "箱根",
+   "link": "この場所の話",
+   "narrative": [
+    "次の季節",
+    "なぜ今",
+    "なぜ今"
+   ],
+   "where": "箱根",
+   "facts": [
+    "南の暖地で冬を越した鳥が春に箱根へ戻って繁殖する",
+    "繁殖地では夏鳥、越冬地では同じ個体が冬鳥と呼ばれる",
+    "一年中いるウグイスやヤマガラは留鳥"
+   ],
+   "months": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "confidence": "施設の解説",
+   "source": "箱根ビジターセンター",
+   "url": "https://hakonevc.sunnyday.jp/wp-content/uploads/2025/12/cbd544e95e2eb8f79bbcb993a7f0b9d6.pdf",
+   "checked_on": "2026-11-07",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K006",
+   "title": "ホトトギスとツツドリの托卵",
+   "category": "痕跡・暮らし",
+   "place": "箱根",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "その他",
+    "その他"
+   ],
+   "where": "箱根",
+   "facts": [
+    "ホトトギスはウグイスの巣に卵を産み、ウグイスがひなを育てる",
+    "ツツドリはセンダイムシクイの巣に托卵する",
+    "資料ではツツドリは箱根で減少とされる"
+   ],
+   "months": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "confidence": "施設の解説",
+   "source": "箱根ビジターセンター",
+   "url": "https://hakonevc.sunnyday.jp/wp-content/uploads/2025/12/cbd544e95e2eb8f79bbcb993a7f0b9d6.pdf",
+   "checked_on": "2026-11-07",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K007",
+   "title": "野鳥との接し方",
+   "category": "保全・マナー",
+   "place": "野鳥",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "その他",
+    "その他",
+    "その他"
+   ],
+   "where": "野鳥",
+   "facts": [
+    "糞を踏むとウイルスを運ぶおそれがあり近づきすぎない",
+    "追い立てたり捕まえようとしない",
+    "排泄物に触れたら手洗いとうがいをする"
+   ],
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "環境省",
+   "url": "https://www.env.go.jp/content/900490305.pdf",
+   "checked_on": "2026-11-07",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K008",
+   "title": "オカヨシガモ(湖沼や水田の冬鳥)",
+   "category": "種の解説",
+   "place": "カモ一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "なぜ今",
+    "その他",
+    "次の季節"
+   ],
+   "where": "カモ一般",
+   "facts": [
+    "オカヨシガモは本州と九州に来る冬鳥で、湖沼や沼沢地、池、水田、湿地にすむ",
+    "オカヨシガモは雑食で、イネ科やタデ科の種や、ヒルムシロなど水草の葉・茎・根を食べる",
+    "三番瀬のまわりのオカヨシガモは主に10月から翌年4月に見られる"
+   ],
+   "months": [
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4
+   ],
+   "confidence": "公的資料",
+   "source": "千葉県(三番瀬自然環境データベース)",
+   "url": "https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/okayoshigamo.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10",
+     "4"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K009",
+   "title": "葛西臨海公園の鳥類園の冬の猛禽類",
+   "category": "シーズンの目安",
+   "place": "葛西臨海公園",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "なぜ今",
+    "なぜ今"
+   ],
+   "where": "葛西臨海公園",
+   "facts": [
+    "葛西臨海公園の鳥類園では2021年2月にチュウヒやミサゴが観察された",
+    "葛西臨海公園の鳥類園ではノスリ・オオタカ・ハイタカが毎年越冬するとされる",
+    "葛西臨海公園の鳥類園の冬のモズは縄張りを見張るため好みの枝によく止まる"
+   ],
+   "months": [
+    12,
+    1,
+    2
+   ],
+   "confidence": "施設の解説",
+   "source": "東京都公園協会",
+   "url": "https://www.tokyo-park.or.jp/announcement/026/detail/47914.html",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [
+     "2021"
+    ],
+    "months": [
+     "2"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K010",
+   "title": "葛西臨海公園のスイセン畑(各地の名所から来た5万7千球)",
+   "category": "出会い方・歩き方",
+   "place": "葛西臨海公園",
+   "link": "この場所の話",
+   "narrative": [
+    "どこをどう見る",
+    "その他",
+    "見分け方"
+   ],
+   "where": "葛西臨海公園・東京都江戸川区",
+   "facts": [
+    "葛西臨海公園のスイセン畑は、ダイヤと花の大観覧車の下にあり、5万7千球のニホンズイセンが植えられている",
+    "葛西臨海公園のスイセンは、下田市・福井市の越前海岸・鋸南町・洲本市という水仙の名所から贈られたもの",
+    "スイセンは1本の茎に2〜8個の花をつけ、茎の高さは20〜40cmほどで、ほのかに甘い香りがする"
+   ],
+   "months": [
+    12,
+    1,
+    2
+   ],
+   "confidence": "施設の解説",
+   "source": "えどがわ環境財団",
+   "url": "https://edogawa-kankyozaidan.jp/nature/news/756/",
+   "checked_on": "2026-11-11",
+   "source_class": "secondary",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K011",
+   "title": "谷津干潟のシギ・チドリとカモの時期",
+   "category": "シーズンの目安",
+   "place": "谷津干潟",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "その他",
+    "その他",
+    "その他"
+   ],
+   "where": "谷津干潟・千葉県習志野市",
+   "facts": [
+    "谷津干潟は日本に来るシギ・チドリ類の約1割が見られる全国有数の飛来地である",
+    "谷津干潟ではハマシギやダイゼンなどのシギ・チドリ類が8月から5月に見られる",
+    "谷津干潟ではオナガガモやヒドリガモなどのカモ類が9月から4月に見られる",
+    "谷津干潟は東部と西部の水路で東京湾とつながり、潮の満ち引きがある"
+   ],
+   "months": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confidence": "公的資料",
+   "source": "環境省",
+   "url": "https://www.env.go.jp/nature/dobutsu/bird_flu/migratory/ap_wr_transit/site_gaiyo/130_yatsu.html",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "4",
+     "5",
+     "8",
+     "9"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "飛来"
+    ],
+    "people": []
+   }
+  },
+  {
+   "id": "K012",
+   "title": "谷津干潟の観察は潮の時刻を見て",
+   "category": "出会い方・歩き方",
+   "place": "谷津干潟",
+   "link": "この場所の話",
+   "narrative": [
+    "どこをどう見る",
+    "どこをどう見る",
+    "どこをどう見る"
+   ],
+   "where": "谷津干潟・千葉県習志野市",
+   "facts": [
+    "谷津干潟は2本の水路で東京湾とつながっている",
+    "干潮の前後は野鳥の観察に向いている",
+    "大潮の日は満ち引きの差が大きく、観察におすすめ"
+   ],
+   "months": [],
+   "confidence": "施設の解説",
+   "source": "谷津干潟自然観察センター",
+   "url": "https://www.seibu-la.co.jp/yatsuhigata/files/3c4660c13218b32c09c751b8f47d6869.pdf",
+   "checked_on": "2026-11-08",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K013",
+   "title": "多々良沼公園(邑楽町側)の季節",
+   "category": "出会い方・歩き方",
+   "place": "多々良沼",
+   "link": "この場所の話",
+   "narrative": [
+    "どこをどう見る",
+    "なぜ今",
+    "どこをどう見る"
+   ],
+   "where": "多々良沼・群馬県館林市",
+   "facts": [
+    "多々良沼公園は館林市と邑楽町にまたがる多々良沼の西岸にある",
+    "多々良沼には秋に北国からの渡り鳥が来て、冬には白鳥が来る",
+    "多々良沼公園は館林市分を含め計画面積153.9ヘクタールの県立公園の事業である"
+   ],
+   "months": [
+    9,
+    10,
+    11,
+    12,
+    1,
+    2
+   ],
+   "confidence": "公的資料",
+   "source": "邑楽町",
+   "url": "https://www.town.ora.gunma.jp/s033/020/koen/tatarako/tatarakoen.html",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K014",
+   "title": "多々良沼の白鳥の時期・種類と観察のマナー",
+   "category": "保全・マナー",
+   "place": "多々良沼",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "その他",
+    "その他",
+    "どこをどう見る",
+    "どこをどう見る"
+   ],
+   "where": "多々良沼・群馬県館林市",
+   "facts": [
+    "多々良沼には主にコハクチョウが来て、オオハクチョウも数羽いる",
+    "多々良沼の白鳥は11月中旬から3月上旬に見られ、近年は1月下旬から2月上旬が最多",
+    "多々良沼と城沼の白鳥は2026年2月4日の一斉調査で159羽が数えられた",
+    "多々良沼の白鳥は城沼と行き来し、天候や時間帯で見られないことがある",
+    "多々良沼では白鳥に近づかず、餌を与えず、フラッシュ撮影やペット連れを控える"
+   ],
+   "months": [
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "confidence": "公的資料",
+   "source": "館林市",
+   "url": "https://www.city.tatebayashi.gunma.jp/s025/kanko/020/070/020/20200104065000.html",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [
+     "2/4"
+    ],
+    "years": [
+     "2026"
+    ],
+    "months": [
+     "1",
+     "11",
+     "2",
+     "3"
+    ],
+    "jun": [
+     "11月中旬",
+     "1月下旬",
+     "2月上旬",
+     "3月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K015",
+   "title": "霞ヶ浦の冬鳥とオオヒシクイ・ハクチョウの飛来",
+   "category": "種の解説",
+   "place": "霞ヶ浦",
+   "link": "この場所の話",
+   "narrative": [
+    "次の季節",
+    "その他",
+    "その他",
+    "その他",
+    "その他"
+   ],
+   "where": "稲波干拓・茨城県稲敷市",
+   "facts": [
+    "霞ヶ浦の資料では、冬鳥はロシアや中国東北部などから秋に来て、冬を越して繁殖地に帰る鳥とされる",
+    "稲波干拓地(稲敷市稲波)には、11月になるとオオヒシクイが飛来するとされる",
+    "オオヒシクイは全長約90cmの大型のガンで、くちばしの先がオレンジ色なのが特徴とされる",
+    "北浦湖岸の潮来市水原地先には、11月になるとハクチョウが飛来するとされる",
+    "ハシビロガモは霞ヶ浦でアオコが多かった頃に多く、水質がよくなると少なくなったとされる"
+   ],
+   "months": [
+    11,
+    12,
+    1,
+    2
+   ],
+   "confidence": "公的資料",
+   "source": "茨城県霞ケ浦環境科学センター",
+   "url": "https://www.pref.ibaraki.jp/soshiki/seikatsukankyo/kasumigauraesc/05_gakushu/supporterdata/documents/20170111_06kasumigaurabird.pdf",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "飛来"
+    ],
+    "people": []
+   }
+  },
+  {
+   "id": "K016",
+   "title": "霞ヶ浦の野鳥とオオヒシクイの越冬地",
+   "category": "シーズンの目安",
+   "place": "霞ヶ浦",
+   "link": "この場所の話",
+   "narrative": [
+    "なぜ今",
+    "その他"
+   ],
+   "where": "稲波干拓・茨城県稲敷市",
+   "facts": [
+    "霞ケ浦環境科学センターは、稲波干拓付近を関東で唯一のオオヒシクイの越冬地と紹介している",
+    "霞ヶ浦は湖面積220.0平方km、最大水深7m、平均水深4mの海跡湖とされる"
+   ],
+   "months": [
+    11,
+    12,
+    1,
+    2
+   ],
+   "confidence": "公的資料",
+   "source": "茨城県霞ケ浦環境科学センター",
+   "url": "https://www.pref.ibaraki.jp/soshiki/seikatsukankyo/kasumigauraesc/05_gakushu/supporterdata/documents/kasumigauranomegumi.pdf",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K017",
+   "title": "渡良瀬遊水地の観察のマナー",
+   "category": "安全",
+   "place": "渡良瀬遊水地",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "その他",
+    "その他",
+    "その他",
+    "その他"
+   ],
+   "where": "渡良瀬遊水地・栃木県・群馬県・埼玉県・茨城県",
+   "facts": [
+    "渡良瀬遊水地の観察や撮影では大声を出さず野鳥の暮らしを脅かさない",
+    "渡良瀬遊水地では野生動物に餌をあげないよう求めている",
+    "渡良瀬遊水地では動植物を持ち出さず、外来の動植物を持ち込まない",
+    "渡良瀬遊水地ではスズメバチやイノシシなど危険な生き物に注意する",
+    "渡良瀬遊水地のヨシ原は約1,500haで本州以南最大とされる"
+   ],
+   "months": [],
+   "confidence": "公的資料",
+   "source": "渡良瀬遊水地保全・利活用協議会(国土交通省関東地方整備局のサイトに掲載)",
+   "url": "https://www.ktr.mlit.go.jp/ktr_content/content/000635559.pdf",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K018",
+   "title": "渡良瀬遊水地の季節の野鳥と記録種数",
+   "category": "出会い方・歩き方",
+   "place": "渡良瀬遊水地",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "どこをどう見る",
+    "どこをどう見る",
+    "どこをどう見る",
+    "どこをどう見る"
+   ],
+   "where": "渡良瀬遊水地・栃木県・群馬県・埼玉県・茨城県",
+   "facts": [
+    "渡良瀬遊水地では2021年1月現在で267種(5亜種を含む)の野鳥が確認されている",
+    "渡良瀬遊水地の記録種のうち58種が環境省レッドリストに載っている",
+    "渡良瀬遊水地では春にウグイスやヒバリがさえずる",
+    "渡良瀬遊水地では初夏に世界的に貴重なオオセッカが繁殖する",
+    "渡良瀬遊水地では冬にチュウヒ・ハイイロチュウヒ・コミミズクなどが見られる"
+   ],
+   "months": [
+    3,
+    4,
+    5,
+    6,
+    12,
+    1,
+    2
+   ],
+   "confidence": "公的資料",
+   "source": "栃木市",
+   "url": "https://www.city.tochigi.lg.jp/site/watarase-heartland/2875.html",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [
+     "2021"
+    ],
+    "months": [
+     "1"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K019",
+   "title": "涸沼のラムサール条約湿地とスズガモの越冬",
+   "category": "シーズンの目安",
+   "place": "涸沼",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "その他",
+    "その他",
+    "その他",
+    "なぜ今"
+   ],
+   "where": "涸沼・茨城県鉾田市",
+   "facts": [
+    "涸沼は2015年5月にラムサール条約湿地に登録された",
+    "涸沼は面積935ha、平均水深2.1mの関東地方唯一の汽水湖である",
+    "涸沼ではこれまでに88種の鳥類が記録されている",
+    "涸沼には東アジアの個体群の1%を超えるスズガモ5,000羽程度が毎年来る",
+    "涸沼では冬にマガモやスズガモなどのカモ類が多く越冬する"
+   ],
+   "months": [
+    12,
+    1,
+    2
+   ],
+   "confidence": "公的資料",
+   "source": "環境省",
+   "url": "https://www.env.go.jp/nature/ramsar/conv/ramsarsitej/RamsarSites2025_Jp31.pdf",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [
+     "2015"
+    ],
+    "months": [
+     "5"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K020",
+   "title": "涸沼水鳥・湿地センター(観察棟・展示施設)",
+   "category": "出会い方・歩き方",
+   "place": "涸沼",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "どこをどう見る",
+    "どこをどう見る",
+    "その他",
+    "その他"
+   ],
+   "where": "涸沼・茨城県鉾田市",
+   "facts": [
+    "涸沼水鳥・湿地センターは2024年11月に開館した",
+    "涸沼水鳥・湿地センターの観察棟は鉾田市にあり、2階に望遠鏡が10台ある",
+    "涸沼水鳥・湿地センターの展示施設は茨城町にあり、涸沼の歴史と生態系を紹介する",
+    "涸沼水鳥・湿地センターは9時から16時30分、月曜と年末年始が休館で入館無料",
+    "涸沼水鳥・湿地センターでは双眼鏡を無料で借りられる"
+   ],
+   "months": [],
+   "confidence": "公的資料",
+   "source": "茨城県",
+   "url": "https://www.pref.ibaraki.jp/seikatsukankyo/kansei/shizen/koen/images/hinuma.html",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [
+     "2024"
+    ],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "9:00"
+    ],
+    "money": [
+     "無料"
+    ],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K021",
+   "title": "10月の花 ジュウガツザクラ(東京の公園の花の暦)",
+   "category": "見頃の流れ",
+   "place": "街の公園・庭園",
+   "link": "季節の暦",
+   "narrative": [
+    "なぜ今",
+    "次の季節",
+    "見分け方"
+   ],
+   "where": "東京都の都立公園・庭園",
+   "facts": [
+    "東京都の公園の花の暦では、10月の花はジュウガツザクラ",
+    "ジュウガツザクラは10月ごろに咲きはじめ、冬の間も途切れながら花が咲く",
+    "ジュウガツザクラは春にも咲く、二季咲きの桜"
+   ],
+   "months": [
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "東京都建設局",
+   "url": "https://www.kensetsu.metro.tokyo.lg.jp/park/hanamigoro/10jyugatsuzakura",
+   "checked_on": "2026-11-13",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "咲き始め"
+    ],
+    "people": []
+   }
+  }
+ ],
+ "narrative": {
+  "items": [
+   {
+    "kind": "なぜ今",
+    "card": "K001",
+    "title": "河川敷の鳥の季節(ヨシ原・砂地・水面)",
+    "place": "野鳥一般",
+    "text": "冬鳥は初冬にアジア大陸の北から寒さを避けて来て日本で冬を過ごし、春に北へ帰る渡り鳥"
+   },
+   {
+    "kind": "なぜ今",
+    "card": "K001",
+    "title": "河川敷の鳥の季節(ヨシ原・砂地・水面)",
+    "place": "野鳥一般",
+    "text": "夏鳥は晩春に南から来て日本で卵を産みひなを育て、初秋に南へ帰る渡り鳥"
+   },
+   {
+    "kind": "どこをどう見る",
+    "card": "K001",
+    "title": "河川敷の鳥の季節(ヨシ原・砂地・水面)",
+    "place": "野鳥一般",
+    "text": "利根川のヨシやオギの茂みでは、夏にバンやオオヨシキリが繁殖し、冬にはクイナが冬を越す"
+   },
+   {
+    "kind": "どこをどう見る",
+    "card": "K001",
+    "title": "河川敷の鳥の季節(ヨシ原・砂地・水面)",
+    "place": "野鳥一般",
+    "text": "利根川の砂地では夏にツバメチドリやコアジサシが繁殖し、流れの緩やかな水面では冬にカモが小魚や水草の根を食べる"
+   },
+   {
+    "kind": "見分け方",
+    "card": "K002",
+    "title": "野鳥の簡単な見分け方(鳴き声・飛び方・歩き方・模様)",
+    "place": "野鳥一般",
+    "text": "野鳥は鳴き声で見分けられ、ヒバリはビルル、ビルル、オオヨシキリはギョギョシ、ギョギョシと鳴く"
+   },
+   {
+    "kind": "見分け方",
+    "card": "K002",
+    "title": "野鳥の簡単な見分け方(鳴き声・飛び方・歩き方・模様)",
+    "place": "野鳥一般",
+    "text": "野鳥は飛び方でも見分けられ、ムクドリ・キジバト・ツグミはまっすぐ、キセキレイ・コゲラ・ヒヨドリは波のように飛ぶ"
+   },
+   {
+    "kind": "次の季節",
+    "card": "K005",
+    "title": "夏鳥と冬鳥は見る場所で変わる",
+    "place": "箱根",
+    "text": "南の暖地で冬を越した鳥が春に箱根へ戻って繁殖する"
+   },
+   {
+    "kind": "次の季節",
+    "card": "K008",
+    "title": "オカヨシガモ(湖沼や水田の冬鳥)",
+    "place": "カモ一般",
+    "text": "三番瀬のまわりのオカヨシガモは主に10月から翌年4月に見られる"
+   },
+   {
+    "kind": "観察地の目玉",
+    "card": "K009",
+    "title": "葛西臨海公園の鳥類園の冬の猛禽類",
+    "place": "葛西臨海公園 鳥類園・東京都江戸川区",
+    "text": "葛西臨海公園の鳥類園ではノスリ・オオタカ・ハイタカが毎年越冬するとされる"
+   },
+   {
+    "kind": "観察地の目玉",
+    "card": "K011",
+    "title": "谷津干潟のシギ・チドリとカモの時期",
+    "place": "谷津干潟・千葉県習志野市",
+    "text": "谷津干潟は日本に来るシギ・チドリ類の約1割が見られる全国有数の飛来地である"
+   },
+   {
+    "kind": "観察地の目玉",
+    "card": "K013",
+    "title": "多々良沼公園(邑楽町側)の季節",
+    "place": "多々良沼・群馬県館林市",
+    "text": "多々良沼には秋に北国からの渡り鳥が来て、冬には白鳥が来る"
+   },
+   {
+    "kind": "観察地の目玉",
+    "card": "K016",
+    "title": "霞ヶ浦の野鳥とオオヒシクイの越冬地",
+    "place": "霞ヶ浦(妙岐ノ鼻・稲波干拓)・茨城県稲敷市",
+    "text": "霞ケ浦環境科学センターは、稲波干拓付近を関東で唯一のオオヒシクイの越冬地と紹介している"
+   },
+   {
+    "kind": "観察地の目玉",
+    "card": "K018",
+    "title": "渡良瀬遊水地の季節の野鳥と記録種数",
+    "place": "渡良瀬遊水地・栃木県栃木市",
+    "text": "渡良瀬遊水地では冬にチュウヒ・ハイイロチュウヒ・コミミズクなどが見られる"
+   },
+   {
+    "kind": "観察地の目玉",
+    "card": "K019",
+    "title": "涸沼のラムサール条約湿地とスズガモの越冬",
+    "place": "涸沼・茨城県鉾田市",
+    "text": "涸沼では冬にマガモやスズガモなどのカモ類が多く越冬する"
+   },
+   {
+    "kind": "例年この時期の観察記録",
+    "card": "O001",
+    "title": "birds",
+    "place": "東京・神奈川",
+    "text": "東京・神奈川・野鳥(11/16〜12/6ごろ・過去5年(2021〜2025年)): カルガモ(記録 362 件)、カワラバト(記録 307 件)、ハクセキレイ(記録 266 件)、アオサギ(記録 252 件)、ヒヨドリ(記録 245 件)、オオバン(記録 215 件)、コサギ(記録 184 件)、コガモ(記録 176 件)"
+   },
+   {
+    "kind": "季節の暦",
+    "card": "K021",
+    "title": "10月の花 ジュウガツザクラ(東京の公園の花の暦)",
+    "place": "東京都の都立公園・庭園",
+    "text": "東京都の公園の花の暦では、10月の花はジュウガツザクラ"
+   }
+  ],
+  "missing": []
+ },
+ "missing": [
+  "今年の情報が確認できていない候補: 鶴見川多目的遊水地",
+  "調べる: 「横浜から行ける範囲」の野鳥を広く探す(開いた質問)",
+  "東京港野鳥公園の公式の現況(公益財団法人日本野鳥の会(東京港野鳥公園の管理者))を読み直せませんでした(11/27時点の記録のまま)",
+  "横浜自然観察の森の公式の現況(横浜自然観察の森)を読み直せませんでした(前回時点の記録のまま)"
+ ],
+ "research": {
+  "targets": [
+   {
+    "what": "野鳥",
+    "where": "横浜から行ける範囲",
+    "why": "「横浜から行ける範囲」の野鳥を広く探す(開いた質問)",
+    "kind": "open_breadth",
+    "search_words": "野鳥 2026年11月 見頃 公式(都県の名前を変えて範囲全体で)",
+    "known": [
+     "東京港野鳥公園",
+     "県立境川遊水地公園"
+    ],
+    "max_searches": 8,
+    "max_pages": 16,
+    "blocked_domains": [
+     "bird-research.jp",
+     "n-kishou.co.jp",
+     "n-kishou.com",
+     "tenki.jp",
+     "weathernews.jp",
+     "yamakei-online.com"
+    ],
+    "read_first": [
+     {
+      "id": "ps-18194e68",
+      "url": "https://sakaigawanature.blogspot.com/2026/11/20261118.html",
+      "publisher": "境川遊水地自然情報ブログ(県公園協会運用)",
+      "name": "県立境川遊水地公園",
+      "km": 2,
+      "last_read_at": "2026-11-28T23:33:18+09:00",
+      "update_style": "未確認",
+      "start_url": null,
+      "prefecture": "神奈川県",
+      "has_current": true,
+      "unverified": true
+     }
+    ]
+   }
+  ],
+  "notice": {
+   "kind": "search",
+   "text": "公式ページで広く調べてから答えます。3 分ほどかかります。"
+  }
+ },
+ "refresh_pages": [
+  {
+   "name": "東京港野鳥公園",
+   "subject": "birds",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "publisher": "公益財団法人日本野鳥の会(東京港野鳥公園の管理者)",
+   "source_class": "official",
+   "kind": "birds",
+   "reason": "expired",
+   "current_date": "2026-11-27",
+   "last_read": "2026-11-24T23:28:56+09:00",
+   "source_id": "tokyo-port-birdpark-today"
+  },
+  {
+   "name": "横浜自然観察の森",
+   "subject": null,
+   "url": "https://wbsj-yokohama.blog.jp/",
+   "publisher": "横浜自然観察の森",
+   "kind": "visitor_center",
+   "center": "yokohama-shizen-kansatsu",
+   "source_class": "official",
+   "reason": "expired",
+   "current_date": null,
+   "last_read": "2026-11-11T10:12:29+09:00"
+  }
+ ],
+ "current_status": {
+  "places": [],
+  "spread_line": null,
+  "open": {
+   "where": "横浜から行ける範囲",
+   "what": "野鳥",
+   "species": [],
+   "known": [
+    {
+     "name": "東京港野鳥公園",
+     "fact": "F001",
+     "state_date": "2026-11-27",
+     "publisher": "東京港野鳥公園 レンジャーブログ",
+     "source_class": "official"
+    },
+    {
+     "name": "県立境川遊水地公園",
+     "fact": "F031",
+     "state_date": "2026-11-18",
+     "publisher": "境川遊水地自然情報ブログ(県公園協会運用)",
+     "source_class": "official"
+    }
+   ],
+   "earlier": [
+    {
+     "name": "犀川白鳥湖",
+     "fact": "F032",
+     "state_date": "2026-11-10",
+     "publisher": "安曇野市(観光課)"
+    },
+    {
+     "name": "御宝田遊水地",
+     "fact": "F033",
+     "state_date": "2026-11-10",
+     "publisher": "安曇野市(観光課)"
+    },
+    {
+     "name": "横浜自然観察の森",
+     "fact": "F034",
+     "state_date": "2026-11-05",
+     "publisher": "横浜自然観察の森(日本野鳥の会)"
+    },
+    {
+     "name": "長嶺大池",
+     "fact": "F035",
+     "state_date": "2026-10-29",
+     "publisher": "新潟県観光協会"
+    }
+   ],
+   "searched": null
+  }
+ },
+ "rules": [
+  "ウェザーニュース(転載を含む)・tenki.jp・日本気象協会の予想と、SNS の投稿は使わない。",
+  "例外: 公式ページに載った発行元自身の投稿として確かめた事実(資料に「公式ページに載った発行元の投稿」とあるもの)は使える。出典は公式ページ。状態の語と日付を自分の言葉で書き、投稿の文を長く引かない(本人の返事 4、2026-11-28)。",
+  "山と溪谷オンラインは、状態の語・日付・URL だけ。",
+  "行事(まつり・ライトアップなど)の期間を、例年の見頃や今の色づきとして書かない。",
+  "範囲は横浜から片道250km前後。範囲の外の場所を書かない。",
+  "今年の現況・日付・行事の名前と期間・開園時間・休園日・料金・電話・通行止め・特定の名所の例年の時期は、確かめた事実にあるときだけ書き、文の終わりに印 [F001] / [K001] を付ける。",
+  "確かめた事実にないことは「今年の状況は確かめられていません」のように書くか、書かない。",
+  "内部の言葉(資料・カード・記録・検査・id など)と作業の事情を答えに書かない。答えの最後に質問を書かない。",
+  "種の見分け方・特徴(散り方・花や葉の形・色・大きさ・くちばしや羽・鳴き声・毒・似た種との違い)は、カードにあることだけを印つきで書く(段階82)。",
+  "答えの最後に [場所] の一覧を書く(記録: 確かめた場所 / 知識: 自分の知識で添えた場所(都県)。3か所まで)。",
+  "知識の説明(なぜ今・仕組み)は、おすすめの直後に置かない。関係する場所の行の中か、場所の一覧のあとに置く。同じ会話の前の答えに書いた説明は繰り返さない。",
+  "距離は、最初に書く所だけ出発地を付ける(「横浜から直線で約6km」)。2か所目からは「直線で約22km」。距離の無い候補には距離を書かない。",
+  "場所の行(「- **名前**」の行)で今年の現況の事実を使うときは、その状態(「見ごろを迎えたモミジの木が増えてきた」「開花中」など)を行の中に書く。最初の文に書いた状態も、場所の行にもう一度書く。日付と発行元だけの行(「11月28日時点の○○の発表です」)にしない。",
+  "場所の一覧(「## 注意」より前の「- **名前**」の行)に入れるのは、聞かれた花・鳥・紅葉が見られる根拠(今年の現況・例年の目安・観察記録・その場所の解説)の印がある場所だけ。通行止め・休園・開園時間など施設の案内しか無い場所は、場所の一覧に入れず「## 注意」に書く。",
+  "利用者への文は、資料の先頭の「予告」の 1 行と、最後の答えだけ。照合で直すあいだ(不合格のあと・書き直しの前)も、「下書きを直しています」のような文を書かない。"
+ ],
+ "fallback": {
+  "text": "今年の状況は確認できていません。例年の時期とまつりの日程から選びました。\n対象の日は11/28・11/29です。\n横浜からの距離で選びました。\n\n今回のおすすめ\n① 東京港野鳥公園 約22km\n・今年の状況は確認できていません\n・この時期に見られる鳥はハシビロガモ・オカヨシガモ・オオタカ・カワセミ・ジョウビタキです\n・開園 9:00〜16:30(11〜1月。入園受付は閉園30分前まで)、休園日は毎週月曜(祝日の場合は翌平日)\n\nこの地域で今年の情報が確認できた候補は1件です。\n\n今年の情報が確認できていない候補\n・県立境川遊水地公園: 今年の情報は確認できていません\n・鶴見川多目的遊水地: 今年の情報は確認できていません\n・県立座間谷戸山公園: 今年の情報は確認できていません\n\nガイドの目: 新潟市のガイドブックは、野鳥を不安にさせない距離から静かに観察するよう求めている。新潟市のガイドブックは、餌付け・音声での誘引・ストロボ撮影を避けるよう求めている。新潟市のガイドブックは、希少な鳥の場所をネットに出すと人が集まるおそれがあると注意している(新潟市)\nガイドの目: 糞を踏むとウイルスを運ぶおそれがあり近づきすぎない。追い立てたり捕まえようとしない。排泄物に触れたら手洗いとうがいをする(環境省)\n\n出典\nhttps://sakaigawanature.blogspot.com/2026/11/20261118.html\nhttps://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html\nhttps://www.city.niigata.lg.jp/kurashi/kankyo/hozen/shizenfureai/biodiversity/guidebook_pamphlet.files/yatyokansatu_guidebook.pdf\nhttps://www.env.go.jp/content/900490305.pdf\nhttps://www.kanagawa-park.or.jp/zamayatoyama/birdsalbum/webdir/index.html\nhttps://www.pref.kanagawa.jp/docs/ch3/kagaku/natureobservation.html\nhttps://www.tptc.co.jp/park/03_08/guide\n\n写真つきのページにもできます。\n",
+  "stage": 2,
+  "status": "PASS"
+ },
+ "auto_refresh": {
+  "pages": [
+   {
+    "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+    "name": "東京港野鳥公園",
+    "subject": "birds",
+    "publisher": "公益財団法人日本野鳥の会(東京港野鳥公園の管理者)",
+    "current_date": "2026-11-27",
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   },
+   {
+    "url": "https://wbsj-yokohama.blog.jp/",
+    "name": "横浜自然観察の森",
+    "subject": null,
+    "publisher": "横浜自然観察の森",
+    "current_date": null,
+    "center": "yokohama-shizen-kansatsu",
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   }
+  ],
+  "elapsed_s": 0.0,
+  "requests": 0,
+  "refused": "テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません"
+ }
+}

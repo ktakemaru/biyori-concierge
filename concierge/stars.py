@@ -730,7 +730,7 @@ def render_highlights(h, sites=()):
 
 
 def render_plans(b):
-    facts = {f["id"]: f for f in b["facts"]} | {f["id"]: f for f in b["stars"]["facts"]}
+    facts = {f["id"]: f for f in b["facts"]} | {f["id"]: f for f in b["stars"]["facts"]} | {f["id"]: f for f in (b.get("nature") or {}).get("facts", [])}
     out = ["## 一日の流れの案(枠は時刻の順。順番を変えない)", ""]
     if not b["plans"]:
         return out + ["(なし。おすすめにできる山も星の地点もありません)"]
@@ -741,6 +741,6 @@ def render_plans(b):
                 parts.append(f"{fr['label']} {fr['fact']} {facts[fr['fact']]['name']}")
             elif fr["kind"] != "nature":
                 parts.append(f"{fr['label']} なし")
-        tail = f"(間は直線 {p['adds'][0]['distance_km']}km。ほかに近い候補 {p['adds'][0]['others']} 件)" if p["adds"] else ""
-        out.append(f"- {p['id']}: {p['date']}({'山' if p['main']['kind'] == 'mountain' else '星'}が起点) " + " → ".join(parts) + tail)
+        tail = f"(間は直線 {p['adds'][0]['distance_km']}km。ほかに近い候補 {p['adds'][0]['others']} 件)" if p["adds"] and "others" in p["adds"][0] else ""
+        out.append(f"- {p['id']}: {p['date']}({ {'mountain': '山', 'stars': '星', 'nature': '生きもの'}[p['main']['kind']] }が起点) " + " → ".join(parts) + tail)
     return out

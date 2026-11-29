@@ -1,0 +1,452 @@
+{
+ "schema": "ikimono-wildflower/1",
+ "site": {
+  "id": "m029",
+  "name": "高尾山",
+  "elevation_m": 599
+ },
+ "area": "高尾",
+ "month": 5,
+ "status": "ok",
+ "flowers": [
+  {
+   "name": "エイザンスミレ",
+   "scientific": null,
+   "taxon_id": 703249,
+   "family": null,
+   "elevation_m": null,
+   "bloom": "3中-5",
+   "bloom_precision": "decade",
+   "tip": "切れ込みの入った葉。花は淡紅色から白色",
+   "caution": null,
+   "protected": false,
+   "grade": "established",
+   "grade_label": "定評",
+   "source_count": 2,
+   "sources": [
+    {
+     "url": "https://www.takaopress.net/kusabana.html",
+     "publisher": "高尾通信",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    },
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "シャガ",
+   "scientific": null,
+   "taxon_id": 322012,
+   "family": "アヤメ科",
+   "elevation_m": null,
+   "bloom": "4-5",
+   "bloom_precision": "month",
+   "tip": "実はできず、地下茎で増える",
+   "caution": null,
+   "protected": false,
+   "grade": "established",
+   "grade_label": "定評",
+   "source_count": 2,
+   "sources": [
+    {
+     "url": "https://www.takaopress.net/kusabana.html",
+     "publisher": "高尾通信",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    },
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "ニリンソウ",
+   "scientific": null,
+   "taxon_id": 881535,
+   "family": "キンポウゲ科",
+   "elevation_m": null,
+   "bloom": "4-5",
+   "bloom_precision": "month",
+   "tip": "1輪〜3輪の花をつける",
+   "caution": null,
+   "protected": false,
+   "grade": "established",
+   "grade_label": "定評",
+   "source_count": 2,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    },
+    {
+     "url": "https://mttakaomagazine.com/flower",
+     "publisher": "高尾山マガジン",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "ヒトリシズカ",
+   "scientific": null,
+   "taxon_id": 635729,
+   "family": "センリョウ科",
+   "elevation_m": null,
+   "bloom": "4-5",
+   "bloom_precision": "month",
+   "tip": "ブラシのような白い花を1本だけ出す",
+   "caution": null,
+   "protected": false,
+   "grade": "established",
+   "grade_label": "定評",
+   "source_count": 2,
+   "sources": [
+    {
+     "url": "https://www.takaopress.net/kusabana.html",
+     "publisher": "高尾通信",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    },
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "ヤマルリソウ",
+   "scientific": null,
+   "taxon_id": 770567,
+   "family": null,
+   "elevation_m": null,
+   "bloom": "4-5",
+   "bloom_precision": "month",
+   "tip": "淡紫色から淡紅色の花を次々につける",
+   "caution": null,
+   "protected": false,
+   "grade": "established",
+   "grade_label": "定評",
+   "source_count": 2,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    },
+    {
+     "url": "https://mttakaomagazine.com/flower",
+     "publisher": "高尾山マガジン",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": "高尾山マガジンは4月上旬〜5月上旬"
+  },
+  {
+   "name": "アケボノスミレ",
+   "scientific": null,
+   "taxon_id": 904555,
+   "family": "スミレ科",
+   "elevation_m": null,
+   "bloom": "3-5",
+   "bloom_precision": "month",
+   "tip": "葉が開く前に花が咲く",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "イカリソウ",
+   "scientific": null,
+   "taxon_id": 461067,
+   "family": "メギ科",
+   "elevation_m": null,
+   "bloom": "4-6",
+   "bloom_precision": "month",
+   "tip": null,
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "イチリンソウ",
+   "scientific": null,
+   "taxon_id": 950602,
+   "family": "キンポウゲ科",
+   "elevation_m": null,
+   "bloom": "4下-5",
+   "bloom_precision": "decade",
+   "tip": null,
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "ウグイスカグラ",
+   "scientific": null,
+   "taxon_id": 705024,
+   "family": "スイカズラ科",
+   "elevation_m": null,
+   "bloom": "4-5",
+   "bloom_precision": "month",
+   "tip": "淡紅色の花が下向き",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "ジュウニヒトエ",
+   "scientific": null,
+   "taxon_id": 447644,
+   "family": "シソ科",
+   "elevation_m": null,
+   "bloom": "4-5",
+   "bloom_precision": "month",
+   "tip": "薄紫色の花が何段にも重なる",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "タカオスミレ",
+   "scientific": null,
+   "taxon_id": null,
+   "family": "スミレ科",
+   "elevation_m": null,
+   "bloom": "4中-5中",
+   "bloom_precision": "decade",
+   "tip": "ヒカゲスミレの変種",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": false,
+   "note": null
+  },
+  {
+   "name": "チゴユリ",
+   "scientific": null,
+   "taxon_id": 447617,
+   "family": "ユリ科",
+   "elevation_m": null,
+   "bloom": "4-5",
+   "bloom_precision": "month",
+   "tip": "白い小さな花を下向きにつける",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://www.takaopress.net/kusabana.html",
+     "publisher": "高尾通信",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "フタリシズカ",
+   "scientific": null,
+   "taxon_id": 447697,
+   "family": "センリョウ科",
+   "elevation_m": null,
+   "bloom": "4-6",
+   "bloom_precision": "month",
+   "tip": "高さ30〜50cmでヒトリシズカよりやや高い",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://www.takaopress.net/kusabana.html",
+     "publisher": "高尾通信",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "マルバスミレ",
+   "scientific": null,
+   "taxon_id": 879915,
+   "family": "スミレ科",
+   "elevation_m": null,
+   "bloom": "4-5",
+   "bloom_precision": "month",
+   "tip": null,
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "ミヤマエンレイソウ",
+   "scientific": null,
+   "taxon_id": 342870,
+   "family": "ユリ科",
+   "elevation_m": null,
+   "bloom": "5-6",
+   "bloom_precision": "month",
+   "tip": null,
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://fujisawa-yamanokai.com/php/grview.php?recid=hana200Takao",
+     "publisher": "藤沢山の会",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "ヤブデマリ",
+   "scientific": null,
+   "taxon_id": 447690,
+   "family": "スイカズラ科",
+   "elevation_m": null,
+   "bloom": "5上-5中",
+   "bloom_precision": "decade",
+   "tip": "装飾花が縁を囲む。高さ2〜6m",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://www.takaopress.net/kusabana.html",
+     "publisher": "高尾通信",
+     "class": "secondary",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": "6号路"
+  }
+ ],
+ "upcoming": [],
+ "season_note": "例年の時期の目安です。今年の開花は読めていません。",
+ "caveats": [
+  "花は採らず、登山道から出ずに、踏まないようにしてください。",
+  "山の天気はヤマビヨリで確かめてください。",
+  "保護が必要な種は、地点を示さず山域までにしています。"
+ ],
+ "text": "5月の高尾山（高尾）では、エイザンスミレ・シャガ・ニリンソウ・ヒトリシズカ・ヤマルリソウが例年見られます。例年の時期の目安です。今年の開花は読めていません。花は採らず、登山道から出ずに、踏まないようにしてください。山の天気はヤマビヨリで確かめてください。",
+ "conclusion": "5月の高尾山（高尾）では、エイザンスミレ・シャガ・ニリンソウ・ヒトリシズカ・ヤマルリソウが例年見られます。"
+}

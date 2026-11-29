@@ -7,6 +7,7 @@ from datetime import date
 
 from . import named as N
 from . import stars as ST
+from . import nature as NT
 from .brief import CLOUD_CLEAR_SAY, LEVEL_RANK, main_key, skip_key
 from .common import NL
 from .texts import RUNS_MARK
@@ -24,6 +25,8 @@ def picks(brief):
     facts = {f["id"]: f for f in brief["facts"]}
     by_day = {}
     for p in brief["plans"]:
+        if p["main"]["kind"] == "nature":           # 生きものが起点の案は、生きものの行(nature_lines)で書く
+            continue
         by_day.setdefault(p["date"], []).append(facts[p["main"]["fact"]])
     for v in by_day.values():                       # 名指しで地域の外(順位なし)の山は、その日の順位つきの山のあと
         v.sort(key=lambda f: f["rank"] is None)
@@ -488,7 +491,88 @@ def _named_stars(brief, picks_):
 
 
 def draft(brief, compact=False):
-    """compact=True: 字数の上限を超えたときの短い形(見送り・足りないものの一部を省く)。"""
+    """compact=True: 字数の上限を超えたときの短い形(見送り・足りないものの一部を省く)。生きもの(段階 4)の行は、出典の段の前に足す。"""
+    text = _draft_core(brief, compact)
+    if (brief.get("nature") or {}).get("available"):
+        text = _with_nature(text, brief, compact)
+    return text
+
+
+def _nature_sentence(e):
+    """生きものの名所の 1 文(確かさの段で言い分ける。対象の日の状態として言い切らない)。"""
+    head = f"{e['name']}({e['distance_say']})" if e.get("distance_say") else e["name"]
+    if e["certainty"] in ("official_current", "current") and e.get("current_date") and e["current_state"] not in NT.UNKNOWN_STATES:
+        d = e["current_date"]
+        src = f"{e['current_source']}の発表では" if e.get("current_source") else ""
+        return f"{head}は、{int(d[5:7])}月{int(d[8:10])}日時点の{src}「{e['current_state']}」でした。[{e['id']}]"
+    if e.get("outlook") and e["outlook"] not in UNKNOWN_OUTLOOKS:
+        return f"{head}は、例年の目安では{e['outlook']}です。[{e['id']}]"
+    return f"{head}も候補です(今年の様子は確かめられていません)。[{e['id']}]"
+
+
+UNKNOWN_OUTLOOKS = ("見込みは不明",)
+
+
+def _flower_sentence(w):
+    names = "・".join(x["name"] for x in w["flowers"][:3])
+    return f"{w['mountain']}では、{w['month']}月に{names}などの花が例年見られます({w['area']}の花ごよみ)。[{w['id']}]"
+
+
+def nature_lines(brief, limit=3):
+    """案の順に、生きものの行を limit まで: 山の案に付いた名所・山の花 → 生きものが起点の案。同じ名所・同じ山の花は 1 回だけ。"""
+    nd = brief["nature"]
+    E = {f["id"]: f for f in nd["facts"]}
+    Wd = {w["id"]: w for w in nd["flowers"]}
+    Y = {f["id"]: f for f in brief["facts"]}
+    out, seen, flowers_seen = [], set(), set()
+    named = bool(brief["filters"].get("mountains"))
+    for p in brief["plans"]:
+        if len(out) >= limit:
+            break
+        if p["main"]["kind"] == "nature" or (named and not (p["main"]["kind"] == "mountain" and Y[p["main"]["fact"]]["named"])):
+            continue                                       # 山を名指しした質問では、名指しの山の案だけ
+        for a in p["adds"]:
+            if len(out) >= limit:
+                break
+            if a["kind"] == "nature" and a["fact"] not in seen and p["main"]["kind"] == "mountain":
+                seen.add(a["fact"])
+                y = Y[p["main"]["fact"]]
+                out.append(f"{y['label']}の{y['name']}と組み合わせるなら、近くの名所も候補です。[{y['id']}][{a['fact']}] " + _nature_sentence(E[a["fact"]]))
+            elif a["kind"] == "flowers" and Wd[a["fact"]]["mountain_id"] not in flowers_seen:
+                flowers_seen.add(Wd[a["fact"]]["mountain_id"])
+                out.append(_flower_sentence(Wd[a["fact"]]))
+        if out:
+            break                                          # 山の案から入れるのは、いちばん上の案の 1 つだけ
+    for p in brief["plans"]:
+        if len(out) >= limit:
+            break
+        if p["main"]["kind"] == "nature" and p["main"]["fact"] not in seen:
+            seen.add(p["main"]["fact"])
+            out.append(_nature_sentence(E[p["main"]["fact"]]))
+    return out
+
+
+def _with_nature(text, brief, compact):
+    L = brief["lines"]
+    rows = text.rstrip(NL).split(NL)
+    block = ["", "花・紅葉・野鳥では、次の名所があります。"] + nature_lines(brief, 2 if compact else 3)
+    if len(block) == 2:
+        return text
+    na = L.get("nature_attribution")
+    tail = [f"{na['text']}[{na['id']}]"] if na else []
+    ref = next((i for i, r in enumerate(rows) if L.get("refresh") and r.startswith(L["refresh"]["text"])), None)
+    at = next((i for i, r in enumerate(rows) if L["attribution"] and r.startswith(L["attribution"]["text"])), None)
+    if at is not None:                                     # 生きものの出典は、山の出典のすぐあと
+        rows = rows[:at + 1] + tail + rows[at + 1:]
+    else:
+        pk = next(i for i, r in enumerate(rows) if r.startswith("[おすすめ]"))
+        rows = rows[:pk] + tail + [""] + rows[pk:]
+    put = ref if ref is not None else (at if at is not None else next(i for i, r in enumerate(rows) if r.startswith(tail[0] if tail else "[おすすめ]")))
+    rows = rows[:put] + block[1:] + [""] + rows[put:]      # 生きものの行は、新しくする方法の文・出典の段の前
+    return NL.join(rows) + NL
+
+
+def _draft_core(brief, compact=False):
     if N.is_named(brief):
         return _draft_named(brief, compact)
     if brief.get("stars"):

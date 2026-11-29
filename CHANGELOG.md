@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 未公開(段階 4: 生きものを足す。2026-11-30 第 3 部。ブランチ `feature/stage4-nature`)
+
+- 生きものの興味の語(紅葉・花・野の花・野鳥など)を渡した質問で、`brief` がイキモノビヨリの `ask brief` を呼び(`config.local.yaml` の `ikimonobiyori.path`。時間の上限は `config.yaml` の `concierge.nature.timeout_s`。仮の値)、その資料を読んで資料に生きものの部分 `nature`(名所 `[E…]`・山の花 `[W…]`・生きものの知識 `[R…]`)と決まった文 `lines.nature_attribution` を足した。イキモノビヨリが仕上げた文はつながない。点数は写さない。対応表は `docs/ikimonobiyori-mapping.md`。
+- 案は 朝〜日中の山 → 日中の生き物 → 夜の星。山の名所(`mountain_site_ref` が同じ)か直線 20km 以内の名所を、山・星の案に 1 つ添える。生きものが起点の案を日ごとに 3 つまで(仮の値)。花暦が `ok` の山には、その月の花を添える(`no_data`・`preparing` には何も添えない)。
+- `verify` に生きものの検査(`nature_*`。`docs/answer-checks.md`「生きものの答え」)。控えの文に生きものの行と出典の文。イキモノビヨリが無い・失敗しても止まらず、「花・紅葉・野鳥の情報は今回使えませんでした。」の 1 文。
+- 生きものの語の無い質問の資料と答えは 1 バイトも変わらない(テストで確かめた)。見本の資料は、データ置き場の写しを通信なしで読んで作った(`tests/fixtures/ikimono/`)。`brief` に、見本の資料を読む入口 `--ikimono-brief`・`--ikimono-wildflower-dir`(テスト・試し用)。
+- `AGENTS.md`(手順・予告の 1 行・時間の表)・スキル・`CLAUDE.md`・`README.md`・`docs/brief-fields.md`・`docs/answer-checks.md`・`docs/qa.md`(問い 15〜18)・開発指示書(6.4・12 章)。報告は `docs/stage4-report.md`。
+
 ## 未公開(小直し 2026-11-30 第 2 部。ブランチ `fix/tie-order-wind`)
 
 - **同点の並びをヤマビヨリにそろえた**(利用者の決定 2026-11-30。11/29 の決めてほしいこと 11 のイ): 主役の枠・案・控えの文の並びを、点数 → 危険信号の軽さ → **稜線風速の弱さ(値の無い山は最後)** → 出発地からの直線距離 → 山の ID にした(`concierge/brief.py` の `main_key`)。見送りの枠の並び(`skip_key`)は変えていない。見本の棚の 10/17 は、同点 90.4 点の横岳(稜線風速 5.2 m/s)が八ヶ岳(5.4 m/s)より先になった(手本 `docs/answer-voice.md` 6 章の印を直した)。

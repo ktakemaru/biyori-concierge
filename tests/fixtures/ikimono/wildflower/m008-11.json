@@ -1,0 +1,19 @@
+{
+ "schema": "ikimono-wildflower/1",
+ "site": {
+  "id": "m008",
+  "name": "木曽駒ヶ岳",
+  "elevation_m": 2956
+ },
+ "area": "（山域の花ごよみは準備中）",
+ "month": 11,
+ "status": "preparing",
+ "flowers": [],
+ "upcoming": [],
+ "season_note": "例年の時期の目安です。今年の開花は読めていません。",
+ "caveats": [
+  "山の天気はヤマビヨリで確かめてください。"
+ ],
+ "text": "データ準備中です（この山域の花ごよみは、まだ集めていません）。",
+ "conclusion": "データ準備中です（この山域の花ごよみは、まだ集めていません）。"
+}
