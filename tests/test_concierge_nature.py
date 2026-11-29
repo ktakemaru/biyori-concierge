@@ -295,6 +295,17 @@ def _transcript(bid, base):
     return text.replace("b20261015-080000-0000aaaa", bid).split("\n")
 
 
+class QaQuestions(unittest.TestCase):
+    def test_nature_questions_in_qa_are_not_skipped_by_the_stop_hook(self):
+        import re
+        from helpers import ROOT
+        qs = re.findall(r"(?m)^\| \d+ \| ([^|]+?) \| ", (ROOT / "docs" / "qa.md").read_text(encoding="utf-8").split("## 生きものの問い", 1)[1].split("## 試した記録", 1)[0])
+        self.assertEqual(len(qs), 4)
+        for q in qs:
+            with self.subTest(q):
+                self.assertIsNone(SH.exempt({"prompt": q, "calls": []}))
+
+
 class Markdown(unittest.TestCase):
     def test_nature_section(self):
         doc = build(self, "今週末のおすすめプランは?", ALL, "plan")
