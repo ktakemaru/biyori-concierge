@@ -70,7 +70,17 @@ class Ctx:
                 self.ids[x["id"]] = ("T", x)
             for f in self.star.hl.values():          # 見どころ(新しい出力だけ)
                 self.ids[f["id"]] = ("M" if f["kind"] == "star_shower" else "H", f)
-        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
+        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
+        self.nat = None                          # 生きものの部分の索引(段階 4。生きものの無い資料では None)
+        if (brief.get("nature") or {}).get("available"):
+            from .nature_verify import Index as NIndex
+            self.nat = NIndex(brief, _norm)
+            for f in self.nat.facts.values():
+                self.ids[f["id"]] = ("E", f)
+            for w in self.nat.flowers.values():
+                self.ids[w["id"]] = ("W", w)
+            for k in self.nat.cards.values():
+                self.ids[k["id"]] = ("R", k)
         if self.star:
             from .stars import all_lines
             self.lines += all_lines(brief)
@@ -139,6 +149,10 @@ class Ctx:
             kind, x = self.ids[mid]
             if kind in ("S", "T", "H", "M"):
                 texts += self.star.texts(mid, kind, x, {m for m in marks if m[0] == "Y"})
+            elif kind in ("E", "W", "R"):
+                texts += self.nat.texts(mid, kind, x)
+                if kind == "W":
+                    a["mountains"].add(x["mountain_id"])
             elif kind == "Y":
                 texts += x["say"]
                 a["mountains"].add(x["mountain_id"])
@@ -480,7 +494,7 @@ def _check_stale(X, body, errs):
     ref, tail_ok = L.get("refresh"), L["attribution"]
     if ref and ref["text"] in body:
         tail = body.split(ref["text"])[-1]
-        for x in [tail_ok, L.get("star_attribution"), L.get("star_attribution_plain")]:      # 帰属の文(星の質問では、星の帰属の文も)
+        for x in [tail_ok, L.get("star_attribution"), L.get("star_attribution_plain"), L.get("nature_attribution")]:      # 帰属の文(星・生きものの質問では、その帰属の文も)
             if x:
                 tail = tail.replace(x["text"], "")
         if mre.sub("", tail).strip(" \t　" + NL):
@@ -744,6 +758,10 @@ def check(draft, brief):
             errs.append(_err("unknown_mark", s, f"資料にない印 {', '.join(bad)}", "資料にある事実の印だけを付ける"))
             ids = [i for i in ids if i in X.ids]
         t = _norm(clean)
+        if X.nat:                                # 生きものの名所の名前を先に置き換える(「大山寺」の「大山」など、山の名前と重なるため。段階 4)
+            from .nature_verify import sentence_errors as n_errors
+            t, places = X.nat.mask(t)
+            n_errors(X, s, t, places, [i for i in ids if i in X.ids], lambda code, detail, fix, s=s: errs.append(_err(code, s, detail, fix)))
         if X.star:                               # 星の地点の名前を先に置き換える(山の名前・天気の語と重なるため)
             from .stars_verify import sentence_errors
             t, sites = X.star.mask(t)
@@ -819,7 +837,9 @@ def check(draft, brief):
         sc = _has_any(exempt_re.sub(" ", t), W["safety"])
         if sc and not exempt:
             hazard_fact = any(X.ids[i][0] == "Y" and X.ids[i][1]["hazards"] for i in ids)
-            basis = "K" in kinds or (hazard_fact and all(w in W["safety_hazard_ok"] for w in sc))
+            basis = "K" in kinds or "R" in kinds or (hazard_fact and all(w in W["safety_hazard_ok"] for w in sc))
+            if not basis and "E" in kinds:       # 生きものの名所の安全・規制の事実(イキモノビヨリの kind: safety)に、その語があれば通す
+                basis = all(any(w in (e.get("content") or "") for i in ids if X.ids[i][0] == "E" for e in X.ids[i][1]["evidence"] if e["kind"] == "safety") for w in sc)
             if not basis:
                 errs.append(_err("safety_without_basis", s, f"山の安全に関わる語「{'・'.join(sc[:3])}」に裏づけがない",
                                  "資料に無いなら「この予報からは判断できません」の形で書き、足りないものの印 [G…] を付ける([G…] の印だけでは通らない)"))
@@ -859,6 +879,8 @@ def check(draft, brief):
         x = X.ids.get(pid)
         if x and x[0] == "S":                    # 星のおすすめは whole_errors で見る
             continue
+        if x and x[0] == "E" and X.nat:          # 生きもののおすすめは nature_verify.whole_errors で見る
+            continue
         if not x or x[0] != "Y":
             errs.append(_err("pick_unknown", None, f"[おすすめ] の {pid} が山の事実にない", "山の事実の id を書く"))
             continue
@@ -876,6 +898,9 @@ def check(draft, brief):
             errs.append(_err("lead_time_missing", None, f"{f['label']}は信用してよい範囲の外なのに、先の予報である旨の文がない",
                              f"[{(L['lead_time'] or {}).get('id', 'L…')}] の文をそのまま写す"))
     _check_rank_note(X, sents, picks_, errs)
+    if X.nat:
+        from .nature_verify import whole_errors as n_whole
+        n_whole(X, body, present, picks_, mre, lambda s, code, detail, fix: errs.append(_err(code, s, detail, fix)))
     if X.star:
         from .stars_verify import whole_errors
         whole_errors(X, body, sents, present, picks_, mre, lambda s, code, detail, fix: errs.append(_err(code, s, detail, fix)), R["stale"]["assert"])

@@ -6,6 +6,19 @@ from pathlib import Path
 from .common import data_dir, parse_now
 
 
+def _nature_input(a, now):
+    """生きものの興味の語があるときだけ、イキモノビヨリの資料を読む(段階 4。無い・失敗しても止めない)。それ以外は None(今までと同じ資料)。"""
+    from . import brief, nature
+    from .common import config, iso
+    c = config()
+    _, other, _ = brief.resolve_interests(a.interest, c)
+    if not nature.keys_of(other):
+        return None
+    if a.ikimono_brief:
+        return nature.load_sample(a.ikimono_brief, a.ikimono_wildflower_dir)
+    return nature.fetch(a.question, iso(now), c)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -X utf8 -m concierge")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -20,6 +33,9 @@ def main(argv=None):
     p.add_argument("--origin")
     p.add_argument("--mountain", action="append")
     p.add_argument("--now")
+    # 生きもの(段階 4): イキモノビヨリを呼ばずに、見本の資料(ask brief の JSON)と花暦の置き場(mNNN-M.json)を読む(テスト・試し用)
+    p.add_argument("--ikimono-brief")
+    p.add_argument("--ikimono-wildflower-dir")
     p = sub.add_parser("verify", help="下書きを資料と照らす")
     p.add_argument("draft")
     p.add_argument("--brief", required=True)
@@ -43,8 +59,9 @@ def main(argv=None):
         from . import brief
         try:
             now = parse_now(a.now)
+            nature = _nature_input(a, now)
             doc = brief.build(question=a.question, when=a.when, region=a.region, interest=a.interest, origin=a.origin,
-                              mountains=a.mountain, now=now, base=base)
+                              mountains=a.mountain, now=now, base=base, nature=nature)
         except ValueError as e:
             print(f"資料を作れませんでした: {e}", file=sys.stderr)
             return 2

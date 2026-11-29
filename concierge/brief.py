@@ -24,6 +24,7 @@ from collect.yamabiyori import GO_THRESHOLD, HAZARD_HARD, RELIABLE_UP_TO_DAYS
 from . import dates as D
 from . import shelf as S
 from . import stars as ST
+from . import nature as NT
 from .common import DATA, JST, WEEKDAY_JA, brief_schema_errors, config, dump_json, iso, md_label, parse_iso, read_json, write_text
 from .texts import age_say, coverage_counts, data_time_label, runs_line, runs_text, time_with_age
 
@@ -483,8 +484,85 @@ def _rules(named):
     return NAMED + [r for r in RULES if not r.startswith(("答えの形:", "見送る山の危険信号は、"))]
 
 
-def build(*, question, when, region=None, interest=None, origin=None, mountains=None, now, base):
-    """→ 資料の dict(id つき)。"""
+def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, n_lines):
+    """生きもの(段階 4)を案に入れる → (案のリスト, 資料の nature, 生きものの出典の決まった文 or None)。
+    山が起点の案: その山の名所(mountain_site_ref が同じ)か、山から直線 combo.near_km 以内の候補を 1 つ。星が起点の案: 星の地点から combo.near_km 以内。
+    生きものが起点の案: 対象の日ごとに上位 nature.top_per_day 件(山・星の語もあれば、その日の山・星の案のあと)。並べる軸は時刻で、点数・順位は比べない。"""
+    if not nd["available"]:
+        return plans, {"available": False, "problem": nd["problem"]}, None
+    byid = {f["id"]: f for f in facts} | {s["id"]: s for s in (star_doc or {}).get("facts", [])}
+    days = set(nd["days"])
+    used = []
+
+    def use(f, by):
+        if f["selected_by"] is None:
+            f["selected_by"] = by
+            used.append(f)
+        return f
+    out = []
+    for p in plans:
+        p = dict(p, adds=list(p["adds"]))
+        if "frames" not in p:
+            p["frames"] = ST._frames(p["main"]["fact"] if p["main"]["kind"] == "mountain" else None, None)
+        hit = None
+        if p["date"] in days and p["main"]["kind"] == "mountain":
+            y = byid[p["main"]["fact"]]
+            lat, lon = coords.get(y["mountain_id"], (None, None))
+            hit = NT.for_mountain(nd, y["mountain_id"], lat, lon, sys.modules[__name__], c)
+        elif p["date"] in days and p["main"]["kind"] == "stars":
+            hit = NT.for_star(nd, byid[p["main"]["fact"]], sys.modules[__name__], c)
+        if hit:
+            f, km, how = hit
+            use(f, "near_" + p["main"]["kind"])
+            p["adds"].append({"kind": "nature", "fact": f, "distance_km": None if km is None else round(km, 1), "by": how})
+            p["frames"] = [dict(x, fact=f) if x["slot"] == "day_nature" else x for x in p["frames"]]
+        out.append(p)
+    first = not ints and not star_asked                    # 生きものの語だけの質問: 生きものが起点の案を先に
+    top = nd["_nc"]["top_per_day"]
+    starts = []
+    by_sub = {}
+    for f in nd["pool"]:                                   # 対象が 2 つ以上のときは、対象ごとに順に 1 件ずつ(紅葉・花・野鳥 …)
+        by_sub.setdefault(f["subject"], []).append(f)
+    picked, i = [], 0
+    while len(picked) < top and any(i < len(v) for v in by_sub.values()):
+        picked += [v[i] for v in by_sub.values() if i < len(v)][:top - len(picked)]
+        i += 1
+    for ds in sorted(days):
+        for f in picked:
+            use(f, "top")
+            starts.append({"date": ds, "main": {"kind": "nature", "fact": f}, "adds": [],
+                           "frames": [{"slot": s, "label": lab, "kind": k, "fact": f if s == "day_nature" else None} for s, lab, k in ST.FRAMES]})
+    allp = out + starts
+    allp.sort(key=lambda p: (p["date"], (p["main"]["kind"] != "nature") if first else (p["main"]["kind"] == "nature")))
+    nd["facts"] = sorted(used, key=lambda f: nd["pool"].index(f))
+    for i, f in enumerate(nd["facts"], 1):
+        f["id"] = f"E{i:03d}"
+    nd["flowers"] = NT.flowers_for(nd, nat, facts, c)
+    for i, w in enumerate(nd["flowers"], 1):
+        w["id"] = f"W{i:03d}"
+    for p in allp:
+        w = [x for x in nd["flowers"] if p["main"]["kind"] == "mountain" and x["fact"] == p["main"]["fact"]]
+        p["adds"] += [{"kind": "flowers", "fact": x["id"]} for x in w]
+    nd["cards"] = NT.cards_for(nd, [f["name"] for f in facts if f.get("kind") == "mountain_day"], c)
+    for i, k in enumerate(nd["cards"], 1):
+        k["id"] = f"R{i:03d}"
+    final = []
+    for i, p in enumerate(allp, 1):
+        p = dict(p, id=f"P{i}")
+        if isinstance(p["main"]["fact"], dict):
+            p["main"] = {"kind": "nature", "fact": p["main"]["fact"]["id"]}
+        p["adds"] = [dict(a, fact=a["fact"]["id"]) if isinstance(a["fact"], dict) else a for a in p["adds"]]
+        p["frames"] = [dict(x, fact=x["fact"]["id"]) if isinstance(x["fact"], dict) else x for x in p["frames"]]
+        final.append({"id": p["id"], "date": p["date"], "main": p["main"], "adds": p["adds"], "frames": p["frames"]})
+    doc = {k: v for k, v in nd.items() if k not in ("pool", "_nc")}
+    doc["counts"] = {"pool": len(nd["pool"]), "used": len(nd["facts"]), "excluded": nd["excluded"]}
+    line = NT.attribution(nd) if (nd["facts"] or nd["flowers"]) else None
+    return final, doc, line
+
+
+def build(*, question, when, region=None, interest=None, origin=None, mountains=None, now, base, nature=None):
+    """→ 資料の dict(id つき)。nature: イキモノビヨリの資料を読んだもの(concierge.nature の fetch / load_sample の戻り値)。
+    None なら生きものを使わない(段階 3 までと 1 バイトも同じ資料)。生きものの興味の語が無ければ、渡しても使わない。"""
     c = config()
     bc = c["concierge"]["brief"]
     W = D.apply_today_cutoff(D.resolve(when, now.astimezone(JST).date()), now, (c["concierge"].get("dates") or {}).get("today_cutoff"))
@@ -495,6 +573,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     sh = S.load(base)
     star_keys = [k for k in other_ints if k in ST.INTERESTS]                  # 星の興味の語(あるときだけ星の棚を読む)
     other_ints = [k for k in other_ints if k not in ST.INTERESTS]
+    nat_keys = NT.keys_of(other_ints) if nature is not None else []          # 生きものの興味の語(段階 4。イキモノビヨリを読んだときだけ)
+    other_ints = [k for k in other_ints if k not in nat_keys]
     ssh = S.load_stars(base) if star_keys else None
     star = ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys) if ssh and ssh["ok"] else None
     all_by_day, coords = {}, {}                                               # 日ごとの、その日の山の事実の全部(星の近くの山を探す)
@@ -662,7 +742,12 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         gap("interest_not_mountain", f"「{'・'.join(v[k]['label'] for k in other_ints)}」の情報はまだ使えないため、今回は山の予報だけで答えます。")
     for w in unknown_ints:
         gap("unknown_interest", f"「{w}」に合わせて山を選ぶ情報はありません。")
-    if star_keys:
+    nd = None
+    if nat_keys:                                     # 生きもの(段階 4): 使えなかったときは、その 1 文(nature_unavailable)
+        nd, ngaps = NT.select(nature, nat_keys, target, org, c, sys.modules[__name__])
+        for kind, text, say in ngaps:
+            gap(kind, text, say)
+    elif star_keys:
         gap("no_creatures", "花・紅葉・野鳥の情報は、まだ使えません。")
     else:
         gap("no_stars_creatures", "星空と、花・紅葉・野鳥の情報は、まだ使えません。")
@@ -742,6 +827,13 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     mains = sorted([f for f in facts if f["main_ok"]], key=lambda f: (f["date"], main_key(f)))
     plans = plans if star else [{"id": f"P{i}", "date": f["date"], "main": {"kind": "mountain", "fact": f["id"]}, "adds": []}
              for i, f in enumerate(mains, 1)]
+    nature_doc = None
+    if nd is not None:                                                        # 生きもの(段階 4): 案に日中の生き物の枠を足す
+        coords = {m["id"]: (m["lat"], m["lon"]) for m in (sh["mountains"] or {}).get("mountains", [])} if sh["ok"] else {}
+        plans, nature_doc, n_line = _nature_plans(nd, nature, plans, facts, star_doc, coords, ints, bool(star_keys), c, n)
+        if n_line:
+            n += 1
+            lines_out["nature_attribution"] = {"id": f"L{n}", "text": n_line}
     doc = {"schema": SCHEMA, "id": None, "question": question, "now": iso(now),
            "when": {"spec": W["spec"], "rule": W["rule"], "days": W["days"], "today": W["today"]} | ({"cutoff": W["cutoff"], "tonight": W["tonight"]} if W.get("tonight") else {}),
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
@@ -754,6 +846,10 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     if star_doc:                                                              # 星の項目は、星が関わるときだけ(山だけの資料は 1 バイトも変えない)
         doc["stars"] = star_doc
         doc["limits"] |= {"star_top_per_night": c["concierge"]["stars"]["top_per_night"], "near_km": c["combo"]["near_km"]}
+    if nature_doc is not None:                                                # 生きものの項目は、生きものの興味の語があるときだけ
+        doc["nature"] = nature_doc
+        doc["rules"] += NT.RULES if nature_doc["available"] else []
+        doc["limits"] |= {"nature_top_per_day": c["concierge"]["nature"]["top_per_day"], "near_km": c["combo"]["near_km"]}
     h = hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]
     doc["id"] = f"b{now.astimezone(JST).strftime('%Y%m%d-%H%M%S')}-{h}"
     errs = brief_schema_errors(doc)
@@ -810,6 +906,8 @@ def render_md(b):
     for key in TAIL_KEYS:
         if L.get(key):
             out.append(f"- [{L[key]['id']}]({tail_note[key]}) {L[key]['text']}")
+    if L.get("nature_attribution"):
+        out.append(f"- [{L['nature_attribution']['id']}](生きものの出典。生きものの印を使ったら、出典の段に写す) {L['nature_attribution']['text']}")
     out += ["", "## 候補(日ごと)", "",
             "(書き手への注: 「雲量」は、ヤマビヨリが採点に使う実効雲量(較正後)の値。答えには「雲量」とだけ書く)", ""]
     for day in b["when"]["days"]:
@@ -877,6 +975,8 @@ def render_md(b):
     else:
         out += ["## 組み合わせ(主役になれる案)", ""]
         out += [f"- {p['id']}: {p['date']} 主役 {p['main']['fact']}" for p in b["plans"]] or ["(なし。おすすめにできる山はありません)"]
+    if b.get("nature"):
+        out += NT.render_md(b)
     out += ["", "## 知識カード", ""]
     out += [f"- [{k['id']}] {k['text']}(出典: {k['source']['name']}、{k['checked']} 確認)" for k in b["cards"]] or ["(なし)"]
     out += ["", "## 足りないもの", ""]

@@ -70,6 +70,23 @@ concierge:
     # 既定は false(いつも付ける)。curated の地点の市町村名も OSM(Nominatim)由来かもしれず、確かめるまで「やらない側」にした
     # (docs/stage3-highlights-report.md「決めてほしいこと 5」)。true にすると、OSM 由来の地点を使わない答えは ODbL の無い帰属の文でもよくなる。
     odbl_by_origin: false
+  nature:
+    # 生きもの(段階 4。イキモノビヨリの資料。docs/ikimonobiyori-mapping.md)。どれも仮の値(2026-11-30。出典はない)。
+    # ask brief の子プロセスの時間の上限(秒)。イキモノビヨリの読み直しの上限 25 秒(data/ask/guide_mode.yaml の auto_refresh)に、
+    # 通信なしの実測 27〜37 秒(2026-11-30、データ置き場の写しで 9 回。同じ PC で全テストを同時に動かしていた)を足して余裕を見た値。本番(読み直しあり)は未計測。
+    timeout_s: 120
+    # 花暦(guide wildflower)の子プロセスの時間の上限(秒)。実測 1.1〜1.4 秒(2026-11-30、27 回)に余裕を見た値。
+    wildflower_timeout_s: 20
+    # 日ごとに、生きものが起点の案にする候補の数(イキモノビヨリの順位の上から)。
+    top_per_day: 3
+    # 山に添える花の名前の数(花暦の並びの上から)。
+    flowers_max: 5
+    # 資料に写す知識カードの数。
+    cards_max: 6
+
+ikimonobiyori:
+  # イキモノビヨリの場所(開発指示書 6.4)。手元で違う場所に置いたときは config.local.yaml で上書きする。
+  path: C:/ikimonobiyori
 
 collect:
   # 取得の側(collect/)の値。
