@@ -27,6 +27,39 @@ class Index:
         self.objects = list(h["objects"]) if h else []
         self.unverified = set(h["unverified"]) if h else set()
         self.osm = {f["id"] for f in st["facts"] if ST.is_osm(f)}
+        self.short = {norm(n): sid for sid, n in ST.short_names(brief).items()}      # 2 回目からの短い名前 → site_id(返事の反映2)
+        self.seen = set()                        # 答えの中で、市町村つきの名前がもう出た地点(文の順に足す)
+        self.rec = []                            # 答えですすめた星の地点(見どころの時刻を切りそろえる幅。narrow)
+
+    def narrow(self, picks, marked):
+        """見どころの時刻を、答えですすめた星の地点の晴れ間を合わせた幅に切りそろえ直す(返事の反映2 2026-11-29)→ 作り直した事実のリスト。
+        すすめた地点 = [おすすめ] の [S…]。その夜に [おすすめ] の地点が無ければ、本文で印を付けた、その夜の地点。どちらも無い夜は資料のまま。
+        資料の dict は変えない(控えの文の照合で、同じ資料を別のおすすめで照らすため)。"""
+        rec = [self.facts[i] for i in dict.fromkeys(picks) if i in self.facts]
+        nights = {f["date"] for f in rec}
+        rec += [self.facts[i] for i in dict.fromkeys(marked) if i in self.facts and self.facts[i]["date"] not in nights]
+        self.rec = rec
+        new = ST.recut([f for f in self.hl.values() if f["kind"] != "star_shower"], rec)
+        self.hl.update({f["id"]: f for f in new})
+        return new
+
+    def time_hint(self, ids):
+        """見どころの文の時刻が合わないときの直し方に足す、切りそろえたあとの時刻(すすめた地点の晴れ間の中)。"""
+        hs = [self.hl[i] for i in ids if i in self.hl and self.hl[i]["kind"] == "star_highlight"]
+        sp = ST.span_say(self.rec, hs[0]["date"]) if hs else ""
+        if not sp:
+            return ""
+        parts = [f"{sl['label']}の{f['name']} {sl['say'][0]}" for f in hs for sl in f["slots"]]
+        outs = [f["name"] for f in hs if f.get("outside")]
+        return (f"。見どころの時刻は、すすめた星の地点の晴れ間({sp})の中だけ: " + "、".join(parts)
+                + (f"({'・'.join(outs)}は晴れ間の外なので書かない)" if outs else ""))
+
+    def blank(self, t):
+        """地点の名前(市町村つきと、2 回目からの短い名前)を取り除く(天気の語・山の名前の検査に掛けないため)。"""
+        t = self.mask(t)[0]
+        for n in sorted(self.short, key=len, reverse=True):
+            t = t.replace(n, SITE)
+        return t
 
     def mask(self, t):
         """地点の名前(市町村つき)を置き換える。→ (置き換えた文, 出てきた site_id の集合)。"""
@@ -60,19 +93,26 @@ def sentence_errors(X, s, t, sites, ids, mk):
     hs = [I.hl[i] for i in ids if i in I.hl]
     others = [X.ids[i] for i in ids if i in X.ids and X.ids[i][0] in "GL"]
     exempt = any(w in t for w in R["object_exempt"])
+    I.seen |= sites
+    star = is_star_sentence(t, ids, R) or bool(sites)
+    if star:
+        rest = X.mask_names(t)[0]
+        for n in I.names:
+            if len(n) >= R["bare_name_min"] and n in rest and n not in R["bare_name_ok"] and n not in X.question:
+                rest = rest.replace(n, " ")
+                if I.short.get(n) in I.seen:     # 2 回目からの短い名前(市町村つきの名前が前に出た地点だけ。返事の反映2)。地点として照らす
+                    sites.add(I.short[n])
+                    t = t.replace(n, SITE)
+                    continue
+                mk("site_label", f"星の地点「{n}」を、見分けられる形で書いていない",
+                   "1 回目は「書いてよい表記」の形(市町村つき)で書く(短い名前は、資料に「2 回目からの短い名前」がある地点の 2 回目からだけ)")
     # 地点の名前
     for sid in sorted(sites - {f["site_id"] for f in ss}):
         if sid in I.in_brief:
             mk("site_unmarked", "印の事実にない星の地点を書いている", "その地点の事実の印 [S…] を付ける")
         else:
             mk("site_not_in_brief", "資料にない星の地点を書いている", "資料にある地点だけを書く")
-    star = is_star_sentence(t, ids, R) or bool(sites)
     if star:
-        rest = X.mask_names(t)[0]
-        for n in I.names:
-            if len(n) >= R["bare_name_min"] and n in rest and n not in R["bare_name_ok"] and n not in X.question:
-                mk("site_label", f"星の地点「{n}」を、見分けられる形で書いていない", "「書いてよい表記」の形(市町村つき)で書く")
-                rest = rest.replace(n, " ")
         for m in re.finditer(R["place_re"], rest):
             w = m.group(0)
             if w not in R["place_common"] and w not in X.question:
@@ -152,6 +192,10 @@ def sentence_errors(X, s, t, sites, ids, mk):
             mk("highlight_mixed", f"見どころの文に、月・雲・晴れ間の話「{mixed[0]}」を混ぜている", "見どころの文と、星の地点の文 [S…] を分ける")
         says_nv = bool(re.search(R["not_visible_re"], to))
         seen = [x for x in hs if x["kind"] == "star_highlight"]
+        outside = [x for x in seen if x.get("outside")]
+        if outside:
+            mk("highlight_outside_clear", f"「{outside[0]['name']}」は、すすめた星の地点の晴れ間({ST.span_say(I.rec, outside[0]['date'])})の外でしか見えない",
+               "すすめた地点の晴れ間の中で見える対象だけを書く(資料の見どころの「すすめる星の地点が … のとき」を見る)")
         hidden = [x for x in hs if x["kind"] == "star_hidden"]
         if says_nv and seen:
             mk("highlight_not_visible", f"見どころにある「{seen[0]['name']}」を、見えないと書いている", "「見えない」と書けるのは「今の時期は見えない」の事実だけ")
@@ -159,15 +203,17 @@ def sentence_errors(X, s, t, sites, ids, mk):
             mk("highlight_hidden", f"「{hidden[0]['name']}」は今の時期は見えない対象", "「今の時期は見えない」と書く")
         # 時間帯(宵・夜半・明け方): 書いた時間帯は、印の対象のどれかの時間帯で、印の対象はどれも、書いた時間帯のどれかに入っている
         slots = [ja for _, ja in ST.SLOTS if ja in to]
-        if slots and seen:
-            have = {sl["label"] for x in seen for sl in x["slots"]}
+        inside = [x for x in seen if not x.get("outside")]      # 晴れ間の外の対象は、上の highlight_outside_clear で止める
+        if slots and inside:
+            have = {sl["label"] for x in inside for sl in x["slots"]}
             bad = [ja for ja in slots if ja not in have]
-            off = [x["name"] for x in seen if not {sl["label"] for sl in x["slots"]} & set(slots)]
+            off = [x["name"] for x in inside if not {sl["label"] for sl in x["slots"]} & set(slots)]
             if bad or off:
                 mk("highlight_slot", f"時間帯「{(bad or slots)[0]}」が、印の見どころの事実の時間帯と合わない" + (f"(「{off[0]}」)" if off else ""),
                    "事実の時間帯(宵・夜半・明け方)に入っている対象だけを、その時間帯に書く")
     elif I.objects and re.search(R["not_visible_re"], to) and not exempt and (_has(to, R["topic"]) or re.search(R["object_re"], to)):
         mk("highlight_not_visible", "見どころの事実の印が無い文で、見えないと書いている", "「見えない」と書けるのは「今の時期は見えない」の事実 [H…] だけ")
+    return t
 
 
 def _cut(s, words):

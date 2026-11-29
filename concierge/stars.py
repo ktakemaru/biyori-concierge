@@ -244,18 +244,11 @@ def highlight_facts(hl, d, window=None):
                 cut = clip(m["start"], m["end"], window)
                 if cut is None:
                     continue
-                m = dict(m, start=cut[0], end=cut[1])
-                if m["peak_time"] and window and not (
-                        datetime.fromisoformat(cut[0]) <= datetime.fromisoformat(m["peak_time"]) <= datetime.fromisoformat(cut[1])):
-                    m = dict(m, peak_time=None, peak_alt=None)
+                pt, pa = m["peak_time"], m.get("peak_alt")
+                if pt and window and not _inside(pt, cut):
+                    pt, pa = None, None
                 f = vis.setdefault(m["id"], dict(base, kind="star_highlight", object_id=m["id"], name=m["name"], object_kind=m["kind"], slots=[]))
-                say = [f"{clock(m['start'], d)}〜{clock(m['end'], d)}", clock(m["start"], d), clock(m["end"], d)]
-                if m["peak_time"]:
-                    say.append(clock(m["peak_time"], d))
-                if m.get("peak_alt") is not None:
-                    say += _alt_say(m["peak_alt"])
-                f["slots"].append({"key": slot["key"], "label": slot["label"], "order": n, "start": m["start"], "end": m["end"],
-                                   "peak_time": m["peak_time"], "peak_alt": m.get("peak_alt"), "say": say})
+                f["slots"].append(_slot(slot["key"], slot["label"], n, cut, pt, pa, d))
                 n += 1
     facts = list(vis.values())
     for x in bn.get("not_visible") or []:
@@ -264,8 +257,7 @@ def highlight_facts(hl, d, window=None):
             continue
         facts.append(dict(base, kind="star_hidden", object_id=(x.get("ids") or [None])[0], name=x["name"], object_kind=None, slots=[]))
     for f in facts:
-        say = [f["name"], *night_says(d), f["label"]] + ([sl["label"] for sl in f["slots"]] if f["kind"] == "star_highlight" else [NOT_VISIBLE_SAY])
-        f["say"] = list(dict.fromkeys(say + [y for sl in f["slots"] for y in sl["say"]]))
+        f["say"] = _fact_say(f, d)
     showers = []
     for sh in hl.get("showers") or []:
         if sh.get("night_date") != ds:
@@ -284,6 +276,87 @@ def highlight_facts(hl, d, window=None):
                             radiant_start=sh.get("radiant_start"), radiant_end=sh.get("radiant_end"),
                             line_text=f"{sh['name']}の出現数は、{sh['zhr_note']}です。{sh['caveat'].rstrip('。')}。", say=list(dict.fromkeys(say))))
     return facts, showers, unver
+
+
+def _inside(t, span):
+    return datetime.fromisoformat(span[0]) <= datetime.fromisoformat(t) <= datetime.fromisoformat(span[1])
+
+
+def _slot(key, label, order, cut, peak_time, peak_alt, d):
+    """見どころの時間帯 1 つ(切りそろえたあとの時刻 cut)と、その書いてよい表記。"""
+    say = [f"{clock(cut[0], d)}〜{clock(cut[1], d)}", clock(cut[0], d), clock(cut[1], d)]
+    if peak_time:
+        say.append(clock(peak_time, d))
+    if peak_alt is not None:
+        say += _alt_say(peak_alt)
+    return {"key": key, "label": label, "order": order, "start": cut[0], "end": cut[1], "peak_time": peak_time, "peak_alt": peak_alt, "say": say}
+
+
+def _fact_say(f, d):
+    say = [f["name"], *night_says(d), f["label"]] + ([sl["label"] for sl in f["slots"]] if f["kind"] == "star_highlight" else [NOT_VISIBLE_SAY])
+    return list(dict.fromkeys(say + [y for sl in f["slots"] for y in sl["say"]]))
+
+
+def recut(hfacts, sites):
+    """見どころの事実(資料の形)を、夜ごとに、sites(星の地点の事実。答えですすめた地点)の晴れ間を合わせた幅(clear_span)に
+    切りそろえ直した写し → list(元の dict は変えない。返事の反映2 2026-11-29: 見どころは答えですすめた地点の晴れ間の中だけ)。
+    資料の時刻は資料の全地点の幅で切ってあり、すすめた地点は資料の地点なので、資料の時刻をさらに切れば足りる。
+    その夜にすすめた地点が無ければ、その夜の事実はそのまま。切りそろえて時間帯が 1 つも残らない対象は slots を空にし、outside を付ける(書けない)。"""
+    spans, out = {}, []
+    for f in hfacts:
+        ds = f["date"]
+        if ds not in spans:
+            spans[ds] = clear_span(sites, ds)
+        span = spans[ds]
+        if f["kind"] != "star_highlight" or span is None:
+            out.append(f)
+            continue
+        d = date.fromisoformat(ds)
+        slots = []
+        for sl in f["slots"]:
+            cut = clip(sl["start"], sl["end"], span)
+            if cut is None:
+                continue
+            pt, pa = sl["peak_time"], sl["peak_alt"]
+            if pt and not _inside(pt, cut):
+                pt, pa = None, None
+            slots.append(_slot(sl["key"], sl["label"], sl["order"], cut, pt, pa, d))
+        g = dict(f, slots=slots) | ({"outside": True} if not slots else {})
+        g["say"] = _fact_say(g, d)
+        out.append(g)
+    return out
+
+
+def span_say(sites, ds):
+    """その夜(ds)の、すすめた地点の晴れ間(直し方の文に使う)→ 「丹沢湖(山北町) 18:01〜22:46」の並び。"""
+    return "・".join(f"{f['name']} {v['say'][0]}" for f in sites if f["date"] == ds for v in f["values"] if v["key"] == "clear_window")
+
+
+def short_names(brief):
+    """星の地点の、2 回目から使ってよい短い名前(市町村を外した名前。「丹沢湖(山北町)」→「丹沢湖」)→ {site_id: 短い名前}(返事の反映2 2026-11-29)。
+    資料・verify・控えの文で同じ決まり: 名前が出力の地点の中で 1 つだけ・短すぎない(bare_name_min 以上)・ふつうの語(bare_name_ok)でない・
+    山の名前(76 座の名前の形)と重ならない地点だけ。それ以外は今までどおり、いつも市町村つきで書く。"""
+    from .common import verify_rules
+    R = verify_rules()["stars"]
+    idx = brief["stars"]["index"]
+    forms = set()
+    for m in brief.get("mountain_index") or []:
+        n = m["name"]
+        forms |= {n, n.split("(")[0]}
+        if "(" in n and n.endswith(")"):
+            forms.add(n[n.find("(") + 1:-1])
+    forms.discard("")
+    cnt = {}
+    for x in idx:
+        cnt[x["name"]] = cnt.get(x["name"], 0) + 1
+    out = {}
+    for x in idx:
+        n = x["name"]
+        if (n == x["label"] or cnt[n] > 1 or len(n) < R["bare_name_min"] or n in R["bare_name_ok"]
+                or any(n in m or m in n for m in forms)):
+            continue
+        out[x["id"]] = n
+    return out
 
 
 def B_num(v):
@@ -534,13 +607,13 @@ def all_lines(brief):
 RULES = [
     "星の答えの形: 結論(1〜2文)→ 予報の時点の 1 行(data_time の [L…]。星の時点が入っていないときは、続けて星の時点 star_data_time)→ おすすめは案ごとに時刻の順(朝〜日中の山 → 夜の星 → 晴れ間が終わる理由の決まった文)→ 夜の見どころ(案のあと、空行で分けて夜ごとに 1 回)→ 先の予報・ECMWF の夜・リフト要の決まった文 → 見送り → 注記 → 分からないこと → 調べた座数・モデルの回(星の時点の文がモデルの回だけのときは、それも)・モード → 出典(山と星)。star_data_time に時点が入っているときは、時点とモードの文を結論のそばに置く(今までどおり)。",
     "案の枠の順番(朝〜日中 → 夜)を変えない。星が主役の質問でも、日中の山 → 夜の星の順に書く。1 つの案に山と星を無理にそろえない(星の付かない案には星を書かない)。",
-    "星の地点・時刻・夜を書いた文の終わりに、星の事実の印 [S…] を付ける。地点の名前は「書いてよい表記」の形(市町村つき)で書く。山の名前も書く文には [Y…] も付ける。",
+    "星の地点・時刻・夜を書いた文の終わりに、星の事実の印 [S…] を付ける。地点の名前は、1 回目は「書いてよい表記」の形(市町村つき)で書き、2 回目からは資料の「2 回目からの短い名前」(「丹沢湖(山北町)」→「丹沢湖」)で書く(短い名前の無い地点は、いつも市町村つき。短い名前の文にも [S…] を付ける)。決まった文 [L…] の中の名前はそのまま写す。山の名前も書く文には [Y…] も付ける。",
     "星の夜は「11月28日(土)の夜」「28日(土)の夜」と書く([S…]・[T…] を付けた文には必ず入れる)。「28日から29日」「28〜29日」「28日深夜」と書かない。夜中の 0 時を過ぎた時刻は「翌2:30」と書く。",
     "夜に書けるのは、晴れ間の時間帯・晴れ間の長さ・月の無い時間帯・地点・距離・どちらのモードかだけ。どの星・星座・惑星・流星群が見えるかは書かない(資料に無い)。",
     "星の件数と「調べていない」「条件を通った地点が無い」は、星の件数 [T…] の「書いてよい言い方」か、星の見送りの決まった文 [L…] で書く。「調べていない」と「条件を通らなかった」を混ぜない。山の件数([N…])と星の件数([T…])を 1 つの文に書かない。",
     "山の点数と、星の順位・時間を比べない。星の地点どうしを「いちばん」「最も」で比べない。",
     "山から星の地点までの距離は、案にある組だけ「○○から直線で約○km」と書く([Y…] と [S…] の両方を付ける)。所要時間は書かない。",
-    "近くに星の地点が無い山のことは、足りないもの [G…] の「直線 20km 以内に、条件を通った星の地点がありません」の文で書く(自分で言い切らない)。",
+    "近くに星の地点が無い山のことは、足りないもの [G…] の「直線 20km 以内に、星を見るのに向いた場所が見つかっていません」の文で書く(自分で言い切らない)。",
     "聞かれた夜の雲の予報が調べられていないとき(足りないもの [G…])は、その文を必ず写す。ECMWF の夜・リフト要の地点を書いたら、その決まった文を必ず写す。",
     "[おすすめ] の行には、すすめた山 [Y…] と星 [S…] の id を書く。",
     "すすめた星の地点に「晴れ間が終わる理由」の決まった文 [L…] があれば、その地点の夜の文のすぐあとに必ず写す(月の出か、雲が広がる見込みか。理由を自分で書き足さない)。",
@@ -556,7 +629,7 @@ HL_RULES = [
     "見どころの文には、夜の表記(「28日(土)の夜」)と、時間帯(宵・夜半・明け方)を書き、印 [H…] を付ける。「28日(土)の夜半」「28日(土)の明け方」とは書かない(「28日(土)の夜の明け方」「28日(土)の夜は、明け方に」と書く)。時刻は事実の時刻だけ(0 時を過ぎたら「翌」)。時刻は時間帯の中の目安で、出・入りの時刻ではない。",
     "見どころの文に、月・雲・晴れ間のことを混ぜない(それは星の地点の文 [S…] に、事実の値で書く)。",
     "「見えない」と書けるのは、「今の時期は見えない」の事実 [H…] の対象だけ。見どころに無い対象を「見えない」と書かない(時間帯ごとの上限と、短い時間しか見えない対象は入っていない)。",
-    "見どころは、案ごとに書かない。案を書き終えたあとに空行を入れ、夜ごとに 1 つの段落で 1 回だけ書く(案が 2 つで夜の場所が違っても、同じ夜なら 1 回)。案(山の印 [Y…] のある文)の段落に混ぜない。時刻は、その夜の資料の星の地点の晴れ間を合わせた幅に切りそろえてある資料の時刻だけ。",
+    "見どころは、案ごとに書かない。案を書き終えたあとに空行を入れ、夜ごとに 1 つの段落で 1 回だけ書く(案が 2 つで夜の場所が違っても、同じ夜なら 1 回)。案(山の印 [Y…] のある文)の段落に混ぜない。時刻は、答えですすめる星の地点([おすすめ] の [S…])の晴れ間を合わせた幅の中だけ(verify がその幅で照らす)。資料の時刻は資料の全部の地点の幅で切ってあるので、すすめる地点で時刻が変わる夜は、資料の見どころの「すすめる星の地点が … のとき」の時刻で書く(「書かない」とある対象は書かない。2 つ以上の地点をすすめるときは、晴れ間を合わせた幅)。",
 ]
 
 
@@ -576,6 +649,7 @@ def rules(b_stars, plain=False):
 def render_md(b):
     """資料の Markdown の星の部分。"""
     st = b["stars"]
+    short = short_names(b)
     out = ["## 星(地点と夜)", "", f"- モード: {'星空・星座' if st['mode'] == 'stars' else '天の川'}(答えには、決まった文をそのまま写す)", ""]
     for t in st["counts"]:
         ja = {"passed": "条件を通った地点あり", "moon": "月の理由で見送り", "none_passed": "条件を通った地点なし", "not_examined": "調べていない"}[t["state"]]
@@ -593,14 +667,37 @@ def render_md(b):
             for x in f["near"]:
                 out.append(f"  - {x['name']}({x['fact']})から{x['say'][0]}")
             out.append(f"  - 書いてよい表記: {' / '.join(f['say'])}")
+            if f["site_id"] in short:
+                out.append(f"  - 2 回目からの短い名前: {short[f['site_id']]}")
         out.append("")
     h = st.get("highlights")
     if h is not None:
-        out += render_highlights(h)
+        out += render_highlights(h, st["facts"])
     return out
 
 
-def render_highlights(h):
+def narrowed(h, sites, ds):
+    """その夜の見どころの時刻が、すすめる地点で変わるとき → [(地点の並び, [(時間帯, 対象, 変わったあとの表記)])](返事の反映2 2026-11-29)。
+    地点は、変わり方が同じものをまとめる。資料の時刻のままの地点は入れない。"""
+    fs = [f for f in h["facts"] if f["date"] == ds and f["kind"] == "star_highlight"]
+    groups = {}
+    for s in [s for s in sites if s["date"] == ds]:
+        diff = []
+        for a, b in zip(fs, recut(fs, [s])):
+            new = {sl["key"]: sl for sl in b["slots"]}
+            for sl in a["slots"]:
+                n = new.get(sl["key"])
+                if n is None:
+                    diff.append((sl["label"], a, "書かない(晴れ間の外)"))
+                elif n["say"] != sl["say"]:
+                    diff.append((sl["label"], a, n["say"][0]))
+        if diff:
+            key = tuple((x, f["id"], y) for x, f, y in diff)
+            groups.setdefault(key, ([], diff))[0].append(s)
+    return list(groups.values())
+
+
+def render_highlights(h, sites=()):
     out = ["## 夜に見られる星や惑星(見どころ。星の地点が付く夜だけ)", ""]
     if h["basis"]:
         out.append(f"- 基準: {h['basis']}(答えには、決まった文 star_basis をそのまま写す)")
@@ -620,6 +717,9 @@ def render_highlights(h):
                 out.append(f"- {ja}: " + "、".join(f"[{f['id']}] {f['name']}({sl['say'][0]}"
                                                    + (f"・最も高いのは {clock(sl['peak_time'], date.fromisoformat(ds))}・{sl['say'][-2]}" if sl["peak_time"] and sl["peak_alt"] is not None else "")
                                                    + ")" for _, f, sl in row))
+        for ss, diff in narrowed(h, sites, ds):
+            ids = "・".join(f"[{x['id']}]" for x in ss)
+            out.append(f"- すすめる星の地点が {ids}{' のどれか 1 つ' if len(ss) > 1 else ''}のとき: " + "、".join(f"{ja}の [{f['id']}] {f['name']}は {say}" for ja, f, say in diff))
         hid = [f for f in fs if f["kind"] == "star_hidden"]
         if hid:
             out.append("- 今の時期は見えない: " + "、".join(f"[{f['id']}] {f['name']}" for f in hid))

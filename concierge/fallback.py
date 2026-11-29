@@ -51,6 +51,19 @@ class Namer:
         return f["name"]
 
 
+class SiteNamer:
+    """星の地点の名前: 答えの中で 1 回目は市町村つき(「丹沢湖(山北町)」)、2 回目からは短い名前(「丹沢湖」。ST.short_names の地点だけ)。返事の反映2 2026-11-29。"""
+
+    def __init__(self, brief):
+        self.short, self.seen = ST.short_names(brief), set()
+
+    def __call__(self, f):
+        if f["site_id"] in self.seen and f["site_id"] in self.short:
+            return self.short[f["site_id"]]
+        self.seen.add(f["site_id"])
+        return f["name"]
+
+
 def _plain(f):
     return f["name"]
 
@@ -254,28 +267,29 @@ def _star_head(brief):
     L = brief["lines"]
     if brief["shelf"].get("stale") or not L.get("data_runs"):
         return [_ln(L["star_data_time"]), _ln(L["star_mode"])]
-    return [] if _combined(brief) else [_ln(L["star_data_time"])]
+    return [] if _combined(brief) or not L.get("star_data_time") else [_ln(L["star_data_time"])]      # 無い = 山と星のモデルの回が 1 行(data_runs)に入った(返事の反映2)
 
 
-def _star_sentences(s, y=None, nm=_plain):
-    """夜の枠 1 つ: 夜・地点・距離・晴れ間の時間帯(事実だけ)。y は案の組の山(距離を書く)。"""
+def _star_sentences(s, y=None, nm=_plain, snm=_plain):
+    """夜の枠 1 つ: 夜・地点・距離・晴れ間の時間帯(事実だけ)。y は案の組の山(距離を書く)。snm は星の地点の名前の書き方。"""
     vals = {v["key"]: v for v in s["values"]}
     near = next((n["say"][0] for n in s["near"] if y and n["fact"] == y["id"]), None)
     where = f"({nm(y)}から{near})" if near else f"({s['distance_say']})"
     mark = f"[{s['id']}]" + (f"[{y['id']}]" if near else "")
-    out = f"{s['label']}は、{s['name']}{where}で、{vals['clear_window']['say'][0]}に晴れ間の見込みです。{mark}"
+    out = f"{s['label']}は、{snm(s)}{where}で、{vals['clear_window']['say'][0]}に晴れ間の見込みです。{mark}"
     moon = vals.get("moon_free_window")
     if moon and moon["say"][0] != vals["clear_window"]["say"][0]:
         out += f"{s['label']}の月の無い時間帯は{moon['say'][0]}です。[{s['id']}]"
     return out
 
 
-def _hl_sentence(brief, ds, per_slot=None):
-    """その夜の見どころの文(段階 3 見どころ)。名前だけ・時間帯ごと・ホシビヨリの並びの上から per_slot 件まで。→ (文, 書いた事実の id)。"""
+def _hl_sentence(brief, ds, per_slot=None, facts=None):
+    """その夜の見どころの文(段階 3 見どころ)。名前だけ・時間帯ごと・ホシビヨリの並びの上から per_slot 件まで。→ (文, 書いた事実の id)。
+    facts は、すすめた地点の晴れ間で切りそろえ直した見どころの事実(ST.recut。返事の反映2)。無ければ資料のまま。"""
     h = brief["stars"].get("highlights")
     if not h:
         return "", []
-    fs = [f for f in h["facts"] if f["date"] == ds and f["kind"] == "star_highlight"]
+    fs = [f for f in (h["facts"] if facts is None else facts) if f["date"] == ds and f["kind"] == "star_highlight"]
     parts, ids = [], []
     for key, ja in ST.SLOTS:
         row = sorted([(sl["order"], f) for f in fs for sl in f["slots"] if sl["key"] == key], key=lambda x: x[0])[:per_slot]
@@ -380,7 +394,7 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
     ys, ss = {f["id"]: f for f in brief["facts"]}, {f["id"]: f for f in brief["stars"]["facts"]}
     hz = {h["fact"]: h for h in L["hazards"]}
     stale = bool(brief["shelf"].get("stale"))
-    nm = Namer()
+    nm, snm = Namer(), SiteNamer(brief)
     plans = day_picks(brief, compact, limit)
     out = [_ln(L["data_time"])] if stale and L["data_time"] else []
     pairs = []
@@ -395,11 +409,11 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
     if pairs:
         p, y, s = pairs[0]
         if s and (p["main"]["kind"] == "stars" or not brief["filters"]["interest_resolved"]):
-            out.append(f"{old_s}{s['label']}は、{s['name']}が星の候補です。[{s['id']}]")
+            out.append(f"{old_s}{s['label']}は、{snm(s)}が星の候補です。[{s['id']}]")
         else:
             out.append(f"{old}{y['label']}の{nm(y)}が候補です。[{y['id']}]" if old else f"いちばんのおすすめは、{y['label']}の{nm(y)}です。[{y['id']}]")
             if s:
-                out.append(f"{old_s}{s['label']}は、近くの{s['name']}が星の候補です。[{s['id']}]")
+                out.append(f"{old_s}{s['label']}は、近くの{snm(s)}が星の候補です。[{s['id']}]")
     elif no_night or any(g["kind"] in ("day_not_in_forecast", "shelf_unavailable") for g in brief["gaps"]):      # 予報が無い日を「見送り」と言わない
         out += [_ln(g) for g in brief["gaps"] if g["kind"] in ("day_not_in_forecast", "shelf_unavailable", "star_not_examined")]
     else:
@@ -411,6 +425,8 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
             out.append(_ln(L["coverage"]))
     out += _star_head(brief) + [""]
     hl_days, hl_ids, hl_text = set(), [], []
+    h = brief["stars"].get("highlights")
+    hfs = ST.recut(h["facts"], [s for _, _, s in pairs if s]) if h else None      # 見どころは、すすめた地点の晴れ間の中だけ(返事の反映2)
     for i, (p, y, s) in enumerate(pairs, 1):
         num_ = f"{i}. " if len(pairs) > 1 else ""
         if y:
@@ -418,10 +434,10 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
             if y["id"] in hz:
                 out.append(_ln(hz[y["id"]]))
         if s:
-            out.append(("" if y else num_) + "夜(星): " + _star_sentences(s, y, nm))
+            out.append(("" if y else num_) + "夜(星): " + _star_sentences(s, y, nm, snm))
             out += _window_end(brief, s)
             if s["date"] not in hl_days:                   # 見どころは夜ごとに 1 回、案のあとの段落に(2026-11-29)
-                hl, ids = _hl_sentence(brief, s["date"], per_slot)
+                hl, ids = _hl_sentence(brief, s["date"], per_slot, hfs)
                 hl_days.add(s["date"])
                 hl_ids += ids
                 if hl:

@@ -139,7 +139,7 @@ class HighlightPlace(unittest.TestCase):
     def setUp(self):
         self.doc = hl_doc(self)
         self.good = example(HL_HEAD)
-        self.hl = "28日(土)の夜は、宵の18:03〜20:33に土星と夏の大三角、20:18からオリオン座が見られる目安です。[H1][H3][H2]"
+        self.hl = "28日(土)の夜は、宵の18:03〜20:31に土星と夏の大三角、20:18からオリオン座が見られる目安です。[H1][H3][H2]"
 
     def test_in_the_plan_paragraph_is_stopped(self):
         bad = self.good.replace("\n\n" + self.hl, "\n" + self.hl, 1)
@@ -150,7 +150,7 @@ class HighlightPlace(unittest.TestCase):
         self.assertIn("highlight_repeated", codes(V.check(bad, self.doc)))
 
     def test_time_outside_the_window_is_stopped(self):
-        bad = self.good.replace("宵の18:03〜20:33に", "宵の18:03〜22:00に")
+        bad = self.good.replace("宵の18:03〜20:31に", "宵の18:03〜22:00に")
         self.assertIn("time_mismatch", codes(V.check(bad, self.doc)))
 
 

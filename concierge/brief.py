@@ -526,7 +526,10 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
             both = bool(star) and not star["stale"] and e.get("status") != "kept_previous"
             lines["data_time"] = time_line(e, age, star if both else None)
             lines["data_runs"] = runs_line("山の予報", e.get("model_runs"))
-            if both:                              # 星の時点もこの 1 行に入れたので、星の時点の文はモデルの回だけにする
+            if both and runs_line("", e.get("model_runs")) == runs_line("", star["model_runs"]):
+                lines["data_runs"] = runs_line("山と星の予報", e.get("model_runs"))      # 山と星のモデルの回が同じなら 1 行に(返事の反映2 2026-11-29)
+                star["lines"].pop("star_data_time")                                     # 星の時点は data_time、モデルの回は data_runs に入った
+            elif both:                            # 星の時点もこの 1 行に入れたので、星の時点の文はモデルの回だけにする
                 star["lines"]["star_data_time"] = runs_line("星の予報", star["model_runs"])
         if e.get("status") == "kept_previous":
             lines["data_time"] += "最新の取得がうまくいかなかったため、前の回の予報を使っています。"
@@ -674,7 +677,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
             alone = [p["y"] for p in day_plans if p["date"] == t["date"] and p["kind"] == "mountain" and not p["s"] and (p["y"]["named"] or not named_specs)]
             if t["state"] == "passed" and alone:
                 names = [f["name"] for f in alone]
-                gap("star_none_near", f"{t['label']}は、{'・'.join(names)}から直線 {c['combo']['near_km']}km 以内に、条件を通った星の地点がありません。",
+                gap("star_none_near", f"{t['label']}は、{'・'.join(names)}から直線 {c['combo']['near_km']}km 以内に、星を見るのに向いた場所が見つかっていません。",
                     [t["label"], f"{c['combo']['near_km']}km"] + names)
         for x in excluded:                                                    # 星の近くの山として資料に入れた山は、枠の外の名前から外す
             names = {f["name"] for f in add_m if f["date"] == x["date"]}

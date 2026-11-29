@@ -419,7 +419,7 @@ def cloud_errors(X, sents, facts_of, carry=False):
 
 def _without_sites(X, t):
     """星の地点の名前を取り除く(「石割山(山中湖村)」の中の山の名前を読まない)。星の無い資料ではそのまま。"""
-    return X.star.mask(t)[0] if X.star else t
+    return X.star.blank(t) if X.star else t
 
 
 CLOUD_FIX = {"cloud_number": "雲量の数字を書かず、「雲はほとんど無い予報です」のように言葉で書く(比べるときは、数字を書く山の名前を同じ節に書く)",
@@ -718,6 +718,9 @@ def check(draft, brief):
     errs = []
     body_lines, picks = split_draft(draft, R)
     body = drop_when_notice(NL.join(body_lines), X, mre)      # 次の週末で答える文は、照らす前に外し、最後に答えの最初へ置く(2026-11-29)
+    if X.star:                                   # 見どころの時刻は、答えですすめた星の地点の晴れ間の幅で照らす(返事の反映2 2026-11-29)
+        for f in X.star.narrow(picks or [], mre.findall(body)):
+            X.ids[f["id"]] = ("H", f)
     # 決まった文: そのまま写してあるか(印つき)。写した部分は置き換えてから文に分ける
     present = set()
     masked = body
@@ -744,7 +747,7 @@ def check(draft, brief):
         if X.star:                               # 星の地点の名前を先に置き換える(山の名前・天気の語と重なるため)
             from .stars_verify import sentence_errors
             t, sites = X.star.mask(t)
-            sentence_errors(X, s, t, sites, ids, lambda code, detail, fix, s=s: errs.append(_err(code, s, detail, fix)))
+            t = sentence_errors(X, s, t, sites, ids, lambda code, detail, fix, s=s: errs.append(_err(code, s, detail, fix)))
         tm, mentioned = X.mask_names(t)
         tk = X.tokens(tm)
         exempt = bool(exempt_re.search(t))
@@ -767,7 +770,7 @@ def check(draft, brief):
             for w in sorted(tk["wds"] - a["wds"]):
                 errs.append(_err("date_mismatch", s, f"曜日「{w}」が印の事実と合わない", "印の事実の曜日を書く"))
             for tm_ in sorted(tk["times"] - a["times"]):
-                errs.append(_err("time_mismatch", s, f"時刻 {tm_[0]}:{tm_[1]:02d} が資料にない", "資料にある時刻だけを書く"))
+                errs.append(_err("time_mismatch", s, f"時刻 {tm_[0]}:{tm_[1]:02d} が資料にない", "資料にある時刻だけを書く" + (X.star.time_hint(ids) if X.star else "")))
             for ap, v, u, after in tk["nums"]:
                 if u is None and any(after.startswith(c) for c in R["numbers"]["counters"]):
                     continue
@@ -883,6 +886,8 @@ def check(draft, brief):
     if X.star:                                   # 地点の名前(英字・「印」などを含むもの)を、内部の言葉・英語の検査に掛けない
         for x in brief["stars"]["index"]:
             plain = plain.replace(x["label"], "　")
+        for n in sorted(X.star.short, key=len, reverse=True):      # 2 回目からの短い名前も
+            plain = plain.replace(n, "　")
     plain_n = exempt_re.sub(" ", _norm(plain))
     for line in plain_n.split(NL):
         for rx in W["internal"]:
