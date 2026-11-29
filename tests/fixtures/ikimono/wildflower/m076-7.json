@@ -1,0 +1,46 @@
+{
+ "schema": "ikimono-wildflower/1",
+ "site": {
+  "id": "m076",
+  "name": "会津駒ヶ岳",
+  "elevation_m": 2133
+ },
+ "area": "尾瀬",
+ "month": 7,
+ "status": "ok",
+ "flowers": [
+  {
+   "name": "ハクサンコザクラ",
+   "scientific": null,
+   "taxon_id": 1309006,
+   "family": null,
+   "elevation_m": null,
+   "bloom": "7上-7中",
+   "bloom_precision": "decade",
+   "tip": null,
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://oze-fnd.or.jp/oza/a-sp/",
+     "publisher": "尾瀬保護財団",
+     "class": "official",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": "会津駒ヶ岳"
+  }
+ ],
+ "upcoming": [],
+ "season_note": "例年の時期の目安です。今年の開花は読めていません。",
+ "caveats": [
+  "花は採らず、登山道から出ずに、踏まないようにしてください。",
+  "山の天気はヤマビヨリで確かめてください。"
+ ],
+ "text": "7月の会津駒ヶ岳（尾瀬）では、ハクサンコザクラが例年見られます。例年の時期の目安です。今年の開花は読めていません。花は採らず、登山道から出ずに、踏まないようにしてください。山の天気はヤマビヨリで確かめてください。",
+ "conclusion": "7月の会津駒ヶ岳（尾瀬）では、ハクサンコザクラが例年見られます。"
+}

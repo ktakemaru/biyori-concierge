@@ -1,0 +1,1610 @@
+{
+ "schema": "ikimonobiyori-guide-brief/1",
+ "generator": {
+  "name": "ikimonobiyori",
+  "version": "0.3.0",
+  "commit": null,
+  "dirty": null,
+  "generated_at": "2026-11-30T01:39:23+09:00"
+ },
+ "id": "b20261128-e45df5bf",
+ "question": "今週末、高尾山で紅葉を見たい",
+ "now": "2026-11-28T09:00:00+09:00",
+ "previous": null,
+ "dates": {
+  "today": "2026-11-28",
+  "this_weekend": [
+   "2026-11-28",
+   "2026-11-29"
+  ],
+  "next_weekend": [
+   "2026-12-05",
+   "2026-12-06"
+  ],
+  "periods": [
+   [
+    "2026-11-28",
+    "2026-11-29"
+   ]
+  ],
+  "defaulted_date": false
+ },
+ "intent": "plan",
+ "route": "plan",
+ "off_season": false,
+ "scope": "no_origin",
+ "region": null,
+ "areas": [],
+ "subjects": [
+  "autumn_leaves"
+ ],
+ "origin": "横浜",
+ "origin_source": "default",
+ "asked_mountain": null,
+ "candidates": [
+  {
+   "subject": "autumn_leaves",
+   "rank": 4,
+   "name": "国営昭和記念公園(日本庭園)",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 34,
+   "distance_estimated": false,
+   "score": 58.8,
+   "breakdown": {
+    "outlook": 34,
+    "freshness": 2,
+    "distance": 5.8,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 2,
+    "source": 3
+   },
+   "outlook": "見頃に向かう見込み",
+   "phrase": null,
+   "current_state": "色づき始め",
+   "current_date": "2026-11-03",
+   "prefecture": "東京都",
+   "not_chosen_reason": "同じ狙いに上位がある",
+   "reasons": [],
+   "city": null,
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約34km",
+   "place_id": "ikimonobiyori:kouyou-0024",
+   "lat": 35.711,
+   "lon": 139.398,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 5,
+   "name": "高尾山",
+   "chosen": true,
+   "aim": "trek",
+   "distance_km": 39,
+   "distance_estimated": false,
+   "score": 56.7,
+   "breakdown": {
+    "outlook": 34,
+    "freshness": 2,
+    "distance": 3.7,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 2,
+    "source": 3
+   },
+   "outlook": "見頃に向かう見込み",
+   "phrase": "見頃に入っている可能性があります",
+   "current_state": "色づき始め",
+   "current_date": "2026-11-06",
+   "prefecture": "東京都",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "八王子市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約39km",
+   "place_id": "ikimonobiyori:obs-kouyou-0088",
+   "lat": 35.6253,
+   "lon": 139.2436,
+   "coord_source": "observation_spot",
+   "coord_precision": null,
+   "mountain_site_ref": "yamabiyori:m029"
+  }
+ ],
+ "candidates_note": null,
+ "candidate_merges": [],
+ "candidate_merge_conflicts": [],
+ "facts": [
+  {
+   "id": "F001",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "国営昭和記念公園(日本庭園)",
+   "content": "国営昭和記念公園(日本庭園): 日本庭園・カエデ類 色づき始め(11/3時点、国営昭和記念公園)",
+   "values": {
+    "dates": [
+     "11/3"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め"
+    ],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/",
+   "observed": "2026-11-03",
+   "read_at": "2026-11-06T06:12:26+09:00",
+   "fields": {
+    "state": "日本庭園・カエデ類 色づき始め(11/3)",
+    "state_norm": "色づき始め",
+    "freshness": "かなり古い",
+    "stale_days": 25
+   }
+  },
+  {
+   "id": "F002",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "国営昭和記念公園(日本庭園)",
+   "content": "国営昭和記念公園(日本庭園): 例年 公式: モミジ類 10月下旬〜12月上旬(日本庭園など)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10",
+     "12"
+    ],
+    "jun": [
+     "10月下旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F003",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "国営昭和記念公園(日本庭園)",
+   "content": "国営昭和記念公園(日本庭園): 黄葉・紅葉まつり＆秋の夜散歩2026(主催者が設定した期間: まつり期間中(10/29〜11/29)。ライトアップ: 16:30〜21:00(西立川口・立川口のみ開園)。秋の夜散歩)",
+   "values": {
+    "dates": [
+     "10/29",
+     "11/29"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "21:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F004",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "国営昭和記念公園(日本庭園)",
+   "content": "国営昭和記念公園(日本庭園): 当日の開園情報は公式ページで確認してください",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F006",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "高尾山",
+   "content": "高尾山: 例年 11月中旬～12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "Enjoy Tokyo",
+   "source_class": "secondary",
+   "url": "https://www.enjoytokyo.jp/article/109052/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F007",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "高尾山",
+   "content": "高尾山: 高尾山もみじまつり(主催者が設定した期間: まつり期間中(10/24〜12/13)。ライトアップ: 11/1〜12/6 日没〜20:30。金土日祝のみ)",
+   "values": {
+    "dates": [
+     "10/24",
+     "11/1",
+     "12/13",
+     "12/6"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [
+     "20:30"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F008",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "高尾山",
+   "content": "高尾山: 高尾山口観光案内所(むささびハウス) 042-673-3461",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [
+     "0426733461"
+    ],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "八王子観光コンベンション協会",
+   "source_class": "official",
+   "url": "https://www.hkc.or.jp/takaosan/momiji_fes/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F009",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "鎌倉 長谷寺",
+   "content": "鎌倉 長谷寺: 境内の紅葉は5割程の色付きとなりました(11/26時点、長谷寺(鎌倉))",
+   "values": {
+    "dates": [
+     "11/26"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき"
+    ],
+    "people": []
+   },
+   "source": "長谷寺(鎌倉)",
+   "source_class": "official",
+   "url": "https://www.hasedera.jp/",
+   "observed": "2026-11-26",
+   "read_at": "2026-11-28T23:41:14+09:00",
+   "fields": {
+    "state": "境内の紅葉は5割程の色付きとなりました",
+    "state_norm": "状態不明",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F010",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "鎌倉 長谷寺",
+   "content": "鎌倉 長谷寺: 例年 鎌倉市観光協会: 鎌倉市内全体の例年 11月下旬〜12月上旬(長谷寺だけの例年値ではない)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月下旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "公益社団法人鎌倉市観光協会",
+   "source_class": "official",
+   "url": "https://www.trip-kamakura.com/association-news/detail.php?id=30",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F011",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "久良岐公園",
+   "content": "久良岐公園: 例年 11月中旬～12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e392572/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F012",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "保土ケ谷公園",
+   "content": "保土ケ谷公園: 例年 11月下旬～12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月下旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e393062/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F014",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "高尾山(八王子市)",
+   "content": "高尾山(八王子市): 例年の見頃: 11月中旬～12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e123975/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F015",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "高尾山(八王子市)",
+   "content": "高尾山(八王子市): 高尾山もみじまつり(主催者が設定した期間): まつり期間中(10/24〜12/13)",
+   "values": {
+    "dates": [
+     "10/24",
+     "12/13"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "八王子観光コンベンション協会",
+   "source_class": "official",
+   "url": "https://www.hkc.or.jp/takaosan/momiji_fes/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F016",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": "高尾山(八王子市)",
+   "content": "高尾山(八王子市): 高尾山口観光案内所(むささびハウス) 042-673-3461",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [
+     "0426733461"
+    ],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e123975/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F017",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "高尾山(八王子市)",
+   "content": "高尾山(八王子市): 見頃を狙うなら11/28〜11/29の週末が目安です(例年の見頃(Enjoy Tokyo、公式ではありません)から)",
+   "values": {
+    "dates": [
+     "11/28",
+     "11/29"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "レッツエンジョイ東京",
+   "source_class": "secondary",
+   "url": "https://www.enjoytokyo.jp/article/109052/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F018",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": null,
+   "content": "高尾ビジターセンターは、11/27時点で「麓・中腹・山頂・もみじ台散り始め、ケーブルカー沿線7割」と発信しています。",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "散り",
+     "散り始め"
+    ],
+    "people": []
+   },
+   "source": "高尾ビジターセンター",
+   "source_class": "official",
+   "url": "https://takaovc.ces-net.jp/?p=7758",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F019",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "ガイドの目: 2018年8月11日の山の日から高尾山のルールの運用が始まった。登山道を外れず、動植物や鉱物を大切にする。野生動物にエサを与えたり、むやみに近づいたりしない(高尾ビジターセンター)",
+   "values": {
+    "dates": [
+     "8/11"
+    ],
+    "years": [
+     "2018"
+    ],
+    "months": [
+     "8"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "高尾ビジターセンター",
+   "source_class": "official",
+   "url": "https://takaovc.ces-net.jp/?p=7758",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F020",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": null,
+   "content": "2026年は10月31日〜12月6日、6号路が終日登りの一方通行。紅葉の時期の混雑に合わせた通行の決まり(高尾ビジターセンター)",
+   "values": {
+    "dates": [
+     "10/31",
+     "12/6"
+    ],
+    "years": [
+     "2026"
+    ],
+    "months": [
+     "10",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "高尾ビジターセンター",
+   "source_class": "official",
+   "url": "https://takaovc.ces-net.jp/?p=7758",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F021",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "高尾山",
+   "content": "高尾山(名所全体としての表示): 色づき始め(11/6時点、高尾ビジターセンター)",
+   "values": {
+    "dates": [
+     "11/6"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め"
+    ],
+    "people": []
+   },
+   "source": "高尾ビジターセンター",
+   "source_class": "official",
+   "url": "https://takaovc.ces-net.jp/?p=7758",
+   "observed": "2026-11-06",
+   "read_at": "2026-11-07T22:34:11+09:00",
+   "fields": {
+    "state": "色づき始め",
+    "state_norm": "色づき始め",
+    "part": null,
+    "freshness": "かなり古い",
+    "stale_days": 22
+   }
+  }
+ ],
+ "seasonal_obs": [
+  {
+   "id": "O001",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "birds",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・野鳥(11/16〜12/6ごろ・過去5年(2021〜2025年)): カルガモ(記録 362 件)、カワラバト(記録 307 件)、ハクセキレイ(記録 266 件)、アオサギ(記録 252 件)、ヒヨドリ(記録 245 件)、オオバン(記録 215 件)、コサギ(記録 184 件)、コガモ(記録 176 件)",
+   "species": [
+    "カルガモ",
+    "カワラバト",
+    "ハクセキレイ",
+    "アオサギ",
+    "ヒヨドリ",
+    "オオバン",
+    "コサギ",
+    "コガモ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  },
+  {
+   "id": "O002",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "plants",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・野生の植物(11/16〜12/6ごろ・過去5年(2021〜2025年)): セイタカアワダチソウ(記録 116 件・うち開花の注釈 70 件)、ヤツデ(記録 102 件・うち開花の注釈 34 件)、マンリョウ(記録 75 件)、ツワブキ(記録 73 件・うち開花の注釈 39 件)、ススキ(記録 61 件)、ヤブカラシ(記録 61 件)、イヌタデ(記録 52 件・うち開花の注釈 32 件)、クズ(記録 52 件)",
+   "species": [
+    "セイタカアワダチソウ",
+    "ヤツデ",
+    "マンリョウ",
+    "ツワブキ",
+    "ススキ",
+    "ヤブカラシ",
+    "イヌタデ",
+    "クズ"
+   ],
+   "flowering": [
+    "セイタカアワダチソウ",
+    "ヤツデ",
+    "ツワブキ",
+    "イヌタデ"
+   ],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "開花"
+    ],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  },
+  {
+   "id": "O003",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "insects",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・虫(チョウ・トンボなど)(11/16〜12/6ごろ・過去5年(2021〜2025年)): ナミテントウ(記録 92 件)、ヤマトシジミ(記録 77 件)、オオカマキリ(記録 61 件)、ウラナミシジミ(記録 58 件)、チュウゴクアミガサハゴロモ(記録 53 件)、ホソヒラタアブ(記録 52 件)、キマダラカメムシ(記録 47 件)、ナナホシテントウ(記録 44 件)",
+   "species": [
+    "ナミテントウ",
+    "ヤマトシジミ",
+    "オオカマキリ",
+    "ウラナミシジミ",
+    "チュウゴクアミガサハゴロモ",
+    "ホソヒラタアブ",
+    "キマダラカメムシ",
+    "ナナホシテントウ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  },
+  {
+   "id": "O004",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "fungi",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・きのこ(11/16〜12/6ごろ・過去5年(2021〜2025年)): カワラタケ(記録 52 件)、コフキサルノコシカケ(記録 34 件)、ヒイロタケ(記録 31 件)、スエヒロタケ(記録 23 件)、ウチワタケ(記録 18 件)、ハカワラタケ(記録 17 件)、ネンドタケ(記録 16 件)、クロコブタケ(記録 15 件)",
+   "species": [
+    "カワラタケ",
+    "コフキサルノコシカケ",
+    "ヒイロタケ",
+    "スエヒロタケ",
+    "ウチワタケ",
+    "ハカワラタケ",
+    "ネンドタケ",
+    "クロコブタケ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  },
+  {
+   "id": "O005",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "other_animals",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・そのほかの動物(両生類・爬虫類・哺乳類)(11/16〜12/6ごろ・過去5年(2021〜2025年)): アカミミガメ(記録 40 件)、ホンドタヌキ(記録 31 件)、アライグマ(記録 7 件)、クリハラリス(記録 6 件)、ニホンカナヘビ(記録 6 件)、ニホンヤモリ(記録 4 件)、アズマモグラ(記録 3 件)",
+   "species": [
+    "アカミミガメ",
+    "ホンドタヌキ",
+    "アライグマ",
+    "クリハラリス",
+    "ニホンカナヘビ",
+    "ニホンヤモリ",
+    "アズマモグラ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  }
+ ],
+ "cards": [
+  {
+   "id": "K001",
+   "title": "1月・2月の山の注意(東京都レンジャー)",
+   "category": "安全",
+   "place": "冬の自然一般",
+   "link": "この場所の話",
+   "narrative": [
+    "作法",
+    "作法",
+    "作法",
+    "作法"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "冬の山歩きでは、標高が100m上がると気温が0.6度、風速1mで体感温度が1度下がるといわれる",
+    "冬の山歩きで体が冷えると低体温症になり、体も考えも正常に働かなくなる",
+    "冬の山歩きでは、日が暮れた森は暗いのでヘッドライトを必ず持つ",
+    "冬の山歩きでは、凍った登山道ですべらないよう軽アイゼンを必ず持ち、登山届を出して行き先を伝える"
+   ],
+   "months": [
+    12,
+    1,
+    2
+   ],
+   "confidence": "公的資料",
+   "source": "東京都環境局(東京都レンジャーNews 2022年1月号)",
+   "url": "https://www.kankyo1.metro.tokyo.lg.jp/naturepark/join/toranger/news.files/220101No.203R.pdf",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K002",
+   "title": "6号路の一方通行(2026年秋)",
+   "category": "安全",
+   "place": "高尾山",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "その他"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "2026年は10月31日〜12月6日、6号路が終日登りの一方通行",
+    "紅葉の時期の混雑に合わせた通行の決まり"
+   ],
+   "months": [
+    10,
+    11,
+    12
+   ],
+   "confidence": "施設の解説",
+   "source": "高尾ビジターセンター",
+   "url": "https://takaovc.ces-net.jp/",
+   "checked_on": "2026-11-09",
+   "source_class": "official",
+   "values": {
+    "dates": [
+     "10/31",
+     "12/6"
+    ],
+    "years": [
+     "2026"
+    ],
+    "months": [
+     "10",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K003",
+   "title": "シモバシラ（シソ科の植物）",
+   "category": "種の解説",
+   "place": "シモバシラ",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "その他",
+    "その他",
+    "その他",
+    "その他"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "シモバシラはシソ科の多年草で、高さは40〜70cmほど",
+    "シモバシラは8月下旬〜10月上旬に白い穂状の花を咲かせる",
+    "シモバシラは冬に地上部が枯れるが、地中の根は水を吸い続ける",
+    "シモバシラは関東地方以西〜九州に分布する",
+    "シモバシラの氷を撮るときも、道から外れて踏み込まない"
+   ],
+   "months": [
+    8,
+    9,
+    10
+   ],
+   "confidence": "施設の解説",
+   "source": "高尾ビジターセンター",
+   "url": "https://takaovc.ces-net.jp/?page_id=753",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10",
+     "8"
+    ],
+    "jun": [
+     "10月上旬",
+     "8月下旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K004",
+   "title": "氷の花（シモバシラの茎にできる氷）",
+   "category": "シーズンの目安",
+   "place": "高尾山",
+   "link": "この場所の話",
+   "narrative": [
+    "なぜ今",
+    "その他",
+    "その他",
+    "なぜ今",
+    "その他"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "氷の花は、植物シモバシラの枯れた茎から水がしみだし、外気で凍ってできる",
+    "氷の花は例年12月中旬ごろから2月まで見られ、大きいものは1月上旬まで",
+    "氷の花は早朝が見やすく、10時ごろまでなら見られる可能性が高い",
+    "氷の花は気温が氷点下でないとできず、雨・雪の日や風が強い日もできない",
+    "高尾山では5号路と、もみじ台の北側の巻き道で氷の花が見やすい"
+   ],
+   "months": [
+    12,
+    1,
+    2
+   ],
+   "confidence": "施設の解説",
+   "source": "高尾ビジターセンター",
+   "url": "https://takaovc.ces-net.jp/?page_id=753",
+   "checked_on": "2026-11-10",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "1",
+     "12",
+     "2"
+    ],
+    "jun": [
+     "12月中旬",
+     "1月上旬"
+    ],
+    "times": [
+     "10:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K005",
+   "title": "御岳山のロックガーデンと浅間嶺の春の花",
+   "category": "出会い方・歩き方",
+   "place": "御岳山",
+   "link": "この場所の話",
+   "narrative": [
+    "どこをどう見る",
+    "どこをどう見る",
+    "次の季節"
+   ],
+   "where": "御岳山・東京都",
+   "facts": [
+    "浅間嶺のカタクリの群落は知る人ぞ知る穴場",
+    "御岳山周辺では春はロックガーデンがすすめられ、ハナネコノメや、あたりを黄色く埋めるヒメレンゲ、イカリソウなどが咲く",
+    "鋸山から奥多摩駅方面へのびる鋸尾根では、4月中ごろになるとイワウチワやアカバナヒメイワカガミが咲く"
+   ],
+   "months": [
+    3,
+    4,
+    5
+   ],
+   "confidence": "公的資料",
+   "source": "東京都環境局(東京都レンジャーNews 2017年4月号)",
+   "url": "https://www.kankyo1.metro.tokyo.lg.jp/naturepark/join/toranger/news.files/201704No148L.pdf",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "4"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K006",
+   "title": "高尾山のもみじ台(紅葉と富士山の眺め)",
+   "category": "出会い方・歩き方",
+   "place": "高尾山",
+   "link": "この場所の話",
+   "narrative": [
+    "どこをどう見る",
+    "どこをどう見る"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "高尾山のもみじ台は山頂から10分ほど歩いた所で、紅葉の時期はモミジがすばらしい",
+    "高尾山のもみじ台からは、天気がよければ丹沢の山々や富士山がよく見える"
+   ],
+   "months": [
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "東京都環境局(東京都レンジャーNews)",
+   "url": "https://www.kankyo1.metro.tokyo.lg.jp/naturepark/join/toranger/news.files/202210No.212L.pdf",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K007",
+   "title": "高尾山自然休養林(山全体が野外博物館)",
+   "category": "出会い方・歩き方",
+   "place": "高尾山",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "どこをどう見る",
+    "その他"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "高尾山は東京都心から近く、古くから信仰の山で、森林レクリエーションの場として使われてきた",
+    "高尾山は天然林を中心に植物の種類が多く、昆虫・鳥・獣も多くすみ、山全体が野外博物館のよう",
+    "高尾山自然休養林と丹沢自然休養林、芦ノ湖風景林は、日本美しの森 お薦め国有林に選ばれている"
+   ],
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "林野庁 関東森林管理局 東京神奈川森林管理署",
+   "url": "https://www.rinya.maff.go.jp/kanto/tokyo_kanagawa/invitation/index.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K008",
+   "title": "イチョウの黄葉日と雌雄(気象庁)",
+   "category": "種の解説",
+   "place": "イチョウ一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "その他",
+    "その他",
+    "見分け方",
+    "見分け方"
+   ],
+   "where": "イチョウ一般",
+   "facts": [
+    "気象台はイチョウの葉の大部分が黄色になり緑がほとんど見えなくなった最初の日を黄葉日とする",
+    "イチョウは中国が原産といわれる落葉高木で、社寺の境内や街路に多く植えられ、ぎんなんが実る",
+    "イチョウは雄の木と雌の木が分かれ、雄の木は春に2cmほどの房のような雄花を垂らす",
+    "イチョウの葉は2つに裂けるものがあり、若い木ほど深く裂ける傾向がある"
+   ],
+   "months": [
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "気象庁",
+   "url": "https://www.data.jma.go.jp/sakura/data/shishin.pdf",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉"
+    ],
+    "people": []
+   }
+  },
+  {
+   "id": "K009",
+   "title": "高尾山の自然が豊かなわけ",
+   "category": "名前・歴史・文化",
+   "place": "高尾山",
+   "link": "小話",
+   "narrative": [
+    "小話",
+    "小話",
+    "小話"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "高尾山は長く保護されてきたため、東京の近くでも豊かな自然が保たれている",
+    "高尾山の森は冷温帯と暖温帯の境にあり、両方の生き物が暮らせるので動植物の種類が多い",
+    "高尾山の明治の森高尾国定公園は、明治百年記念事業の一つとして指定された"
+   ],
+   "months": [],
+   "confidence": "公的資料",
+   "source": "東京都環境局",
+   "url": "https://www.kankyo1.metro.tokyo.lg.jp/naturepark/know/park/introduction/toritu/meiji/characteristic.html",
+   "checked_on": "2026-11-13",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K010",
+   "title": "秋の雑木林の木の実と紅葉(横浜)",
+   "category": "見頃の流れ",
+   "place": "里山・雑木林",
+   "link": "季節の暦",
+   "narrative": [
+    "なぜ今",
+    "なぜ今",
+    "次の季節"
+   ],
+   "where": "横浜市の丘陵の雑木林(横浜自然観察の森)",
+   "facts": [
+    "ムラサキシキブやマユミ、コナラは、秋の雑木林で木の実をつける",
+    "シメやマヒワなどの冬鳥は、秋に木の実を求めて雑木林に集まる",
+    "雑木林の紅葉はハゼノキに始まり、ミズキやイヌシデ、アカメガシワが黄色やオレンジに染まる"
+   ],
+   "months": [
+    10,
+    11
+   ],
+   "confidence": "公的資料",
+   "source": "環境省",
+   "url": "https://www.env.go.jp/nature/nats/kansatsu/yoko.html",
+   "checked_on": "2026-11-13",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  }
+ ],
+ "narrative": {
+  "items": [
+   {
+    "kind": "なぜ今",
+    "card": "K004",
+    "title": "氷の花（シモバシラの茎にできる氷）",
+    "place": "高尾山・東京都",
+    "text": "氷の花は、植物シモバシラの枯れた茎から水がしみだし、外気で凍ってできる"
+   },
+   {
+    "kind": "なぜ今",
+    "card": "K004",
+    "title": "氷の花（シモバシラの茎にできる氷）",
+    "place": "高尾山・東京都",
+    "text": "氷の花は気温が氷点下でないとできず、雨・雪の日や風が強い日もできない"
+   },
+   {
+    "kind": "どこをどう見る",
+    "card": "K001",
+    "title": "1月・2月の山の注意(東京都レンジャー)",
+    "place": "高尾山・東京都",
+    "text": "冬の山歩きでは、標高が100m上がると気温が0.6度、風速1mで体感温度が1度下がるといわれる"
+   },
+   {
+    "kind": "どこをどう見る",
+    "card": "K001",
+    "title": "1月・2月の山の注意(東京都レンジャー)",
+    "place": "高尾山・東京都",
+    "text": "冬の山歩きで体が冷えると低体温症になり、体も考えも正常に働かなくなる"
+   },
+   {
+    "kind": "どこをどう見る",
+    "card": "K001",
+    "title": "1月・2月の山の注意(東京都レンジャー)",
+    "place": "高尾山・東京都",
+    "text": "冬の山歩きでは、日が暮れた森は暗いのでヘッドライトを必ず持つ"
+   },
+   {
+    "kind": "見分け方",
+    "card": "K008",
+    "title": "イチョウの黄葉日と雌雄(気象庁)",
+    "place": "イチョウ一般",
+    "text": "イチョウは雄の木と雌の木が分かれ、雄の木は春に2cmほどの房のような雄花を垂らす"
+   },
+   {
+    "kind": "見分け方",
+    "card": "K008",
+    "title": "イチョウの黄葉日と雌雄(気象庁)",
+    "place": "イチョウ一般",
+    "text": "イチョウの葉は2つに裂けるものがあり、若い木ほど深く裂ける傾向がある"
+   },
+   {
+    "kind": "次の季節",
+    "card": "K005",
+    "title": "御岳山のロックガーデンと浅間嶺の春の花",
+    "place": "御岳山・東京都",
+    "text": "鋸山から奥多摩駅方面へのびる鋸尾根では、4月中ごろになるとイワウチワやアカバナヒメイワカガミが咲く"
+   },
+   {
+    "kind": "小話",
+    "card": "K009",
+    "title": "高尾山の自然が豊かなわけ",
+    "place": "高尾山・東京都",
+    "text": "高尾山は長く保護されてきたため、東京の近くでも豊かな自然が保たれている"
+   },
+   {
+    "kind": "例年この時期の観察記録",
+    "card": "O001",
+    "title": "birds",
+    "place": "東京・神奈川",
+    "text": "東京・神奈川・野鳥(11/16〜12/6ごろ・過去5年(2021〜2025年)): カルガモ(記録 362 件)、カワラバト(記録 307 件)、ハクセキレイ(記録 266 件)、アオサギ(記録 252 件)、ヒヨドリ(記録 245 件)、オオバン(記録 215 件)、コサギ(記録 184 件)、コガモ(記録 176 件)"
+   },
+   {
+    "kind": "例年この時期の観察記録",
+    "card": "O002",
+    "title": "plants",
+    "place": "東京・神奈川",
+    "text": "東京・神奈川・野生の植物(11/16〜12/6ごろ・過去5年(2021〜2025年)): セイタカアワダチソウ(記録 116 件・うち開花の注釈 70 件)、ヤツデ(記録 102 件・うち開花の注釈 34 件)、マンリョウ(記録 75 件)、ツワブキ(記録 73 件・うち開花の注釈 39 件)、ススキ(記録 61 件)、ヤブカラシ(記録 61 件)、イヌタデ(記録 52 件・うち開花の注釈 32 件)、クズ(記録 52 件)"
+   },
+   {
+    "kind": "季節の暦",
+    "card": "K010",
+    "title": "秋の雑木林の木の実と紅葉(横浜)",
+    "place": "横浜市の丘陵の雑木林(横浜自然観察の森)",
+    "text": "ムラサキシキブやマユミ、コナラは、秋の雑木林で木の実をつける"
+   }
+  ],
+  "missing": []
+ },
+ "missing": [
+  "今年の情報が確認できていない候補: 久良岐公園、保土ケ谷公園",
+  "調べる: 「高尾山」の今年の現況が新しくない(広く調べる)",
+  "国営昭和記念公園(日本庭園)の公式の現況(国営昭和記念公園(昭和記念公園管理センター))を読み直せませんでした(11/19時点の記録のまま)",
+  "高尾ビジターセンターの公式の現況(高尾ビジターセンター)を読み直せませんでした(11/27時点の記録のまま)"
+ ],
+ "research": {
+  "targets": [
+   {
+    "what": "紅葉",
+    "where": "高尾山",
+    "why": "「高尾山」の今年の現況が新しくない(広く調べる)",
+    "kind": "current_status",
+    "search_words": "高尾山 紅葉 2026",
+    "max_searches": 2,
+    "max_pages": 4,
+    "read_first": []
+   }
+  ],
+  "notice": {
+   "kind": "search",
+   "text": "公式ページで広く調べてから答えます。3 分ほどかかります。"
+  }
+ },
+ "refresh_pages": [
+  {
+   "name": "国営昭和記念公園(日本庭園)",
+   "subject": "autumn_leaves",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "publisher": "国営昭和記念公園(昭和記念公園管理センター)",
+   "source_class": "official",
+   "kind": "status",
+   "reason": "expired",
+   "current_date": "2026-11-19",
+   "last_read": "2026-11-24T23:28:56+09:00",
+   "source_id": "showakinen-flower-information"
+  },
+  {
+   "name": "高尾ビジターセンター",
+   "subject": null,
+   "url": "https://takaovc.ces-net.jp/",
+   "publisher": "高尾ビジターセンター",
+   "kind": "visitor_center",
+   "center": "takao-vc",
+   "source_class": "official",
+   "reason": "expired",
+   "current_date": "2026-11-27",
+   "last_read": "2026-11-24T23:30:00+09:00"
+  }
+ ],
+ "current_status": {
+  "places": [
+   {
+    "name": "高尾山",
+    "site_ref": "yamabiyori:m029",
+    "candidates": [
+     "高尾山"
+    ],
+    "current_parts": [
+     {
+      "part": null,
+      "state": "色づき始め",
+      "state_date": "2026-11-06",
+      "publisher": "高尾ビジターセンター",
+      "source_class": "official",
+      "url": "https://takaovc.ces-net.jp/?p=7758",
+      "fact": "F021"
+     }
+    ],
+    "unseen": [],
+    "spread": [],
+    "fresh": false,
+    "searched": null
+   }
+  ],
+  "spread_line": null
+ },
+ "rules": [
+  "ウェザーニュース(転載を含む)・tenki.jp・日本気象協会の予想と、SNS の投稿は使わない。",
+  "例外: 公式ページに載った発行元自身の投稿として確かめた事実(資料に「公式ページに載った発行元の投稿」とあるもの)は使える。出典は公式ページ。状態の語と日付を自分の言葉で書き、投稿の文を長く引かない(本人の返事 4、2026-11-28)。",
+  "山と溪谷オンラインは、状態の語・日付・URL だけ。",
+  "行事(まつり・ライトアップなど)の期間を、例年の見頃や今の色づきとして書かない。",
+  "範囲は横浜から片道250km前後。範囲の外の場所を書かない。",
+  "今年の現況・日付・行事の名前と期間・開園時間・休園日・料金・電話・通行止め・特定の名所の例年の時期は、確かめた事実にあるときだけ書き、文の終わりに印 [F001] / [K001] を付ける。",
+  "確かめた事実にないことは「今年の状況は確かめられていません」のように書くか、書かない。",
+  "内部の言葉(資料・カード・記録・検査・id など)と作業の事情を答えに書かない。答えの最後に質問を書かない。",
+  "種の見分け方・特徴(散り方・花や葉の形・色・大きさ・くちばしや羽・鳴き声・毒・似た種との違い)は、カードにあることだけを印つきで書く(段階82)。",
+  "答えの最後に [場所] の一覧を書く(記録: 確かめた場所 / 知識: 自分の知識で添えた場所(都県)。3か所まで)。",
+  "知識の説明(なぜ今・仕組み)は、おすすめの直後に置かない。関係する場所の行の中か、場所の一覧のあとに置く。同じ会話の前の答えに書いた説明は繰り返さない。",
+  "距離は、最初に書く所だけ出発地を付ける(「横浜から直線で約6km」)。2か所目からは「直線で約22km」。距離の無い候補には距離を書かない。",
+  "場所の行(「- **名前**」の行)で今年の現況の事実を使うときは、その状態(「見ごろを迎えたモミジの木が増えてきた」「開花中」など)を行の中に書く。最初の文に書いた状態も、場所の行にもう一度書く。日付と発行元だけの行(「11月28日時点の○○の発表です」)にしない。",
+  "場所の一覧(「## 注意」より前の「- **名前**」の行)に入れるのは、聞かれた花・鳥・紅葉が見られる根拠(今年の現況・例年の目安・観察記録・その場所の解説)の印がある場所だけ。通行止め・休園・開園時間など施設の案内しか無い場所は、場所の一覧に入れず「## 注意」に書く。",
+  "利用者への文は、資料の先頭の「予告」の 1 行と、最後の答えだけ。照合で直すあいだ(不合格のあと・書き直しの前)も、「下書きを直しています」のような文を書かない。"
+ ],
+ "fallback": {
+  "text": "見頃に向かう可能性がある場所を選びました。\n対象の日は11/28・11/29です。\n横浜からの距離で選びました。\n\n今回のおすすめ\n手軽に楽しむ\n① 三溪園(横浜市中区)\n・今の状況は見ごろを迎えたモミジの木が増えてきました(11/28時点、公益財団法人三溪園保勝会)\n・例年の見頃: 11月中旬～12月中旬\n・見頃が続いている可能性があります\n・三溪園 紅葉の遊歩道開放ほか紅葉関連イベント(主催者が設定した期間): まつり期間中(11/20〜12/13)\n・開園 9:00〜17:00(最終入園16:30)。茶店の臨時休業のお知らせあり(11/4更新)\n歩いて楽しむ\n② 高尾山(八王子市) 約39km\n・今の状況は色づき始め(11/6時点、高尾ビジターセンター)\n・22日前の記録です\n・例年の見頃: 11月中旬～12月上旬\n・見頃に入っている可能性があります\n・高尾山もみじまつり(主催者が設定した期間): まつり期間中(10/24〜12/13)\n・高尾山口観光案内所(むささびハウス) 042-673-3461\n・見頃を狙うなら11/28〜11/29の週末が目安です(例年の見頃(Enjoy Tokyo、公式ではありません)から。今年の現況は分かりません)\n絶景・遠出\n③ 杉並木公園 約140km\n・今の状況は真っ盛り(11/24時点、日光市観光協会)\n・4日前の記録です\n・例年の見頃: 11月上旬～11月下旬\n・終盤の可能性があります\n\n横浜(気象庁の標本木。都市部の観測)のかえでの紅葉は、平年は12月中旬ごろです(1991〜2020年の平均、29年分。早い年は12月3日、遅い年は12月27日)。都市部の標本木の観測で、山地の見頃とは別です。\n\n今年の情報が確認できていない候補\n・鎌倉 長谷寺: 例年の見頃: 鎌倉市観光協会: 鎌倉市内全体の 11月下旬〜12月上旬(長谷寺だけの例年値ではない)(今年の情報は確認できていません)\n・久良岐公園: 例年の見頃: 11月中旬～12月上旬(今年の情報は確認できていません)\n・保土ケ谷公園: 例年の見頃: 11月下旬～12月上旬(今年の情報は確認できていません)\n\n高尾ビジターセンターは、11/27時点で「麓・中腹・山頂・もみじ台散り始め、ケーブルカー沿線7割」と発信しています。\n開館時間・休館日: 10:00〜16:00、休館は月曜（祝日の場合は連休明けの平日）・年末年始\n\nガイドの目: 2018年8月11日の山の日から高尾山のルールの運用が始まった。登山道を外れず、動植物や鉱物を大切にする。野生動物にエサを与えたり、むやみに近づいたりしない(高尾ビジターセンター)\n\n行く前に確認すること\n2026年は10月31日〜12月6日、6号路が終日登りの一方通行。紅葉の時期の混雑に合わせた通行の決まり(高尾ビジターセンター)\n\n確かさの補足\nまつり・行事の期間は、11/6に確かめたもの(22日前)です。最新の日程は主催者の公式ページで確かめてください。\n\n出典\n気象庁ホームページ(https://www.data.jma.go.jp/sakura/data/download_ruinenchi.html)。平年の目安は、気象庁の観測値をもとに、イキモノビヨリが計算\nhttps://koyo.walkerplus.com/detail/ar0314e123975/\nhttps://takaovc.ces-net.jp/\nhttps://takaovc.ces-net.jp/?p=7758\nhttps://takaovc.ces-net.jp/?page_id=1748\nhttps://www.enjoytokyo.jp/article/109052/\nhttps://www.hasedera.jp\nhttps://www.hkc.or.jp/takaosan/momiji_fes/\nhttps://www.nikko-kankou.org/flowering/autumn-leaves\nhttps://www.sankeien.or.jp/\nhttps://www.sankeien.or.jp/news/10921/\n",
+  "stage": 2,
+  "status": "PASS"
+ },
+ "auto_refresh": {
+  "pages": [
+   {
+    "url": "https://www.showakinen-koen.jp/flower-information/",
+    "name": "国営昭和記念公園(日本庭園)",
+    "subject": "autumn_leaves",
+    "publisher": "国営昭和記念公園(昭和記念公園管理センター)",
+    "current_date": "2026-11-19",
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   },
+   {
+    "url": "https://takaovc.ces-net.jp/",
+    "name": "高尾ビジターセンター",
+    "subject": null,
+    "publisher": "高尾ビジターセンター",
+    "current_date": "2026-11-27",
+    "center": "takao-vc",
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   }
+  ],
+  "elapsed_s": 0.0,
+  "requests": 0,
+  "refused": "テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません"
+ }
+}

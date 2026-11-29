@@ -1,0 +1,146 @@
+{
+ "schema": "ikimono-wildflower/1",
+ "site": {
+  "id": "m026",
+  "name": "鍋割山",
+  "elevation_m": 1273
+ },
+ "area": "丹沢",
+ "month": 11,
+ "status": "ok",
+ "flowers": [
+  {
+   "name": "シロヨメナ",
+   "scientific": null,
+   "taxon_id": null,
+   "family": null,
+   "elevation_m": null,
+   "bloom": "8-11",
+   "bloom_precision": "month",
+   "tip": "花は直径2cmほど",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://www.kanagawa-park.or.jp/tanzawavc/koyomi4.html",
+     "publisher": "神奈川県公園協会 丹沢ビジターセンター",
+     "class": "official",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": false,
+   "note": null
+  },
+  {
+   "name": "センブリ",
+   "scientific": null,
+   "taxon_id": 10720728175,
+   "family": null,
+   "elevation_m": null,
+   "bloom": "9-11",
+   "bloom_precision": "month",
+   "tip": null,
+   "caution": "資料に、リンドウと同じ説明文が重なって載っている（見分けは図鑑で確認）",
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://www.kanagawa-park.or.jp/tanzawavc/koyomi4.html",
+     "publisher": "神奈川県公園協会 丹沢ビジターセンター",
+     "class": "official",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "ダイモンジソウ",
+   "scientific": null,
+   "taxon_id": 508469,
+   "family": null,
+   "elevation_m": null,
+   "bloom": "9-11",
+   "bloom_precision": "month",
+   "tip": "花の形が「大」の字に見える",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://www.kanagawa-park.or.jp/tanzawavc/koyomi4.html",
+     "publisher": "神奈川県公園協会 丹沢ビジターセンター",
+     "class": "official",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "リュウノウギク",
+   "scientific": null,
+   "taxon_id": 840492,
+   "family": null,
+   "elevation_m": null,
+   "bloom": "10-11",
+   "bloom_precision": "month",
+   "tip": "浅く裂けた葉の野菊の仲間。花は直径3〜4.5cm",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://www.kanagawa-park.or.jp/tanzawavc/koyomi4.html",
+     "publisher": "神奈川県公園協会 丹沢ビジターセンター",
+     "class": "official",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  },
+  {
+   "name": "リンドウ",
+   "scientific": null,
+   "taxon_id": 508513,
+   "family": null,
+   "elevation_m": null,
+   "bloom": "9-11",
+   "bloom_precision": "month",
+   "tip": "紫色のすじが入った花を上向きに咲かせる",
+   "caution": null,
+   "protected": false,
+   "grade": "tentative",
+   "grade_label": "仮",
+   "source_count": 1,
+   "sources": [
+    {
+     "url": "https://www.kanagawa-park.or.jp/tanzawavc/koyomi4.html",
+     "publisher": "神奈川県公園協会 丹沢ビジターセンター",
+     "class": "official",
+     "read_on": "2026-11-03"
+    }
+   ],
+   "photo": true,
+   "note": null
+  }
+ ],
+ "upcoming": [],
+ "season_note": "例年の時期の目安です。今年の開花は読めていません。",
+ "caveats": [
+  "花は採らず、登山道から出ずに、踏まないようにしてください。",
+  "山の天気はヤマビヨリで確かめてください。"
+ ],
+ "text": "11月の鍋割山（丹沢）では、シロヨメナ・センブリ・ダイモンジソウ・リュウノウギク・リンドウが例年見られます。例年の時期の目安です。今年の開花は読めていません。花は採らず、登山道から出ずに、踏まないようにしてください。山の天気はヤマビヨリで確かめてください。",
+ "conclusion": "11月の鍋割山（丹沢）では、シロヨメナ・センブリ・ダイモンジソウ・リュウノウギク・リンドウが例年見られます。"
+}
