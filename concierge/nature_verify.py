@@ -24,6 +24,7 @@ class Index:
         self.selected = sel                                            # 名所の名前 → 事実の id(山と同じ名前は山として扱う)
         self.known = sorted({norm(n) for n in nd.get("known_names") or [] if n and norm(n) not in mnames} | set(sel), key=len, reverse=True)
         self.plan_ids = {p["main"]["fact"] for p in brief["plans"]} | {a["fact"] for p in brief["plans"] for a in p["adds"]}
+        self.mentions = {}                                             # 3-1: 新しい発表のある名所 → 文に出た時点(new / old)
 
     def texts(self, mid, kind, x):
         if kind == "E":
@@ -44,6 +45,42 @@ class Index:
 
 def _has(t, words):
     return [w for w in words if w in t]
+
+
+DATE_RE = re.compile(r"(\d{1,2})月(\d{1,2})日|(\d{1,2})/(\d{1,2})")
+
+
+def _dates(t):
+    return {(int(m.group(1) or m.group(3)), int(m.group(2) or m.group(4))) for m in DATE_RE.finditer(t)}
+
+
+def _md_of(iso):
+    try:
+        d = date.fromisoformat(str(iso)[:10])
+    except (ValueError, TypeError):
+        return None
+    return (d.month, d.day)
+
+
+def _newer_checks(X, t, es, ds, err):
+    """3-1: 新しい発表のある名所。文に出た時点を数え(答え全体の検査で使う)、「その後の発表は確かめられていません」を止める。
+    → 時点を書いた文の状態の語を照らす文(新しい発表・その前の発表のどちらかの日付が文にあれば、その発表の文だけ)。無ければ None。"""
+    allowed = []
+    for f in es:
+        if f.get("current_from") != "fact":
+            continue
+        new, old = _md_of(f["current_date"]), _md_of((f.get("current_before") or {}).get("date"))
+        seen = X.nat.mentions.setdefault(f["id"], set())
+        if new in ds:
+            seen.add("new")
+            allowed += [f["current_state"] or ""] + [e["content"] or "" for e in f["evidence"] if _md_of(e.get("observed")) == new]
+        if old and old in ds:
+            seen.add("old")
+            allowed += [(f.get("current_before") or {}).get("state") or ""] + [e["content"] or "" for e in f["evidence"] if _md_of(e.get("observed")) == old]
+        if "その後" in t and _has(t, ["確かめられ", "確認でき", "分かりません", "分かっていません"]):
+            err("nature_newer_ignored", f"{f['name']}には {f['current_date']} の新しい発表があるのに、その後の発表が無いように書いている",
+                "資料の「いちばん新しい発表」を時点つきで書く")
+    return " ".join(allowed) if allowed else None
 
 
 def _target_words(X, NV):
@@ -70,10 +107,18 @@ def sentence_errors(X, s, t, found, ids, err):
         return
     if re.search(r"\d\s*点|点数|順位|\d+\s*位", t):
         err("nature_score", "生きものの名所の点数・順位を書いている", "イキモノビヨリの点数・順位は書かない(山・星の点数とも比べない)")
+    ds = _dates(t)
+    picked = _newer_checks(X, t, es, ds, err) if es else None
     if not es or not states:
         return
+    unnamed = [f for f in es if f.get("flower_names") and not _has(s["clean"], [x["name"] for x in f["flower_names"]])]
+    if unnamed:                                    # 3-3: 花の名前が資料にある花の名所を、名前なしで「…の花は見頃」と書かない
+        err("nature_flower_unnamed", f"{unnamed[0]['name']}の花を、花の名前なしで書いている",
+            f"資料の花の名前({'・'.join(x['name'] for x in unnamed[0]['flower_names'][:3])})と状態・時点で書く")
     point = _has(t, NV["point_words"])
-    if point:                                      # 「○日時点では…でした」: 今年の現況の語だけ(見込み・例年の語を、時点の状態として書かない)
+    if point and picked is not None:               # 3-1: 新しい発表・その前の発表の日付を書いた文は、その発表の状態の語だけ
+        allowed = picked
+    elif point:                                    # 「○日時点では…でした」: 今年の現況の語だけ(見込み・例年の語を、時点の状態として書かない)
         allowed = " ".join(" ".join([f.get("current_state") or ""] + [e["content"] or "" for e in f["evidence"] if e["kind"] == "current"]) for f in es)
     else:
         allowed = " ".join(" ".join([f.get("current_state") or "", f.get("outlook") or ""] + list(f["say_more"])) for f in es)
@@ -102,6 +147,11 @@ def whole_errors(X, body, present, picks, mre, err):
     na = L.get("nature_attribution")
     if used and (not na or na["id"] not in present):
         err(None, "line_missing", f"生きものの出典の決まった文([{(na or {}).get('id', 'L…')}])がない", "生きものの出典の文をそのまま写す")
+    for fid, seen in sorted(X.nat.mentions.items()):   # 3-1: その前の発表だけを書いて、新しい発表を書いていない
+        if "old" in seen and "new" not in seen:
+            f = X.nat.facts[fid]
+            err(None, "nature_newer_ignored", f"{f['name']}の {(f.get('current_before') or {}).get('date')} の発表だけを書き、{f['current_date']} の新しい発表を書いていない",
+                "資料の「いちばん新しい発表」を時点つきで先に書く")
     for pid in picks:
         x = X.ids.get(pid)
         if x and x[0] == "E" and pid not in X.nat.plan_ids:

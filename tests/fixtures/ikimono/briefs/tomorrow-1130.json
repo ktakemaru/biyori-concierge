@@ -1,0 +1,7506 @@
+{
+ "schema": "ikimonobiyori-guide-brief/1",
+ "generator": {
+  "name": "ikimonobiyori",
+  "version": "0.3.0",
+  "commit": null,
+  "dirty": null,
+  "generated_at": "2026-11-30T06:21:00+09:00"
+ },
+ "id": "b20261128-9a3a118a",
+ "question": "明日なにかおすすめある?",
+ "now": "2026-11-28T09:00:00+09:00",
+ "previous": null,
+ "dates": {
+  "today": "2026-11-28",
+  "this_weekend": [
+   "2026-11-28",
+   "2026-11-29"
+  ],
+  "next_weekend": [
+   "2026-12-05",
+   "2026-12-06"
+  ],
+  "periods": [
+   [
+    "2026-11-29"
+   ]
+  ],
+  "defaulted_date": false
+ },
+ "intent": "plan",
+ "route": "plan",
+ "off_season": false,
+ "scope": "no_origin",
+ "region": null,
+ "areas": [],
+ "subjects": [
+  "autumn_leaves",
+  "flowers",
+  "birds"
+ ],
+ "origin": "横浜",
+ "origin_source": "default",
+ "asked_mountain": null,
+ "candidates": [
+  {
+   "subject": "autumn_leaves",
+   "rank": 1,
+   "name": "三溪園",
+   "chosen": true,
+   "aim": "near",
+   "distance_km": 6,
+   "distance_estimated": true,
+   "score": 77.0,
+   "breakdown": {
+    "outlook": 40,
+    "freshness": 15,
+    "distance": 5.0,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 2,
+    "source": 3
+   },
+   "outlook": "見頃中の見込み",
+   "phrase": "見頃が続いている可能性があります",
+   "current_state": "見頃",
+   "current_date": "2026-11-28",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "横浜市中区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約6km",
+   "place_id": "ikimonobiyori:obs-kouyou-0002",
+   "lat": 35.417,
+   "lon": 139.66,
+   "coord_source": "catalog_via_spot",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 2,
+   "name": "一条恵観山荘",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": null,
+   "distance_estimated": true,
+   "score": 63.0,
+   "breakdown": {
+    "outlook": 40,
+    "freshness": 15,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "見頃中の見込み",
+   "phrase": null,
+   "current_state": "見頃",
+   "current_date": "2026-11-25",
+   "prefecture": null,
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": null,
+   "basis": "current",
+   "group": null,
+   "distance_text": "距離は未計算",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 3,
+   "name": "鶴岡八幡宮",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 18,
+   "distance_estimated": true,
+   "score": 63.0,
+   "breakdown": {
+    "outlook": 40,
+    "freshness": 15,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "見頃中の見込み",
+   "phrase": null,
+   "current_state": "見頃",
+   "current_date": "2026-11-25",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "鎌倉市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約18km",
+   "place_id": "ikimonobiyori:obs-kouyou-0005",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 4,
+   "name": "国営昭和記念公園(日本庭園)",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 34,
+   "distance_estimated": false,
+   "score": 58.8,
+   "breakdown": {
+    "outlook": 34,
+    "freshness": 2,
+    "distance": 5.8,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 2,
+    "source": 3
+   },
+   "outlook": "見頃に向かう見込み",
+   "phrase": null,
+   "current_state": "色づき始め",
+   "current_date": "2026-11-03",
+   "prefecture": "東京都",
+   "not_chosen_reason": "同じ狙いに上位がある",
+   "reasons": [],
+   "city": null,
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約34km",
+   "place_id": "ikimonobiyori:kouyou-0024",
+   "lat": 35.711,
+   "lon": 139.398,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 5,
+   "name": "高尾山",
+   "chosen": true,
+   "aim": "trek",
+   "distance_km": 39,
+   "distance_estimated": false,
+   "score": 56.7,
+   "breakdown": {
+    "outlook": 34,
+    "freshness": 2,
+    "distance": 3.7,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 2,
+    "source": 3
+   },
+   "outlook": "見頃に向かう見込み",
+   "phrase": "見頃に入っている可能性があります",
+   "current_state": "色づき始め",
+   "current_date": "2026-11-06",
+   "prefecture": "東京都",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "八王子市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約39km",
+   "place_id": "ikimonobiyori:obs-kouyou-0088",
+   "lat": 35.6253,
+   "lon": 139.2436,
+   "coord_source": "observation_spot",
+   "coord_precision": null,
+   "mountain_site_ref": "yamabiyori:m029"
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 6,
+   "name": "箱根(湯本)",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": null,
+   "distance_estimated": true,
+   "score": 44.0,
+   "breakdown": {
+    "outlook": 34,
+    "freshness": 2,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "見頃に向かう見込み",
+   "phrase": null,
+   "current_state": "色づき始め",
+   "current_date": "2026-10-30",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "同じ狙いに上位がある",
+   "reasons": [],
+   "city": "箱根町",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "距離は未計算",
+   "place_id": "ikimonobiyori:obs-kouyou-0023",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 7,
+   "name": "大山寺・大山阿夫利神社下社",
+   "chosen": false,
+   "aim": "trek",
+   "distance_km": 35,
+   "distance_estimated": false,
+   "score": 43.8,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 15,
+    "distance": 3.8,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "終盤の見込み",
+   "phrase": null,
+   "current_state": "見頃",
+   "current_date": "2026-11-27",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "伊勢原市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約35km",
+   "place_id": "ikimonobiyori:obs-kouyou-0019",
+   "lat": 35.43,
+   "lon": 139.243,
+   "coord_source": "catalog_via_spot",
+   "coord_precision": "exact",
+   "mountain_site_ref": "yamabiyori:m027"
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 8,
+   "name": "町田薬師池公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 20,
+   "distance_estimated": false,
+   "score": 41.5,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 0,
+    "distance": 7.5,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 0,
+    "source": 0
+   },
+   "outlook": "終盤の見込み",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "東京都",
+   "not_chosen_reason": "同じ狙いに上位がある",
+   "reasons": [],
+   "city": "町田市",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約20km",
+   "place_id": "ikimonobiyori:obs-kouyou-0087",
+   "lat": 35.578889,
+   "lon": 139.447778,
+   "coord_source": "observation_spot",
+   "coord_precision": null,
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001",
+    "O002"
+   ]
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 9,
+   "name": "埼玉県立自然の博物館",
+   "chosen": false,
+   "aim": "drive",
+   "distance_km": 83,
+   "distance_estimated": false,
+   "score": 41.2,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 2,
+    "distance": 2.2,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "終盤の見込み",
+   "phrase": null,
+   "current_state": "見頃",
+   "current_date": "2026-11-09",
+   "prefecture": "埼玉県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "長瀞町",
+   "basis": "current",
+   "group": "埼玉・千葉・茨城",
+   "distance_text": "直線で約83km",
+   "place_id": "ikimonobiyori:kouyou-0065",
+   "lat": 36.0874,
+   "lon": 139.1159,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 10,
+   "name": "金石水管橋(長瀞)",
+   "chosen": false,
+   "aim": "drive",
+   "distance_km": 85,
+   "distance_estimated": false,
+   "score": 41.2,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 2,
+    "distance": 2.2,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "終盤の見込み",
+   "phrase": null,
+   "current_state": "見頃",
+   "current_date": "2026-11-09",
+   "prefecture": "埼玉県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "長瀞町",
+   "basis": "current",
+   "group": "埼玉・千葉・茨城",
+   "distance_text": "直線で約85km",
+   "place_id": "ikimonobiyori:kouyou-0063",
+   "lat": 36.1051,
+   "lon": 139.1129,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 11,
+   "name": "長瀞(月の石もみじ公園)",
+   "chosen": false,
+   "aim": "drive",
+   "distance_km": 83,
+   "distance_estimated": false,
+   "score": 41.2,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 2,
+    "distance": 2.2,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "終盤の見込み",
+   "phrase": null,
+   "current_state": "色づき始め",
+   "current_date": "2026-11-09",
+   "prefecture": "埼玉県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "長瀞町",
+   "basis": "current",
+   "group": "埼玉・千葉・茨城",
+   "distance_text": "直線で約83km",
+   "place_id": "ikimonobiyori:kouyou-0013",
+   "lat": 36.091,
+   "lon": 139.113,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 12,
+   "name": "白鳥橋(長瀞)",
+   "chosen": false,
+   "aim": "drive",
+   "distance_km": 87,
+   "distance_estimated": false,
+   "score": 41.1,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 2,
+    "distance": 2.1,
+    "festival": 6,
+    "lightup": 6,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "終盤の見込み",
+   "phrase": null,
+   "current_state": "見頃",
+   "current_date": "2026-11-09",
+   "prefecture": "埼玉県",
+   "not_chosen_reason": "同じ狙いに上位がある",
+   "reasons": [],
+   "city": "長瀞町",
+   "basis": "current",
+   "group": "埼玉・千葉・茨城",
+   "distance_text": "直線で約87km",
+   "place_id": "ikimonobiyori:kouyou-0064",
+   "lat": 36.1323,
+   "lon": 139.1262,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": 13,
+   "name": "杉並木公園",
+   "chosen": true,
+   "aim": "far",
+   "distance_km": 140,
+   "distance_estimated": false,
+   "score": 35.9,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 10,
+    "distance": 0.9,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "終盤の見込み",
+   "phrase": "終盤の可能性があります",
+   "current_state": "見頃",
+   "current_date": "2026-11-24",
+   "prefecture": "栃木県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": null,
+   "basis": "current",
+   "group": "栃木・群馬",
+   "distance_text": "直線で約140km",
+   "place_id": "ikimonobiyori:kouyou-0047",
+   "lat": 36.728661,
+   "lon": 139.676799,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 1,
+   "name": "県立相模原公園",
+   "chosen": true,
+   "aim": "near",
+   "distance_km": 22,
+   "distance_estimated": false,
+   "score": 65.2,
+   "breakdown": {
+    "outlook": 40,
+    "freshness": 15,
+    "distance": 7.2,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "見頃中の見込み",
+   "phrase": "例年の見頃の時期にあたります",
+   "current_state": "状態不明",
+   "current_date": "2026-11-27",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "相模原市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約22km",
+   "place_id": "ikimonobiyori:hana-0093",
+   "lat": 35.532,
+   "lon": 139.388,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 2,
+   "name": "くりはま花の国",
+   "chosen": true,
+   "aim": "near",
+   "distance_km": 28,
+   "distance_estimated": false,
+   "score": 54.5,
+   "breakdown": {
+    "outlook": 40,
+    "freshness": 5,
+    "distance": 6.5,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "見頃中の見込み",
+   "phrase": "終盤の可能性があります",
+   "current_state": "見頃",
+   "current_date": "2026-11-20",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "横須賀市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約28km",
+   "place_id": "ikimonobiyori:obs-hana-0004",
+   "lat": 35.221,
+   "lon": 139.704,
+   "coord_source": "catalog_via_spot",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 3,
+   "name": "花菜ガーデン",
+   "chosen": true,
+   "aim": "near",
+   "distance_km": null,
+   "distance_estimated": true,
+   "score": 45.0,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 15,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "終盤の見込み",
+   "phrase": "終盤の可能性があります",
+   "current_state": "見頃",
+   "current_date": "2026-11-27",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "平塚市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "距離は未計算",
+   "place_id": "ikimonobiyori:obs-hana-0003",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 1,
+   "name": "東京港野鳥公園",
+   "chosen": true,
+   "aim": "near",
+   "distance_km": 22,
+   "distance_estimated": false,
+   "score": 67.2,
+   "breakdown": {
+    "outlook": 40,
+    "freshness": 15,
+    "distance": 7.2,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 2,
+    "source": 3
+   },
+   "outlook": "見頃中の見込み",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-27",
+   "prefecture": "東京都",
+   "not_chosen_reason": null,
+   "reasons": [],
+   "city": "大田区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約22km",
+   "place_id": "ikimonobiyori:yacho-0001",
+   "lat": 35.6,
+   "lon": 139.8,
+   "coord_source": "catalog",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 4,
+   "name": "さむかわ冬のひまわり",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": null,
+   "distance_estimated": true,
+   "score": 23.0,
+   "breakdown": {
+    "outlook": 0,
+    "freshness": 15,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "見頃を過ぎている見込み",
+   "phrase": null,
+   "current_state": "見頃過ぎ",
+   "current_date": "2026-11-26",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "過ぎている見込み",
+   "reasons": [],
+   "city": "寒川町",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "距離は未計算",
+   "place_id": "ikimonobiyori:hana-0095",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 6,
+   "name": "生田緑地ばら苑",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 10,
+   "distance_estimated": true,
+   "score": 11.0,
+   "breakdown": {
+    "outlook": 0,
+    "freshness": 3,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3
+   },
+   "outlook": "見頃を過ぎている見込み",
+   "phrase": null,
+   "current_state": "見頃過ぎ",
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "過ぎている見込み",
+   "reasons": [],
+   "city": "川崎市多摩区",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約10km",
+   "place_id": "ikimonobiyori:hana-0034",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 7,
+   "name": "ヴェルニー公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 21,
+   "distance_estimated": false,
+   "score": 7.4,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 15,
+    "distance": 7.4,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-25",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "今年の情報がない",
+   "reasons": [],
+   "city": "横須賀市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約21km",
+   "place_id": "ikimonobiyori:hana-0019",
+   "lat": 35.284,
+   "lon": 139.659,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 8,
+   "name": "国営昭和記念公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 34,
+   "distance_estimated": false,
+   "score": 1.8,
+   "breakdown": {
+    "outlook": 8,
+    "freshness": 15,
+    "distance": 5.8,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見頃はまだ先の見込み",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-26",
+   "prefecture": "東京都",
+   "not_chosen_reason": "今年の情報がない",
+   "reasons": [],
+   "city": "立川市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約34km",
+   "place_id": "ikimonobiyori:hana-0004",
+   "lat": 35.71,
+   "lon": 139.4,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 9,
+   "name": "土屋ざる菊園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": null,
+   "distance_estimated": true,
+   "score": -3.0,
+   "breakdown": {
+    "outlook": 22,
+    "freshness": 0,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30
+   },
+   "outlook": "終盤の見込み",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "今年の情報がない",
+   "reasons": [],
+   "city": "平塚市",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "距離は未計算",
+   "place_id": "ikimonobiyori:hana-0026",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001",
+    "O002"
+   ]
+  },
+  {
+   "subject": "flowers",
+   "rank": 10,
+   "name": "旧古河庭園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 33,
+   "distance_estimated": false,
+   "score": -7.1,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 2,
+    "distance": 5.9,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-09",
+   "prefecture": "東京都",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "北区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約33km",
+   "place_id": "ikimonobiyori:hana-0002",
+   "lat": 35.74,
+   "lon": 139.75,
+   "coord_source": "catalog",
+   "coord_precision": "exact",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "flowers",
+   "rank": 11,
+   "name": "あやせローズガーデン",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": null,
+   "distance_estimated": true,
+   "score": -13.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "綾瀬市",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "距離は未計算",
+   "place_id": "ikimonobiyori:hana-0017",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001",
+    "O002"
+   ]
+  },
+  {
+   "subject": "flowers",
+   "rank": 12,
+   "name": "三浦海岸の河津桜並木",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": null,
+   "distance_estimated": true,
+   "score": -13.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": null,
+   "prefecture": null,
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": null,
+   "basis": "typical",
+   "group": null,
+   "distance_text": "距離は未計算",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 2,
+   "name": "県立境川遊水地公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 15,
+   "distance_estimated": true,
+   "score": 17.0,
+   "breakdown": {
+    "outlook": 34,
+    "freshness": 5,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見頃に向かう見込み",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-18",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "今年の情報がない",
+   "reasons": [],
+   "city": "横浜市泉区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約15km",
+   "place_id": "ikimonobiyori:obs-yacho-0001",
+   "lat": 35.4,
+   "lon": 139.5,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 3,
+   "name": "鶴見川多目的遊水地",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 2,
+   "distance_estimated": true,
+   "score": -7.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 3,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "横浜市港北区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約2km",
+   "place_id": "ikimonobiyori:obs-yacho-0005",
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 4,
+   "name": "県立座間谷戸山公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 20,
+   "distance_estimated": true,
+   "score": -8.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 2,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2002-11-30",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "座間市",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約20km",
+   "place_id": "ikimonobiyori:obs-yacho-0004",
+   "lat": 35.5,
+   "lon": 139.4,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 5,
+   "name": "横浜自然観察の森",
+   "chosen": false,
+   "aim": "trek",
+   "distance_km": 19,
+   "distance_estimated": false,
+   "score": -8.6,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 2,
+    "distance": 4.4,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": "2026-11-05",
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "横浜市栄区",
+   "basis": "current",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約19km",
+   "place_id": "ikimonobiyori:obs-yacho-0003",
+   "lat": 35.3,
+   "lon": 139.6,
+   "coord_source": "catalog_via_spot",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 6,
+   "name": "手賀沼(我孫子市鳥の博物館の周辺)",
+   "chosen": false,
+   "aim": "drive",
+   "distance_km": 59,
+   "distance_estimated": false,
+   "score": -9.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 3,
+    "distance": 3.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 3,
+    "no_this_year": -30
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": "状態不明",
+   "current_date": null,
+   "prefecture": "千葉県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": null,
+   "basis": "current",
+   "group": "埼玉・千葉・茨城",
+   "distance_text": "直線で約59km",
+   "place_id": "ikimonobiyori:yacho-0005",
+   "lat": 35.9,
+   "lon": 140.0,
+   "coord_source": "catalog",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "birds",
+   "rank": 7,
+   "name": "葛西臨海公園 鳥類園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 29,
+   "distance_estimated": false,
+   "score": -26.6,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 6.4,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "東京都",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "江戸川区",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約29km",
+   "place_id": "ikimonobiyori:yacho-0002",
+   "lat": 35.6,
+   "lon": 139.9,
+   "coord_source": "catalog",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001",
+    "O002"
+   ]
+  },
+  {
+   "subject": "birds",
+   "rank": 8,
+   "name": "生田緑地",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 17,
+   "distance_estimated": true,
+   "score": -28.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "川崎市多摩区",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約17km",
+   "place_id": "ikimonobiyori:obs-yacho-0006",
+   "lat": 35.6,
+   "lon": 139.6,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001",
+    "O002"
+   ]
+  },
+  {
+   "subject": "birds",
+   "rank": 10,
+   "name": "舞岡公園",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 11,
+   "distance_estimated": true,
+   "score": -28.0,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 5.0,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "神奈川県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "横浜市戸塚区",
+   "basis": "typical",
+   "group": "東京・神奈川",
+   "distance_text": "直線で約11km",
+   "place_id": "ikimonobiyori:obs-yacho-0002",
+   "lat": 35.4,
+   "lon": 139.6,
+   "coord_source": "observation_spot_coarsened",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null,
+   "seasonal_obs_ids": [
+    "O001",
+    "O002"
+   ]
+  },
+  {
+   "subject": "birds",
+   "rank": 11,
+   "name": "谷津干潟",
+   "chosen": false,
+   "aim": "near",
+   "distance_km": 43,
+   "distance_estimated": false,
+   "score": -28.4,
+   "breakdown": {
+    "outlook": 12,
+    "freshness": 0,
+    "distance": 4.6,
+    "festival": 0,
+    "lightup": 0,
+    "practical": 0,
+    "source": 0,
+    "no_this_year": -30,
+    "no_official": -15
+   },
+   "outlook": "見込みは不明",
+   "phrase": null,
+   "current_state": null,
+   "current_date": null,
+   "prefecture": "千葉県",
+   "not_chosen_reason": "現況なし",
+   "reasons": [],
+   "city": "習志野市",
+   "basis": "typical",
+   "group": "埼玉・千葉・茨城",
+   "distance_text": "直線で約43km",
+   "place_id": "ikimonobiyori:yacho-0003",
+   "lat": 35.7,
+   "lon": 140.0,
+   "coord_source": "catalog",
+   "coord_precision": "area_10km",
+   "mountain_site_ref": null
+  },
+  {
+   "subject": null,
+   "rank": null,
+   "name": "手賀沼",
+   "chosen": false,
+   "basis": "typical",
+   "group": "埼玉・千葉・茨城",
+   "prefecture": "千葉県",
+   "city": "我孫子市",
+   "distance_km": 57,
+   "theme": "野鳥",
+   "reasons": [
+    "例年の目安の候補(今年の現況はない)"
+   ],
+   "distance_text": "直線で約57km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": null,
+   "rank": null,
+   "name": "桜山公園",
+   "chosen": false,
+   "basis": "current",
+   "group": "栃木・群馬",
+   "prefecture": "群馬県",
+   "city": "藤岡市",
+   "distance_km": 101,
+   "theme": "桜",
+   "reasons": [
+    "例年の目安の候補(今年の現況はない)"
+   ],
+   "distance_text": "直線で約101km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null,
+   "current_state": "見頃"
+  },
+  {
+   "subject": null,
+   "rank": null,
+   "name": "越辺川(川島町)",
+   "chosen": false,
+   "basis": "typical",
+   "group": "埼玉・千葉・茨城",
+   "prefecture": "埼玉県",
+   "city": "川島町",
+   "distance_km": 59,
+   "theme": "冬鳥",
+   "reasons": [
+    "例年の目安の候補(今年の現況はない)"
+   ],
+   "distance_text": "直線で約59km",
+   "place_id": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_precision": null,
+   "mountain_site_ref": null
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": null,
+   "name": "鎌倉 長谷寺",
+   "chosen": false,
+   "basis": "current",
+   "current_state": "状態不明",
+   "prefecture": "神奈川県",
+   "city": null,
+   "reasons": [
+    "手元に今年の現況がある(開いた質問)"
+   ],
+   "group": "東京・神奈川",
+   "distance_km": 19,
+   "distance_text": "直線で約19km"
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": null,
+   "name": "元箱根",
+   "chosen": false,
+   "basis": "current",
+   "current_state": "状態不明",
+   "prefecture": null,
+   "city": null,
+   "reasons": [
+    "手元に今年の現況がある(開いた質問)"
+   ],
+   "group": null,
+   "distance_km": null,
+   "distance_text": "距離は未計算"
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": null,
+   "name": "箱根 湖尻",
+   "chosen": false,
+   "basis": "current",
+   "current_state": "状態不明",
+   "prefecture": "神奈川県",
+   "city": null,
+   "reasons": [
+    "手元に今年の現況がある(開いた質問)"
+   ],
+   "group": "東京・神奈川",
+   "distance_km": 62,
+   "distance_text": "直線で約62km"
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": null,
+   "name": "日塩もみじライン",
+   "chosen": false,
+   "basis": "current",
+   "current_state": "見頃過ぎ",
+   "prefecture": "栃木県",
+   "city": null,
+   "reasons": [
+    "手元に今年の現況がある(開いた質問)"
+   ],
+   "group": "栃木・群馬",
+   "distance_km": 160,
+   "distance_text": "直線で約160km"
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": null,
+   "name": "日光だいや川公園",
+   "chosen": false,
+   "basis": "current",
+   "current_state": "見頃",
+   "prefecture": "栃木県",
+   "city": null,
+   "reasons": [
+    "手元に今年の現況がある(開いた質問)"
+   ],
+   "group": "栃木・群馬",
+   "distance_km": 141,
+   "distance_text": "直線で約141km"
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": null,
+   "name": "足尾 銀山平",
+   "chosen": false,
+   "basis": "current",
+   "current_state": "見頃過ぎ",
+   "prefecture": "栃木県",
+   "city": null,
+   "reasons": [
+    "手元に今年の現況がある(開いた質問)"
+   ],
+   "group": "栃木・群馬",
+   "distance_km": 133,
+   "distance_text": "直線で約133km"
+  },
+  {
+   "subject": "autumn_leaves",
+   "rank": null,
+   "name": "鬼怒川温泉 丸山",
+   "chosen": false,
+   "basis": "current",
+   "current_state": "見頃過ぎ",
+   "prefecture": "栃木県",
+   "city": null,
+   "reasons": [
+    "手元に今年の現況がある(開いた質問)"
+   ],
+   "group": "栃木・群馬",
+   "distance_km": 153,
+   "distance_text": "直線で約153km"
+  }
+ ],
+ "candidates_note": null,
+ "candidate_merges": [],
+ "candidate_merge_conflicts": [],
+ "facts": [
+  {
+   "id": "F001",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "三溪園",
+   "content": "三溪園: 見ごろを迎えたモミジの木が増えてきました(11/28時点、公益財団法人三溪園保勝会)",
+   "values": {
+    "dates": [
+     "11/28"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "公益財団法人三溪園保勝会",
+   "source_class": "official",
+   "url": "https://www.sankeien.or.jp/news/10921/",
+   "observed": "2026-11-28",
+   "read_at": "2026-11-28T23:00:46+09:00",
+   "fields": {
+    "state": "見ごろを迎えたモミジの木が増えてきました。",
+    "state_norm": "見頃",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F002",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "三溪園",
+   "content": "三溪園: 例年 11月中旬～12月中旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e123975/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F003",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "三溪園",
+   "content": "三溪園: 三溪園 紅葉の遊歩道開放ほか紅葉関連イベント(主催者が設定した期間: まつり期間中(11/20〜12/13)。ライトアップ: 11/20〜12/20。金・土・日・祝のみ)",
+   "values": {
+    "dates": [
+     "11/20",
+     "12/13",
+     "12/20"
+    ],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F004",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "三溪園",
+   "content": "三溪園: 開園 9:00〜17:00(最終入園16:30)。茶店の臨時休業のお知らせあり(11/4更新)",
+   "values": {
+    "dates": [
+     "11/4"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "17:00",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "三溪園",
+   "source_class": "official",
+   "url": "https://www.sankeien.or.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F005",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "一条恵観山荘",
+   "content": "一条恵観山荘: もみじの多くが見頃を迎えています(11/25時点、公益社団法人鎌倉市観光協会)",
+   "values": {
+    "dates": [
+     "11/25"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "公益社団法人鎌倉市観光協会",
+   "source_class": "official",
+   "url": "https://www.trip-kamakura.com/advertisement/detail.php?id=158",
+   "observed": "2026-11-25",
+   "read_at": "2026-11-28T23:41:14+09:00",
+   "fields": {
+    "state": "もみじの多くが見頃を迎えています。",
+    "state_norm": "見頃",
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F006",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "鶴岡八幡宮",
+   "content": "鶴岡八幡宮: 源氏池のほとりのトウカエデ(11/25時点、公益社団法人鎌倉市観光協会)",
+   "values": {
+    "dates": [
+     "11/25"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "公益社団法人鎌倉市観光協会",
+   "source_class": "official",
+   "url": "https://www.trip-kamakura.com/advertisement/detail.php?id=158",
+   "observed": "2026-11-25",
+   "read_at": "2026-11-28T23:41:14+09:00",
+   "fields": {
+    "state": "源氏池のほとりのトウカエデ、国宝館前の一部のもみじが見頃を迎えています。",
+    "state_norm": "見頃",
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F007",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "国営昭和記念公園(日本庭園)",
+   "content": "国営昭和記念公園(日本庭園): 日本庭園・カエデ類 色づき始め(11/3時点、国営昭和記念公園)",
+   "values": {
+    "dates": [
+     "11/3"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め"
+    ],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/",
+   "observed": "2026-11-03",
+   "read_at": "2026-11-06T06:12:26+09:00",
+   "fields": {
+    "state": "日本庭園・カエデ類 色づき始め(11/3)",
+    "state_norm": "色づき始め",
+    "freshness": "かなり古い",
+    "stale_days": 26
+   }
+  },
+  {
+   "id": "F008",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "国営昭和記念公園(日本庭園)",
+   "content": "国営昭和記念公園(日本庭園): 例年 公式: モミジ類 10月下旬〜12月上旬(日本庭園など)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10",
+     "12"
+    ],
+    "jun": [
+     "10月下旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F009",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "国営昭和記念公園(日本庭園)",
+   "content": "国営昭和記念公園(日本庭園): 黄葉・紅葉まつり＆秋の夜散歩2026(主催者が設定した期間: まつり期間中(10/29〜11/29)。ライトアップ: 16:30〜21:00(西立川口・立川口のみ開園)。秋の夜散歩)",
+   "values": {
+    "dates": [
+     "10/29",
+     "11/29"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "21:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F010",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "国営昭和記念公園(日本庭園)",
+   "content": "国営昭和記念公園(日本庭園): 当日の開園情報は公式ページで確認してください",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F012",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "高尾山",
+   "content": "高尾山: 例年 11月中旬～12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "Enjoy Tokyo",
+   "source_class": "secondary",
+   "url": "https://www.enjoytokyo.jp/article/109052/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F013",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "高尾山",
+   "content": "高尾山: 高尾山もみじまつり(主催者が設定した期間: まつり期間中(10/24〜12/13)。ライトアップ: 11/1〜12/6 日没〜20:30。金土日祝のみ)",
+   "values": {
+    "dates": [
+     "10/24",
+     "11/1",
+     "12/13",
+     "12/6"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [
+     "20:30"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F014",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "高尾山",
+   "content": "高尾山: 高尾山口観光案内所(むささびハウス) 042-673-3461",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [
+     "0426733461"
+    ],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "八王子観光コンベンション協会",
+   "source_class": "official",
+   "url": "https://www.hkc.or.jp/takaosan/momiji_fes/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F015",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "箱根(湯本)",
+   "content": "箱根(湯本): 色づきはじめ(10/30時点、箱根町観光協会)",
+   "values": {
+    "dates": [
+     "10/30"
+    ],
+    "years": [],
+    "months": [
+     "10"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め"
+    ],
+    "people": []
+   },
+   "source": "箱根町観光協会",
+   "source_class": "official",
+   "url": "https://www.hakone.or.jp/1804",
+   "observed": "2026-10-30",
+   "read_at": "2026-11-04T20:07:33+09:00",
+   "fields": {
+    "state": "色づきはじめ",
+    "state_norm": "色づき始め",
+    "freshness": "かなり古い",
+    "stale_days": 30
+   }
+  },
+  {
+   "id": "F016",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "箱根(湯本)",
+   "content": "箱根(湯本): 例年 12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "12"
+    ],
+    "jun": [
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e13013/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F017",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "大山寺・大山阿夫利神社下社",
+   "content": "大山寺・大山阿夫利神社下社: まだ見頃ですが、落葉が目立つようになってきました(公式ページに載った発行元の投稿、投稿日 11/27。年は読んだ日から補った)(11/27時点、一般社団法人伊勢原市観光協会)",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "一般社団法人伊勢原市観光協会",
+   "source_class": "official",
+   "url": "https://isehara-kanko.com/news/flower/13991/",
+   "observed": "2026-11-27",
+   "read_at": "2026-11-28T23:41:14+09:00",
+   "fields": {
+    "state": "まだ見頃ですが、落葉が目立つようになってきました。",
+    "state_norm": "見頃",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F018",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "大山寺・大山阿夫利神社下社",
+   "content": "大山寺・大山阿夫利神社下社: 例年 11月中旬～11月下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [
+     "11月下旬",
+     "11月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e12675/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F019",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "町田薬師池公園",
+   "content": "町田薬師池公園: 例年 11月中旬～11月下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [
+     "11月下旬",
+     "11月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0313e612279/data.html",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F020",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "町田薬師池公園",
+   "content": "町田薬師池公園: 薬師池 紅葉まつり(主催者が設定した期間: まつり期間中(10/31〜11/29)。ライトアップ: 11/14〜11/29 17:00〜20:00。開園時間を20時まで延長。薬師雲海は10:00〜19:00に1時間おきに実施)",
+   "values": {
+    "dates": [
+     "10/31",
+     "11/14",
+     "11/29"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "10:00",
+     "17:00",
+     "19:00",
+     "1:00",
+     "20:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "町田薬師池公園四季彩の杜(指定管理者 NEST Machida)",
+   "source_class": "official",
+   "url": "https://machida-shikisainomori.com/shikisai/post-578.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F021",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "埼玉県立自然の博物館",
+   "content": "埼玉県立自然の博物館: 見頃迎え始め(11/9時点、長瀞町観光協会)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "見頃迎え始め",
+    "state_norm": "見頃",
+    "freshness": "かなり古い",
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F022",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "埼玉県立自然の博物館",
+   "content": "埼玉県立自然の博物館: 例年 長瀞町観光協会: 見頃のピーク 11月中旬〜下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [
+     "11月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/kouyo2024/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F023",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "埼玉県立自然の博物館",
+   "content": "埼玉県立自然の博物館: 長瀞紅葉まつり2026(主催者が設定した期間: まつり期間中(11/1〜11/30)。ライトアップ: 11/6〜11/29 16:00〜21:00。紅葉の色づき状況等により、日程が前後する場合がある)",
+   "values": {
+    "dates": [
+     "11/1",
+     "11/29",
+     "11/30",
+     "11/6"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:00",
+     "21:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/2026/10/%e9%95%b7%e7%80%9e%e7%b4%85%e8%91%89%e3%81%be%e3%81%a4%e3%82%8a2026/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F024",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "金石水管橋(長瀞)",
+   "content": "金石水管橋(長瀞): 見頃迎え始め(11/9時点、長瀞町観光協会)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "見頃迎え始め",
+    "state_norm": "見頃",
+    "freshness": "かなり古い",
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F025",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "金石水管橋(長瀞)",
+   "content": "金石水管橋(長瀞): 例年 長瀞町観光協会: 見頃のピーク 11月中旬〜下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [
+     "11月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/kouyo2024/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F026",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "金石水管橋(長瀞)",
+   "content": "金石水管橋(長瀞): 長瀞紅葉まつり2026(主催者が設定した期間: まつり期間中(11/1〜11/30)。ライトアップ: 11/6〜11/29 16:00〜21:00。紅葉の色づき状況等により、日程が前後する場合がある)",
+   "values": {
+    "dates": [
+     "11/1",
+     "11/29",
+     "11/30",
+     "11/6"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:00",
+     "21:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/2026/10/%e9%95%b7%e7%80%9e%e7%b4%85%e8%91%89%e3%81%be%e3%81%a4%e3%82%8a2026/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F027",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "長瀞(月の石もみじ公園)",
+   "content": "長瀞(月の石もみじ公園): まもなく見頃(11/9時点、長瀞町観光協会)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "まもなく見頃",
+    "state_norm": "色づき始め",
+    "freshness": "かなり古い",
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F028",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "長瀞(月の石もみじ公園)",
+   "content": "長瀞(月の石もみじ公園): 例年 長瀞町観光協会: 見頃のピーク 11月中旬〜下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [
+     "11月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/kouyo2024/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F029",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "長瀞(月の石もみじ公園)",
+   "content": "長瀞(月の石もみじ公園): 長瀞紅葉まつり2026(主催者が設定した期間: まつり期間中(11/1〜11/30)。ライトアップ: 11/6〜11/29 16:00〜21:00。紅葉の色づき状況等により、日程が前後する場合がある)",
+   "values": {
+    "dates": [
+     "11/1",
+     "11/29",
+     "11/30",
+     "11/6"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:00",
+     "21:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/2026/10/%e9%95%b7%e7%80%9e%e7%b4%85%e8%91%89%e3%81%be%e3%81%a4%e3%82%8a2026/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F030",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "長瀞(月の石もみじ公園)",
+   "content": "長瀞(月の石もみじ公園): 長瀞紅葉まつり2026・2026-11-01・2026-11-30",
+   "values": {
+    "dates": [
+     "11/1",
+     "11/30"
+    ],
+    "years": [
+     "2026"
+    ],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://nagatoro.gr.jp/2026/10/%E9%95%B7%E7%80%9E%E7%B4%85%E8%91%89%E3%81%BE%E3%81%A4%E3%82%8A2026",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F031",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "白鳥橋(長瀞)",
+   "content": "白鳥橋(長瀞): 見頃迎え始め(11/9時点、長瀞町観光協会)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-10T01:55:59+09:00",
+   "fields": {
+    "state": "見頃迎え始め",
+    "state_norm": "見頃",
+    "freshness": "かなり古い",
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F032",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "白鳥橋(長瀞)",
+   "content": "白鳥橋(長瀞): 例年 長瀞町観光協会: 見頃のピーク 11月中旬〜下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [
+     "11月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/kouyo2024/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F033",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "白鳥橋(長瀞)",
+   "content": "白鳥橋(長瀞): 長瀞紅葉まつり2026(主催者が設定した期間: まつり期間中(11/1〜11/30)。ライトアップ: 11/6〜11/29 16:00〜21:00。紅葉の色づき状況等により、日程が前後する場合がある)",
+   "values": {
+    "dates": [
+     "11/1",
+     "11/29",
+     "11/30",
+     "11/6"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:00",
+     "21:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/2026/10/%e9%95%b7%e7%80%9e%e7%b4%85%e8%91%89%e3%81%be%e3%81%a4%e3%82%8a2026/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F034",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "杉並木公園",
+   "content": "杉並木公園: 真っ盛り(11/24時点、日光市観光協会)",
+   "values": {
+    "dates": [
+     "11/24"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "盛り",
+     "真っ盛り",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-24",
+   "read_at": "2026-11-24T23:29:02+09:00",
+   "fields": {
+    "state": "◎",
+    "state_norm": "見頃",
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F035",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "杉並木公園",
+   "content": "杉並木公園: 例年 11月上旬～11月下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [
+     "11月上旬",
+     "11月下旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F036",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "県立相模原公園",
+   "content": "県立相模原公園(シャラノキゲート付近): サザンカ: 開花中(11/27時点、神奈川県公園協会・サカタのタネグリーンサービスグループ)",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "開花"
+    ],
+    "people": []
+   },
+   "source": "神奈川県公園協会・サカタのタネグリーンサービスグループ",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php",
+   "observed": "2026-11-27",
+   "read_at": "2026-11-28T18:37:38+09:00",
+   "fields": {
+    "state": "開花中",
+    "state_norm": "状態不明",
+    "freshness": "新しい",
+    "part": "シャラノキゲート付近"
+   }
+  },
+  {
+   "id": "F037",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "県立相模原公園",
+   "content": "県立相模原公園: 例年 11月上旬〜12月下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月上旬",
+     "12月下旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "県立相模原公園 指定管理者 神奈川県公園協会・サカタのタネ・サカタのタネGS グループ",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/sagamihara/flower.html",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F038",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "くりはま花の国",
+   "content": "くりはま花の国(コスモス園の右サイド): コスモス園の右サイドの皇帝ダリアは満開です(11/20時点、くりはまフラワーパートナーズ(くりはま花の国))",
+   "values": {
+    "dates": [
+     "11/20"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "満開",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "くりはまフラワーパートナーズ(くりはま花の国)",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/blog/",
+   "observed": "2026-11-20",
+   "read_at": "2026-11-28T23:00:46+09:00",
+   "fields": {
+    "state": "コスモス園の右サイドの皇帝ダリアは満開です",
+    "state_norm": "見頃",
+    "freshness": "古い",
+    "part": "コスモス園の右サイド",
+    "stale_days": 9
+   }
+  },
+  {
+   "id": "F039",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "くりはま花の国",
+   "content": "くりはま花の国: 一部開園(10月24日より)。コスモスまつり期間中の無料バスを11月7日から運行",
+   "values": {
+    "dates": [
+     "10/24",
+     "11/7"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [
+     "無料"
+    ],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "くりはま花の国",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F040",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "くりはま花の国",
+   "content": "くりはま花の国: お知らせ「コスモスまつり終了について」(11月16日配信)",
+   "values": {
+    "dates": [
+     "11/16"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "くりはま花の国",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F041",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "花菜ガーデン",
+   "content": "花菜ガーデン: 見ごろの植物: サザンカ・秋バラ(11/27時点、花菜ガーデン)",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "花菜ガーデン",
+   "source_class": "official",
+   "url": "https://kana-garden.com/",
+   "observed": "2026-11-27",
+   "read_at": "2026-11-28T09:59:45+09:00",
+   "fields": {
+    "state": "見ごろの植物: サザンカ・秋バラ",
+    "state_norm": "見頃",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F042",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "花菜ガーデン",
+   "content": "花菜ガーデン: 例年 神奈川の秋バラは例年10月中旬～11月上旬頃のスポットが多い",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10",
+     "11"
+    ],
+    "jun": [
+     "10月中旬",
+     "11月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "神奈川県観光協会",
+   "source_class": "official",
+   "url": "https://kanagawa-kankou.or.jp/features/autumn-rose-kanagawa",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F043",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: 2026年11月27日の野鳥公園: レンジャーが39種を確認(ハシビロガモ・オカヨシガモ・マガモ・コガモ・ミサゴ・オオタカ・ノスリ・カワセミ・ジョウビタキ・タヒ(11/27時点、東京港野鳥公園 レンジャーブログ)",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [
+     "2026"
+    ],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港野鳥公園 レンジャーブログ",
+   "source_class": "official",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "observed": "2026-11-27",
+   "read_at": "2026-11-28T09:59:45+09:00",
+   "fields": {
+    "state": "2026年11月27日の野鳥公園: レンジャーが39種を確認(ハシビロガモ・オカヨシガモ・マガモ・コガモ・ミサゴ・オオタカ・ノスリ・カワセミ・ジョウビタキ・タヒ",
+    "state_norm": "状態不明",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F044",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: 開園 9:00〜16:30(11〜1月。入園受付は閉園30分前まで)、休園日は毎週月曜(祝日の場合は翌平日)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "1",
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港埠頭株式会社(指定管理者・東京港野鳥公園グループ)",
+   "source_class": "official",
+   "url": "https://www.tptc.co.jp/park/03_08/guide",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F045",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: アクセス: JR大森駅東口・京急平和島駅から京急バスで「野鳥公園」下車、徒歩5分。駐車場は無料(平日・土曜午前23台、土曜午後・日曜祝日40台)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [
+     "無料"
+    ],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港埠頭株式会社(指定管理者・東京港野鳥公園グループ)",
+   "source_class": "official",
+   "url": "https://www.tptc.co.jp/park/03_08/access",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F046",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "ヴェルニー公園",
+   "content": "ヴェルニー公園: 園内の秋バラですが、まだまだ楽しんでいただけます(11/25時点、よこすかseasideパートナーズ(ヴェルニー公園))",
+   "values": {
+    "dates": [
+     "11/25"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "よこすかseasideパートナーズ(ヴェルニー公園)",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/verny/blog/",
+   "observed": "2026-11-25",
+   "read_at": "2026-11-28T18:37:38+09:00",
+   "fields": {
+    "state": "園内の秋バラですが、まだまだ楽しんでいただけます",
+    "state_norm": "状態不明",
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F047",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "国営昭和記念公園",
+   "content": "国営昭和記念公園: 花だより: カエデ類、イチョウ、メタセコイア(11/26時点、国営昭和記念公園)",
+   "values": {
+    "dates": [
+     "11/26"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "observed": "2026-11-26",
+   "read_at": "2026-11-28T10:14:43+09:00",
+   "fields": {
+    "state": "花だより(11月26日): カエデ類、イチョウ、メタセコイア、コウテイダリア、ヒイラギ、サザンカ",
+    "state_norm": "状態不明",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F048",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "国営昭和記念公園",
+   "content": "国営昭和記念公園: 例年 12月下旬〜2月中旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "12",
+     "2"
+    ],
+    "jun": [
+     "12月下旬",
+     "2月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F049",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "国営昭和記念公園",
+   "content": "国営昭和記念公園: 例年 1月中旬〜3月中旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "1",
+     "3"
+    ],
+    "jun": [
+     "1月中旬",
+     "3月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F050",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "国営昭和記念公園",
+   "content": "国営昭和記念公園: 例年 10月下旬〜2月下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10",
+     "2"
+    ],
+    "jun": [
+     "10月下旬",
+     "2月下旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F051",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "国営昭和記念公園",
+   "content": "国営昭和記念公園: 園内各所で咲く",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F052",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "土屋ざる菊園",
+   "content": "土屋ざる菊園: 例年 11月",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "平塚市",
+   "source_class": "official",
+   "url": "https://www.city.hiratsuka.kanagawa.jp/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F053",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "旧古河庭園",
+   "content": "旧古河庭園: 旧古河庭園「紅葉とバラ、和と洋の秋」(主催者が設定した期間: まつり期間中(11/7〜12/6))",
+   "values": {
+    "dates": [
+     "11/7",
+     "12/6"
+    ],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京都公園協会",
+   "source_class": "official",
+   "url": "https://www.tokyo-park.or.jp/event_search/11_13.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F054",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "三浦海岸の河津桜並木",
+   "content": "三浦海岸の河津桜並木: 公式の発信に「状態不明」とある(三浦市観光協会。いつの記録かは資料にない。今の様子の根拠にしない)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "三浦市観光協会",
+   "source_class": "official",
+   "url": "https://miura-info.ne.jp/23rd-sakura-festival/",
+   "observed": null,
+   "read_at": "2026-11-15T04:39:26+09:00",
+   "fields": {
+    "state": "状態不明",
+    "state_norm": "状態不明",
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F055",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "鶴見川多目的遊水地",
+   "content": "鶴見川多目的遊水地: 公式の発信に「状態不明」とある(神奈川県。いつの記録かは資料にない。今の様子の根拠にしない)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "神奈川県",
+   "source_class": "official",
+   "url": "https://www.pref.kanagawa.jp/docs/ch3/kagaku/natureobservation.html",
+   "observed": null,
+   "read_at": "2026-11-11T09:57:30+09:00",
+   "fields": {
+    "state": "状態不明",
+    "state_norm": "状態不明",
+    "freshness": "かなり古い"
+   }
+  },
+  {
+   "id": "F056",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "鶴見川多目的遊水地",
+   "content": "鶴見川多目的遊水地: 鶴見川の周りで冬の野鳥を観察し、鶴見川流域センターで遊水地のはたらきを学ぶ。申込は神奈川県の電子申請",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "神奈川県",
+   "source_class": "official",
+   "url": "https://www.pref.kanagawa.jp/docs/ch3/kagaku/natureobservation.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F057",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "県立座間谷戸山公園",
+   "content": "県立座間谷戸山公園: 公式の発信に「状態不明」とある(座間市。いつの記録かは資料にない。今の様子の根拠にしない)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "座間市",
+   "source_class": "official",
+   "url": "https://www.city.zama.kanagawa.jp/shisei/koho/kouhouzama/r8/1013648.html",
+   "observed": null,
+   "read_at": "2026-11-11T06:28:07+09:00",
+   "fields": {
+    "state": "状態不明",
+    "state_norm": "状態不明",
+    "freshness": "かなり古い"
+   }
+  },
+  {
+   "id": "F058",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "県立座間谷戸山公園",
+   "content": "県立座間谷戸山公園: 例年 6月初旬〜6月中旬(観察に適した時期)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "6"
+    ],
+    "jun": [
+     "6月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "座間市",
+   "source_class": "official",
+   "url": "https://www.city.zama.kanagawa.jp/shisei/koho/kouhouzama/r8/1013648.html",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F059",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "県立座間谷戸山公園",
+   "content": "県立座間谷戸山公園: 観察は19時30分〜20時10分がおすすめ。ライトは足元を照らす程度にし、ホタルに当てない",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [
+     "19:30",
+     "20:10"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "座間市",
+   "source_class": "official",
+   "url": "https://www.city.zama.kanagawa.jp/shisei/koho/kouhouzama/r8/1013648.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F060",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 記載なし(11/5時点、横浜自然観察の森(日本野鳥の会))",
+   "values": {
+    "dates": [
+     "11/5"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜自然観察の森(日本野鳥の会)",
+   "source_class": "official",
+   "url": "https://sancyokohama.sakura.ne.jp/",
+   "observed": "2026-11-05",
+   "read_at": "2026-11-08T07:21:19+09:00",
+   "fields": {
+    "state": "記載なし",
+    "state_norm": "状態不明",
+    "freshness": "かなり古い",
+    "stale_days": 24
+   }
+  },
+  {
+   "id": "F061",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 環状4号線歩道の一部が通行止め(延長)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜自然観察の森(日本野鳥の会)",
+   "source_class": "official",
+   "url": "https://sancyokohama.sakura.ne.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F062",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 園内：日の出から日の入りまで / 自然観察センター：9:00～16:30",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [
+     "16:30",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜市西区役所",
+   "source_class": "official",
+   "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/midori-koen/midori_up/1mori/kansatsu/kansatsunomori.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F063",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 自然観察センターは毎週月曜日（祝日の場合はその翌日）、年末年始（12月28日～１月４日）休館",
+   "values": {
+    "dates": [
+     "1/4",
+     "12/28"
+    ],
+    "years": [],
+    "months": [
+     "1",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜市西区役所",
+   "source_class": "official",
+   "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/midori-koen/midori_up/1mori/kansatsu/kansatsunomori.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F064",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "手賀沼(我孫子市鳥の博物館の周辺)",
+   "content": "手賀沼(我孫子市鳥の博物館の周辺): 公式の発信に「状態不明」とある(我孫子市。いつの記録かは資料にない。今の様子の根拠にしない)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "我孫子市",
+   "source_class": "official",
+   "url": "https://www.city.abiko.chiba.jp/event/shizennonaka/kouenryokuchi/park/citypark/teganumayuuhodo.html",
+   "observed": null,
+   "read_at": "2026-11-10T06:45:58+09:00",
+   "fields": {
+    "state": "状態不明",
+    "state_norm": "状態不明",
+    "freshness": "かなり古い"
+   }
+  },
+  {
+   "id": "F065",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "舞岡公園",
+   "content": "舞岡公園: 小谷戸の里 午前9時～午後5時(公園は通年開園)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [
+     "5:00",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜市西区役所",
+   "source_class": "official",
+   "url": "https://www.city.yokohama.lg.jp/business/kyoso/public-facility/kaku-katsuyou/kankyo/park/keikakuhoukoku/jigyokeikakuhoukoku.files/1013_20260710.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F066",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "舞岡公園",
+   "content": "舞岡公園: 小谷戸の里は毎月第1・3月曜(祝日の場合は翌日)と12月29日～1月3日",
+   "values": {
+    "dates": [
+     "1/3",
+     "12/29"
+    ],
+    "years": [],
+    "months": [
+     "1",
+     "12",
+     "3"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜市西区役所",
+   "source_class": "official",
+   "url": "https://www.city.yokohama.lg.jp/business/kyoso/public-facility/kaku-katsuyou/kankyo/park/keikakuhoukoku/jigyokeikakuhoukoku.files/1013_20260710.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F067",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "鎌倉 長谷寺",
+   "content": "鎌倉 長谷寺: 境内の紅葉は5割程の色付きとなりました(11/26時点、長谷寺(鎌倉))",
+   "values": {
+    "dates": [
+     "11/26"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき"
+    ],
+    "people": []
+   },
+   "source": "長谷寺(鎌倉)",
+   "source_class": "official",
+   "url": "https://www.hasedera.jp/",
+   "observed": "2026-11-26",
+   "read_at": "2026-11-28T23:41:14+09:00",
+   "fields": {
+    "state": "境内の紅葉は5割程の色付きとなりました",
+    "state_norm": "状態不明",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F068",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "鎌倉 長谷寺",
+   "content": "鎌倉 長谷寺: 例年 鎌倉市観光協会: 鎌倉市内全体の例年 11月下旬〜12月上旬(長谷寺だけの例年値ではない)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月下旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "公益社団法人鎌倉市観光協会",
+   "source_class": "official",
+   "url": "https://www.trip-kamakura.com/association-news/detail.php?id=30",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": null
+   }
+  },
+  {
+   "id": "F069",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "久良岐公園",
+   "content": "久良岐公園: 例年 11月中旬～12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e392572/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F070",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "保土ケ谷公園",
+   "content": "保土ケ谷公園: 例年 11月下旬～12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月下旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e393062/",
+   "observed": null,
+   "read_at": null,
+   "fields": {
+    "year": 2026
+   }
+  },
+  {
+   "id": "F071",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "現況が確認できている場所と、できていない場所があります。",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F072",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "三溪園(横浜市中区)",
+   "content": "三溪園(横浜市中区): 今の状況は見ごろを迎えたモミジの木が増えてきました(11/28時点、公益財団法人三溪園保勝会)",
+   "values": {
+    "dates": [
+     "11/28"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "公益財団法人三溪園保勝会",
+   "source_class": "official",
+   "url": "https://www.sankeien.or.jp/news/10921/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F073",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "三溪園(横浜市中区)",
+   "content": "三溪園(横浜市中区): 例年の見頃: 11月中旬～12月中旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "三溪園",
+   "source_class": "official",
+   "url": "https://www.sankeien.or.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F074",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "三溪園(横浜市中区)",
+   "content": "三溪園(横浜市中区): 三溪園 紅葉の遊歩道開放ほか紅葉関連イベント(主催者が設定した期間): まつり期間中(11/20〜12/13)",
+   "values": {
+    "dates": [
+     "11/20",
+     "12/13"
+    ],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "三溪園",
+   "source_class": "official",
+   "url": "https://www.sankeien.or.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F075",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "三溪園(横浜市中区)",
+   "content": "三溪園(横浜市中区): 開園 9:00〜17:00(最終入園16:30)。茶店の臨時休業のお知らせあり(11/4更新)",
+   "values": {
+    "dates": [
+     "11/4"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "17:00",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "三溪園",
+   "source_class": "official",
+   "url": "https://www.sankeien.or.jp/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F077",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "高尾山(八王子市)",
+   "content": "高尾山(八王子市): 例年の見頃: 11月中旬～12月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e123975/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F078",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": "高尾山(八王子市)",
+   "content": "高尾山(八王子市): 高尾山もみじまつり(主催者が設定した期間): まつり期間中(10/24〜12/13)",
+   "values": {
+    "dates": [
+     "10/24",
+     "12/13"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "八王子観光コンベンション協会",
+   "source_class": "official",
+   "url": "https://www.hkc.or.jp/takaosan/momiji_fes/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F079",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": "高尾山(八王子市)",
+   "content": "高尾山(八王子市): 高尾山口観光案内所(むささびハウス) 042-673-3461",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [
+     "0426733461"
+    ],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "ウォーカープラス",
+   "source_class": "secondary",
+   "url": "https://koyo.walkerplus.com/detail/ar0314e123975/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F080",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "高尾山(八王子市)",
+   "content": "高尾山(八王子市): 見頃を狙うなら11/28〜11/29の週末が目安です(例年の見頃(Enjoy Tokyo、公式ではありません)から)",
+   "values": {
+    "dates": [
+     "11/28",
+     "11/29"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "レッツエンジョイ東京",
+   "source_class": "secondary",
+   "url": "https://www.enjoytokyo.jp/article/109052/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F081",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "杉並木公園",
+   "content": "杉並木公園: 今の状況は真っ盛り(11/24時点、日光市観光協会)",
+   "values": {
+    "dates": [
+     "11/24"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "盛り",
+     "真っ盛り"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F082",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "杉並木公園",
+   "content": "杉並木公園: 例年の見頃: 11月上旬～11月下旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [
+     "11月上旬",
+     "11月下旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "杉並木公園",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F083",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "県立相模原公園(相模原市)",
+   "content": "県立相模原公園(相模原市): 今の状況はサザンカ: 開花中(11/27時点、神奈川県公園協会・サカタのタネグリーンサービスグループ)",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "開花"
+    ],
+    "people": []
+   },
+   "source": "神奈川県公園協会・サカタのタネグリーンサービスグループ",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F084",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "県立相模原公園(相模原市)",
+   "content": "県立相模原公園(相模原市): 例年の見頃: 11/1〜12/31",
+   "values": {
+    "dates": [
+     "11/1",
+     "12/31"
+    ],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "県立相模原公園",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F085",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "県立相模原公園(相模原市)",
+   "content": "県立相模原公園(相模原市): 例年の見頃の時期にあたります",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "県立相模原公園",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F086",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "県立相模原公園(相模原市)",
+   "content": "県立相模原公園(相模原市): 見頃を狙うなら11/28〜11/29の週末が目安です(例年の見頃(県立相模原公園 指定管理者 神奈川県公園協会・サカタのタネ・サカタのタネGS グループ、公式)から)",
+   "values": {
+    "dates": [
+     "11/28",
+     "11/29"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "県立相模原公園",
+   "source_class": "official",
+   "url": "https://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F087",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "花菜ガーデン(平塚市)",
+   "content": "花菜ガーデン(平塚市): 今の状況は見ごろの植物: サザンカ・秋バラ(11/27時点、花菜ガーデン)",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "花菜ガーデン",
+   "source_class": "official",
+   "url": "https://kana-garden.com/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F088",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "花菜ガーデン(平塚市)",
+   "content": "花菜ガーデン(平塚市): 例年の見頃: 神奈川の秋バラは10月中旬～11月上旬頃のスポットが多い",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10",
+     "11"
+    ],
+    "jun": [
+     "10月中旬",
+     "11月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "花菜ガーデン",
+   "source_class": "official",
+   "url": "https://kana-garden.com/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F089",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "くりはま花の国(横須賀市)",
+   "content": "くりはま花の国(横須賀市): 今の状況はコスモス園の右サイドの皇帝ダリアは満開です(11/20時点、くりはまフラワーパートナーズ(くりはま花の国))",
+   "values": {
+    "dates": [
+     "11/20"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "満開"
+    ],
+    "people": []
+   },
+   "source": "くりはまフラワーパートナーズ(くりはま花の国)",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/blog/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F090",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": "くりはま花の国(横須賀市)",
+   "content": "くりはま花の国(横須賀市): 例年の時期は分かりません",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "くりはまフラワーパートナーズ(くりはま花の国)",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F091",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: 今年の状況は確認できていません",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港野鳥公園",
+   "source_class": "official",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F092",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: この時期に見られる鳥はハシビロガモ・オカヨシガモ・オオタカ・カワセミ・ジョウビタキです",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港野鳥公園",
+   "source_class": "official",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F093",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": "東京港野鳥公園",
+   "content": "東京港野鳥公園: 開園 9:00〜16:30(11〜1月。入園受付は閉園30分前まで)、休園日は毎週月曜(祝日の場合は翌平日)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "1",
+     "11"
+    ],
+    "jun": [],
+    "times": [
+     "16:30",
+     "9:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "東京港野鳥公園",
+   "source_class": "official",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F094",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": null,
+   "content": "横浜(気象庁の標本木。都市部の観測)のかえでの紅葉は、平年は12月中旬ごろです(1991〜2020年の平均、29年分。早い年は12月3日、遅い年は12月27日)。都市部の標本木の観測で、山地の見頃とは別です。",
+   "values": {
+    "dates": [
+     "12/27",
+     "12/3"
+    ],
+    "years": [
+     "2020"
+    ],
+    "months": [
+     "12"
+    ],
+    "jun": [
+     "12月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "気象庁",
+   "source_class": "official",
+   "url": "https://www.data.jma.go.jp/sakura/data/download_ruinenchi.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F095",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "今年の情報が確認できていない候補",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F096",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": null,
+   "content": "鎌倉 長谷寺: 例年の見頃: 鎌倉市観光協会: 鎌倉市内全体の 11月下旬〜12月上旬(長谷寺だけの例年値ではない)(今年の情報は確認できていません)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月下旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "鎌倉市観光協会",
+   "source_class": "official",
+   "url": "https://www.trip-kamakura.com/advertisement/detail.php?id=130",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F097",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": null,
+   "content": "久良岐公園: 例年の見頃: 11月中旬～12月上旬(今年の情報は確認できていません)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F098",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": null,
+   "content": "保土ケ谷公園: 例年の見頃: 11月下旬～12月上旬(今年の情報は確認できていません)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月下旬",
+     "12月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F099",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "高尾山",
+   "content": "高尾ビジターセンターは、11/27時点で「麓・中腹・山頂・もみじ台散り始め、ケーブルカー沿線7割」と発信しています。",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "散り",
+     "散り始め"
+    ],
+    "people": []
+   },
+   "source": "高尾ビジターセンター",
+   "source_class": "official",
+   "url": "https://takaovc.ces-net.jp/?p=7758",
+   "observed": "2026-11-27",
+   "read_at": null
+  },
+  {
+   "id": "F100",
+   "kind": "facility",
+   "kind_label": "施設",
+   "place": null,
+   "content": "開館時間・休館日: 10:00〜16:00、休館は月曜（祝日の場合は連休明けの平日）・年末年始",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [
+     "10:00",
+     "16:00"
+    ],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": null,
+   "source_class": null,
+   "url": null,
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F101",
+   "kind": "other",
+   "kind_label": "その他の記録",
+   "place": null,
+   "content": "ガイドの目: 新潟市のガイドブックは、野鳥を不安にさせない距離から静かに観察するよう求めている。新潟市のガイドブックは、餌付け・音声での誘引・ストロボ撮影を避けるよう求めている。新潟市のガイドブックは、希少な鳥の場所をネットに出すと人が集まるおそれがあると注意している(新潟市)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "新潟市",
+   "source_class": "official",
+   "url": "https://www.city.niigata.lg.jp/kurashi/kankyo/hozen/shizenfureai/biodiversity/guidebook_pamphlet.files/yatyokansatu_guidebook.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F102",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": null,
+   "content": "くりはま花の国: 一部開園(10月24日より)。コスモスまつり期間中の無料バスを11月7日から運行(11/6時点の公式のお知らせ)",
+   "values": {
+    "dates": [
+     "10/24",
+     "11/6",
+     "11/7"
+    ],
+    "years": [],
+    "months": [
+     "10",
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [
+     "無料"
+    ],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "くりはまフラワーパートナーズ(くりはま花の国)",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F103",
+   "kind": "event",
+   "kind_label": "行事",
+   "place": null,
+   "content": "くりはま花の国: お知らせ「コスモスまつり終了について」(11月16日配信)(11/16時点の公式のお知らせ)",
+   "values": {
+    "dates": [
+     "11/16"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "くりはまフラワーパートナーズ(くりはま花の国)",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F104",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": null,
+   "content": "2026年は10月31日〜12月6日、6号路が終日登りの一方通行。紅葉の時期の混雑に合わせた通行の決まり(高尾ビジターセンター)",
+   "values": {
+    "dates": [
+     "10/31",
+     "12/6"
+    ],
+    "years": [
+     "2026"
+    ],
+    "months": [
+     "10",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "高尾ビジターセンター",
+   "source_class": "official",
+   "url": "https://takaovc.ces-net.jp/?p=7758",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F105",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "手賀沼",
+   "content": "手賀沼(千葉県我孫子市): 例年 冬鳥は11月〜3月ごろ",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "3"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "我孫子市(鳥の博物館)",
+   "source_class": "official",
+   "url": "https://www.city.abiko.chiba.jp/bird-mus/info2/tegatan/tegatan2006_2016.files/tegatanpanf201601.pdf",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F106",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "桜山公園",
+   "content": "桜山公園(群馬県藤岡市): 例年 11月中旬〜12月中旬(冬桜)",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [
+     "11月中旬",
+     "12月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "群馬県観光物産国際協会",
+   "source_class": "secondary",
+   "url": "https://www.visit-gunma.jp/spots/sakurayama-park-winter-cherry-blossoms/",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F107",
+   "kind": "typical",
+   "kind_label": "例年の目安",
+   "place": "越辺川(川島町)",
+   "content": "越辺川(川島町)(埼玉県川島町): 例年 11月中旬〜3月上旬",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11",
+     "3"
+    ],
+    "jun": [
+     "11月中旬",
+     "3月上旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "埼玉県",
+   "source_class": "official",
+   "url": "https://www.pref.saitama.lg.jp/e1601/photo19/a4.html",
+   "observed": null,
+   "read_at": null
+  },
+  {
+   "id": "F108",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": "くりはま花の国",
+   "content": "くりはま花の国: 行く前に(公式の案内): 9月の台風被害からの全面復旧はまだ。第2駐車場からレストランまでの園路は通行可能に(11/28時点の案内)",
+   "values": {
+    "dates": [
+     "11/28"
+    ],
+    "years": [],
+    "months": [
+     "11",
+     "9"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "くりはまフラワーパートナーズ(くりはま花の国)",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/blog/",
+   "observed": "2026-11-28",
+   "read_at": "2026-11-28T23:00:46+09:00",
+   "fields": {
+    "must_attach": true
+   }
+  },
+  {
+   "id": "F109",
+   "kind": "safety",
+   "kind_label": "安全・規制",
+   "place": "横浜自然観察の森",
+   "content": "横浜自然観察の森: 行く前に(公式の案内): 環状4号線歩道の一部が通行止め(延長)(11/5時点の案内)",
+   "values": {
+    "dates": [
+     "11/5"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "横浜自然観察の森(日本野鳥の会)",
+   "source_class": "official",
+   "url": "https://sancyokohama.sakura.ne.jp/",
+   "observed": "2026-11-05",
+   "read_at": "2026-11-08T07:21:19+09:00",
+   "fields": {
+    "must_attach": true
+   }
+  },
+  {
+   "id": "F110",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "三溪園",
+   "content": "三溪園: 見ごろを迎えたモミジの木が増えてきました。(11/28時点、公益財団法人三溪園保勝会)",
+   "values": {
+    "dates": [
+     "11/28"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "公益財団法人三溪園保勝会",
+   "source_class": "official",
+   "url": "https://www.sankeien.or.jp/news/10921/",
+   "observed": "2026-11-28",
+   "read_at": "2026-11-28T23:00:46+09:00",
+   "fields": {
+    "state": "見ごろを迎えたモミジの木が増えてきました。",
+    "state_norm": "見頃",
+    "part": null,
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F111",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "大山寺・大山阿夫利神社下社",
+   "content": "大山寺・大山阿夫利神社下社: まだ見頃ですが、落葉が目立つようになってきました。(公式ページに載った発行元の投稿、投稿日 11/27。年は読んだ日から補った)(11/27時点、一般社団法人伊勢原市観光協会)",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "一般社団法人伊勢原市観光協会",
+   "source_class": "official",
+   "url": "https://isehara-kanko.com/news/flower/13991/",
+   "observed": "2026-11-27",
+   "read_at": "2026-11-28T23:41:14+09:00",
+   "fields": {
+    "state": "まだ見頃ですが、落葉が目立つようになってきました。",
+    "state_norm": "見頃",
+    "part": null,
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F112",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "くりはま花の国",
+   "content": "くりはま花の国(つばき園): つばき園では曙が開花しました。(11/27時点、くりはまフラワーパートナーズ(くりはま花の国))",
+   "values": {
+    "dates": [
+     "11/27"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "開花"
+    ],
+    "people": []
+   },
+   "source": "くりはまフラワーパートナーズ(くりはま花の国)",
+   "source_class": "official",
+   "url": "https://www.kanagawaparks.com/kurihama/blog/",
+   "observed": "2026-11-27",
+   "read_at": "2026-11-28T23:00:46+09:00",
+   "fields": {
+    "state": "つばき園では曙が開花しました。",
+    "state_norm": "状態不明",
+    "part": "つばき園",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F113",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "桜山公園",
+   "content": "桜山公園: 現在、冬桜見頃です(11/26時点、藤岡市)",
+   "values": {
+    "dates": [
+     "11/26"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "藤岡市",
+   "source_class": "official",
+   "url": "https://www.city.fujioka.gunma.jp/soshiki/onisisogoshisho/nigiwaikanko/4/11865.html",
+   "observed": "2026-11-26",
+   "read_at": "2026-11-28T18:37:38+09:00",
+   "fields": {
+    "state": "現在、冬桜見頃です",
+    "state_norm": "見頃",
+    "part": null,
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F114",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "さむかわ冬のひまわり",
+   "content": "さむかわ冬のひまわり(さむかわひまわり畑): ひまわり: お花が枯れてきてしまったので、11月26日に刈り取りが終了いたしました(11/26時点、寒川町観光協会)",
+   "values": {
+    "dates": [
+     "11/26"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "寒川町観光協会",
+   "source_class": "official",
+   "url": "https://www.samukawa-kankou.jp/news/2026%E5%B9%B4%E3%80%8C%E3%81%95%E3%82%80%E3%81%8B%E3%82%8F%E5%86%AC%E3%81%AE%E3%81%B2%E3%81%BE%E3%82%8F%E3%82%8A%E3%80%8D%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6/",
+   "observed": "2026-11-26",
+   "read_at": "2026-11-28T18:37:38+09:00",
+   "fields": {
+    "state": "お花が枯れてきてしまったので、11月26日に刈り取りが終了いたしました",
+    "state_norm": "見頃過ぎ",
+    "part": "さむかわひまわり畑",
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F115",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "元箱根",
+   "content": "元箱根: また来年(11/26時点、箱根町観光協会)",
+   "values": {
+    "dates": [
+     "11/26"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "箱根町観光協会",
+   "source_class": "official",
+   "url": "https://www.hakone.or.jp/1804",
+   "observed": "2026-11-26",
+   "read_at": "2026-11-28T18:30:55+09:00",
+   "fields": {
+    "state": "また来年",
+    "state_norm": "状態不明",
+    "part": null,
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F116",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "国営昭和記念公園",
+   "content": "国営昭和記念公園: 花だより(11月26日): カエデ類、イチョウ、メタセコイア、コウテイダリア、ヒイラギ、サザンカ(11/26時点、国営昭和記念公園)",
+   "values": {
+    "dates": [
+     "11/26"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "国営昭和記念公園",
+   "source_class": "official",
+   "url": "https://www.showakinen-koen.jp/flower-information/",
+   "observed": "2026-11-26",
+   "read_at": "2026-11-28T10:14:43+09:00",
+   "fields": {
+    "state": "花だより(11月26日): カエデ類、イチョウ、メタセコイア、コウテイダリア、ヒイラギ、サザンカ",
+    "state_norm": "状態不明",
+    "part": null,
+    "freshness": "新しい"
+   }
+  },
+  {
+   "id": "F117",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "一条恵観山荘",
+   "content": "一条恵観山荘: もみじの多くが見頃を迎えています。(11/25時点、公益社団法人鎌倉市観光協会)",
+   "values": {
+    "dates": [
+     "11/25"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "公益社団法人鎌倉市観光協会",
+   "source_class": "official",
+   "url": "https://www.trip-kamakura.com/advertisement/detail.php?id=158",
+   "observed": "2026-11-25",
+   "read_at": "2026-11-28T23:41:14+09:00",
+   "fields": {
+    "state": "もみじの多くが見頃を迎えています。",
+    "state_norm": "見頃",
+    "part": null,
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F118",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "鶴岡八幡宮",
+   "content": "鶴岡八幡宮: 源氏池のほとりのトウカエデ、国宝館前の一部のもみじが見頃を迎えています。(11/25時点、公益社団法人鎌倉市観光協会)",
+   "values": {
+    "dates": [
+     "11/25"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "公益社団法人鎌倉市観光協会",
+   "source_class": "official",
+   "url": "https://www.trip-kamakura.com/advertisement/detail.php?id=158",
+   "observed": "2026-11-25",
+   "read_at": "2026-11-28T23:41:14+09:00",
+   "fields": {
+    "state": "源氏池のほとりのトウカエデ、国宝館前の一部のもみじが見頃を迎えています。",
+    "state_norm": "見頃",
+    "part": null,
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F119",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "箱根 湖尻",
+   "content": "箱根 湖尻: また来年(11/25時点、箱根町観光協会)",
+   "values": {
+    "dates": [
+     "11/25"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "箱根町観光協会",
+   "source_class": "official",
+   "url": "https://www.hakone.or.jp/1804",
+   "observed": "2026-11-25",
+   "read_at": "2026-11-28T18:30:55+09:00",
+   "fields": {
+    "state": "また来年",
+    "state_norm": "状態不明",
+    "part": null,
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F120",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "日塩もみじライン",
+   "content": "日塩もみじライン: ▼(凡例: 色褪せ・落葉始め)(11/24時点、日光市観光協会)",
+   "values": {
+    "dates": [
+     "11/24"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-24",
+   "read_at": "2026-11-24T23:29:02+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F121",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "日光だいや川公園",
+   "content": "日光だいや川公園: ◎(凡例: 真っ盛り)(11/24時点、日光市観光協会)",
+   "values": {
+    "dates": [
+     "11/24"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "盛り",
+     "真っ盛り",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-24",
+   "read_at": "2026-11-24T23:29:02+09:00",
+   "fields": {
+    "state": "◎",
+    "state_norm": "見頃",
+    "part": null,
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F122",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "杉並木公園",
+   "content": "杉並木公園: ◎(凡例: 真っ盛り)(11/24時点、日光市観光協会)",
+   "values": {
+    "dates": [
+     "11/24"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "盛り",
+     "真っ盛り",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-24",
+   "read_at": "2026-11-24T23:29:02+09:00",
+   "fields": {
+    "state": "◎",
+    "state_norm": "見頃",
+    "part": null,
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F123",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "足尾 銀山平",
+   "content": "足尾 銀山平: ▼(凡例: 色褪せ・落葉始め)(11/24時点、日光市観光協会)",
+   "values": {
+    "dates": [
+     "11/24"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-24",
+   "read_at": "2026-11-24T23:29:02+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F124",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "鬼怒川温泉 丸山",
+   "content": "鬼怒川温泉 丸山: ▼(凡例: 色褪せ・落葉始め)(11/24時点、日光市観光協会)",
+   "values": {
+    "dates": [
+     "11/24"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-24",
+   "read_at": "2026-11-24T23:29:02+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "freshness": "古い"
+   }
+  },
+  {
+   "id": "F125",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "宮ノ下",
+   "content": "宮ノ下: 色づきはじめ(11/13時点、箱根町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/13"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め"
+    ],
+    "people": []
+   },
+   "source": "箱根町観光協会",
+   "source_class": "official",
+   "url": "https://www.hakone.or.jp/1804",
+   "observed": "2026-11-13",
+   "read_at": "2026-11-15T08:55:41+09:00",
+   "fields": {
+    "state": "色づきはじめ",
+    "state_norm": "色づき始め",
+    "part": null,
+    "earlier": true,
+    "stale_days": 16
+   }
+  },
+  {
+   "id": "F126",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "旧街道 甘酒茶屋付近",
+   "content": "旧街道 甘酒茶屋付近: 色づきはじめ(11/13時点、箱根町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/13"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め"
+    ],
+    "people": []
+   },
+   "source": "箱根町観光協会",
+   "source_class": "official",
+   "url": "https://www.hakone.or.jp/1804",
+   "observed": "2026-11-13",
+   "read_at": "2026-11-15T08:55:41+09:00",
+   "fields": {
+    "state": "色づきはじめ",
+    "state_norm": "色づき始め",
+    "part": null,
+    "earlier": true,
+    "stale_days": 16
+   }
+  },
+  {
+   "id": "F127",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "犀川白鳥湖",
+   "content": "犀川白鳥湖: 2羽(11/10時点、安曇野市(観光課)。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/10"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "安曇野市(観光課)",
+   "source_class": "official",
+   "url": "https://www.city.azumino.nagano.jp/soshiki/32/10320.html",
+   "observed": "2026-11-10",
+   "read_at": "2026-11-11T10:11:38+09:00",
+   "fields": {
+    "state": "2羽",
+    "state_norm": "状態不明",
+    "part": null,
+    "earlier": true,
+    "stale_days": 19
+   }
+  },
+  {
+   "id": "F128",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "御宝田遊水地",
+   "content": "御宝田遊水地: 8羽(11/10時点、安曇野市(観光課)。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/10"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "安曇野市(観光課)",
+   "source_class": "official",
+   "url": "https://www.city.azumino.nagano.jp/soshiki/32/10320.html",
+   "observed": "2026-11-10",
+   "read_at": "2026-11-11T10:11:38+09:00",
+   "fields": {
+    "state": "8羽",
+    "state_norm": "状態不明",
+    "part": null,
+    "earlier": true,
+    "stale_days": 19
+   }
+  },
+  {
+   "id": "F129",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "奥日光 湯ノ湖",
+   "content": "奥日光 湯ノ湖: ▼(凡例: 色褪せ・落葉始め)(11/9時点、日光市観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-15T07:30:12+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F130",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "奥日光 戦場ヶ原(赤沼付近)",
+   "content": "奥日光 戦場ヶ原(赤沼付近): ▼(凡例: 色褪せ・落葉始め)(11/9時点、日光市観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-15T07:30:12+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F131",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "奥日光 竜頭滝",
+   "content": "奥日光 竜頭滝: ▼(凡例: 色褪せ・落葉始め)(11/9時点、日光市観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-15T07:30:12+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F132",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "霧降高原 キスゲ平園地",
+   "content": "霧降高原 キスゲ平園地: ▼(凡例: 色褪せ・落葉始め)(11/9時点、日光市観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-15T07:30:12+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F133",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "瀬戸合峡",
+   "content": "瀬戸合峡: ▼(凡例: 色褪せ・落葉始め)(11/9時点、日光市観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-15T07:30:12+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F134",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "鬼怒沼",
+   "content": "鬼怒沼: ▼(凡例: 色褪せ・落葉始め)(11/9時点、日光市観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-15T07:30:12+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F135",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "六方沢(六方沢橋)",
+   "content": "六方沢(六方沢橋): ▼(凡例: 色褪せ・落葉始め)(11/9時点、日光市観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "日光市観光協会",
+   "source_class": "official",
+   "url": "https://www.nikko-kankou.org/flowering/autumn-leaves",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-15T07:30:12+09:00",
+   "fields": {
+    "state": "▼",
+    "state_norm": "見頃過ぎ",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F136",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "府中市郷土の森博物館",
+   "content": "府中市郷土の森博物館: 秋のお花が見頃を迎えています(ツワブキ・カンツバキなど。園内の紅葉も)(11/9時点、府中市郷土の森博物館(指定管理者)。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "府中市郷土の森博物館(指定管理者)",
+   "source_class": "official",
+   "url": "https://www.fuchu-cpf.or.jp/museum/hanagoyomi/index.html",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T11:36:51+09:00",
+   "fields": {
+    "state": "秋のお花が見頃を迎えています(ツワブキ・カンツバキなど。園内の紅葉も)",
+    "state_norm": "見頃",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F137",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "長瀞(月の石もみじ公園)",
+   "content": "長瀞(月の石もみじ公園): まもなく見頃(11/9時点、長瀞町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "まもなく見頃",
+    "state_norm": "色づき始め",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F138",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "金石水管橋(長瀞)",
+   "content": "金石水管橋(長瀞): 見頃迎え始め(11/9時点、長瀞町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "見頃迎え始め",
+    "state_norm": "見頃",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F139",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "埼玉県立自然の博物館",
+   "content": "埼玉県立自然の博物館: 見頃迎え始め(11/9時点、長瀞町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "見頃迎え始め",
+    "state_norm": "見頃",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F140",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "岩畳",
+   "content": "岩畳: まもなく見頃(11/9時点、長瀞町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "まもなく見頃",
+    "state_norm": "色づき始め",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F141",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "宝登山神社",
+   "content": "宝登山神社: まもなく見頃(11/9時点、長瀞町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "色づき",
+     "色づき始め",
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "まもなく見頃",
+    "state_norm": "色づき始め",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F142",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "道光寺のイチョウ",
+   "content": "道光寺のイチョウ: 見頃迎え始め(11/9時点、長瀞町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "長瀞町観光協会",
+   "source_class": "official",
+   "url": "https://www.nagatoro.gr.jp/category/%E7%B4%85%E8%91%89%E6%83%85%E5%A0%B1/",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-11T10:10:12+09:00",
+   "fields": {
+    "state": "見頃迎え始め",
+    "state_norm": "見頃",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F143",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "袋田の滝",
+   "content": "袋田の滝: 見ごろ(11/9時点、大子町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "大子町観光協会",
+   "source_class": "official",
+   "url": "https://www.daigo-kanko.jp/themes/koyo.html",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-10T20:32:49+09:00",
+   "fields": {
+    "state": "見ごろ",
+    "state_norm": "見頃",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  },
+  {
+   "id": "F144",
+   "kind": "current",
+   "kind_label": "今年の現況",
+   "place": "永源寺(もみじ寺)",
+   "content": "永源寺(もみじ寺): 見ごろ(11/9時点、大子町観光協会。少し前の様子で、その後の様子は確かめられていない)",
+   "values": {
+    "dates": [
+     "11/9"
+    ],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "見頃"
+    ],
+    "people": []
+   },
+   "source": "大子町観光協会",
+   "source_class": "official",
+   "url": "https://www.daigo-kanko.jp/themes/koyo.html",
+   "observed": "2026-11-09",
+   "read_at": "2026-11-10T20:32:49+09:00",
+   "fields": {
+    "state": "見ごろ",
+    "state_norm": "見頃",
+    "part": null,
+    "earlier": true,
+    "stale_days": 20
+   }
+  }
+ ],
+ "seasonal_obs": [
+  {
+   "id": "O001",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "birds",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・野鳥(11/16〜12/6ごろ・過去5年(2021〜2025年)): カルガモ(記録 362 件)、カワラバト(記録 307 件)、ハクセキレイ(記録 266 件)、アオサギ(記録 252 件)、ヒヨドリ(記録 245 件)、オオバン(記録 215 件)、コサギ(記録 184 件)、コガモ(記録 176 件)",
+   "species": [
+    "カルガモ",
+    "カワラバト",
+    "ハクセキレイ",
+    "アオサギ",
+    "ヒヨドリ",
+    "オオバン",
+    "コサギ",
+    "コガモ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  },
+  {
+   "id": "O002",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "plants",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・野生の植物(11/16〜12/6ごろ・過去5年(2021〜2025年)): セイタカアワダチソウ(記録 116 件・うち開花の注釈 70 件)、ヤツデ(記録 102 件・うち開花の注釈 34 件)、マンリョウ(記録 75 件)、ツワブキ(記録 73 件・うち開花の注釈 39 件)、ススキ(記録 61 件)、ヤブカラシ(記録 61 件)、イヌタデ(記録 52 件・うち開花の注釈 32 件)、クズ(記録 52 件)",
+   "species": [
+    "セイタカアワダチソウ",
+    "ヤツデ",
+    "マンリョウ",
+    "ツワブキ",
+    "ススキ",
+    "ヤブカラシ",
+    "イヌタデ",
+    "クズ"
+   ],
+   "flowering": [
+    "セイタカアワダチソウ",
+    "ヤツデ",
+    "ツワブキ",
+    "イヌタデ"
+   ],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "開花"
+    ],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  },
+  {
+   "id": "O003",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "insects",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・虫(チョウ・トンボなど)(11/16〜12/6ごろ・過去5年(2021〜2025年)): ナミテントウ(記録 92 件)、ヤマトシジミ(記録 77 件)、オオカマキリ(記録 61 件)、ウラナミシジミ(記録 58 件)、チュウゴクアミガサハゴロモ(記録 53 件)、ホソヒラタアブ(記録 52 件)、キマダラカメムシ(記録 47 件)、ナナホシテントウ(記録 44 件)",
+   "species": [
+    "ナミテントウ",
+    "ヤマトシジミ",
+    "オオカマキリ",
+    "ウラナミシジミ",
+    "チュウゴクアミガサハゴロモ",
+    "ホソヒラタアブ",
+    "キマダラカメムシ",
+    "ナナホシテントウ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  },
+  {
+   "id": "O004",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "fungi",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・きのこ(11/16〜12/6ごろ・過去5年(2021〜2025年)): カワラタケ(記録 52 件)、コフキサルノコシカケ(記録 34 件)、ヒイロタケ(記録 31 件)、スエヒロタケ(記録 23 件)、ウチワタケ(記録 18 件)、ハカワラタケ(記録 17 件)、ネンドタケ(記録 16 件)、クロコブタケ(記録 15 件)",
+   "species": [
+    "カワラタケ",
+    "コフキサルノコシカケ",
+    "ヒイロタケ",
+    "スエヒロタケ",
+    "ウチワタケ",
+    "ハカワラタケ",
+    "ネンドタケ",
+    "クロコブタケ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  },
+  {
+   "id": "O005",
+   "kind": "seasonal_obs",
+   "kind_label": "例年この時期の観察記録",
+   "category": "other_animals",
+   "region": "東京・神奈川",
+   "content": "東京・神奈川・そのほかの動物(両生類・爬虫類・哺乳類)(11/16〜12/6ごろ・過去5年(2021〜2025年)): アカミミガメ(記録 40 件)、ホンドタヌキ(記録 31 件)、アライグマ(記録 7 件)、クリハラリス(記録 6 件)、ニホンカナヘビ(記録 6 件)、ニホンヤモリ(記録 4 件)、アズマモグラ(記録 3 件)",
+   "species": [
+    "アカミミガメ",
+    "ホンドタヌキ",
+    "アライグマ",
+    "クリハラリス",
+    "ニホンカナヘビ",
+    "ニホンヤモリ",
+    "アズマモグラ"
+   ],
+   "flowering": [],
+   "values": {
+    "dates": [
+     "11/16",
+     "12/6"
+    ],
+    "years": [
+     "2025"
+    ],
+    "months": [
+     "11",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   },
+   "source": "iNaturalist の観察記録の集計(過去5年・地域の合計。市民の観察で、場所や種に偏りがあります)",
+   "source_class": null,
+   "url": "https://www.inaturalist.org/",
+   "fetched_at": "2026-11-13T08:21:44+09:00",
+   "complete": true
+  }
+ ],
+ "cards": [
+  {
+   "id": "K001",
+   "title": "1月・2月の山の注意(東京都レンジャー)",
+   "category": "安全",
+   "place": "冬の自然一般",
+   "link": "この場所の話",
+   "narrative": [
+    "作法",
+    "作法",
+    "作法",
+    "作法"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "冬の山歩きでは、標高が100m上がると気温が0.6度、風速1mで体感温度が1度下がるといわれる",
+    "冬の山歩きで体が冷えると低体温症になり、体も考えも正常に働かなくなる",
+    "冬の山歩きでは、日が暮れた森は暗いのでヘッドライトを必ず持つ",
+    "冬の山歩きでは、凍った登山道ですべらないよう軽アイゼンを必ず持ち、登山届を出して行き先を伝える"
+   ],
+   "months": [
+    12,
+    1,
+    2
+   ],
+   "confidence": "公的資料",
+   "source": "東京都環境局(東京都レンジャーNews 2022年1月号)",
+   "url": "https://www.kankyo1.metro.tokyo.lg.jp/naturepark/join/toranger/news.files/220101No.203R.pdf",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K002",
+   "title": "6号路の一方通行(2026年秋)",
+   "category": "安全",
+   "place": "高尾山",
+   "link": "この場所の話",
+   "narrative": [
+    "その他",
+    "その他"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "2026年は10月31日〜12月6日、6号路が終日登りの一方通行",
+    "紅葉の時期の混雑に合わせた通行の決まり"
+   ],
+   "months": [
+    10,
+    11,
+    12
+   ],
+   "confidence": "施設の解説",
+   "source": "高尾ビジターセンター",
+   "url": "https://takaovc.ces-net.jp/",
+   "checked_on": "2026-11-09",
+   "source_class": "official",
+   "values": {
+    "dates": [
+     "10/31",
+     "12/6"
+    ],
+    "years": [
+     "2026"
+    ],
+    "months": [
+     "10",
+     "12"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K003",
+   "title": "冬桜と寒桜の違い",
+   "category": "種の解説",
+   "place": "冬桜",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "その他",
+    "見分け方"
+   ],
+   "where": "冬桜",
+   "facts": [
+    "冬桜は白から淡紅色の一重小輪の花",
+    "寒桜は1〜2月に咲く淡紅色の一重で、冬桜とは別の種"
+   ],
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "紹介",
+   "source": "たびまが",
+   "url": "https://tabi-mag.jp/gu0100/",
+   "checked_on": "2026-11-07",
+   "source_class": "secondary",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "1",
+     "2"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K004",
+   "title": "冬桜の咲き方と十月桜・寒桜との違い",
+   "category": "種の解説",
+   "place": "桜一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "見分け方",
+    "なぜ今",
+    "どこをどう見る",
+    "次の季節",
+    "見分け方"
+   ],
+   "where": "桜一般",
+   "facts": [
+    "冬桜(フユザクラ)はヤマザクラとマメザクラの雑種と推定され、白〜淡紅色の一重の小さな花が咲く",
+    "冬桜は秋に葉が落ちて一度寒さにあってから咲き始め、11月中旬〜12月初旬がいちばん良い時期とされる",
+    "冬桜は下の枝からちらほら咲いて上へ進み、1か月ほど咲き続け、花吹雪になって散ることはあまりない",
+    "冬桜は11〜12月と4月の二度咲く",
+    "寒桜は1〜2月に1回だけ咲き、十月桜は10月に咲くコヒガン系で、冬桜より濃いピンクの八重咲きが多い"
+   ],
+   "months": [
+    10,
+    11,
+    12,
+    1,
+    2,
+    4
+   ],
+   "confidence": "公的資料",
+   "source": "藤岡市",
+   "url": "https://www.city.fujioka.gunma.jp/soshiki/onisisogoshisho/nigiwaikanko/1/huyusakura.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "1",
+     "10",
+     "11",
+     "12",
+     "2",
+     "4"
+    ],
+    "jun": [
+     "11月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "咲き始め"
+    ],
+    "people": []
+   },
+   "contrasts": [
+    {
+     "a": [
+      "冬桜",
+      "フユザクラ"
+     ],
+     "a_re": "(二|2)度咲|年に(二|2)回|11〜12月と4月",
+     "b": [
+      "寒桜",
+      "カンザクラ"
+     ],
+     "b_re": "(1|一)回だけ咲|(1|一)度だけ咲"
+    },
+    {
+     "a": [
+      "冬桜",
+      "フユザクラ"
+     ],
+     "a_re": "一重",
+     "b": [
+      "十月桜",
+      "ジュウガツザクラ"
+     ],
+     "b_re": "八重"
+    }
+   ]
+  },
+  {
+   "id": "K005",
+   "title": "河川敷の鳥の季節(ヨシ原・砂地・水面)",
+   "category": "季節の仕組み",
+   "place": "野鳥一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "なぜ今",
+    "なぜ今",
+    "どこをどう見る",
+    "どこをどう見る"
+   ],
+   "where": "野鳥一般",
+   "facts": [
+    "冬鳥は初冬にアジア大陸の北から寒さを避けて来て日本で冬を過ごし、春に北へ帰る渡り鳥",
+    "夏鳥は晩春に南から来て日本で卵を産みひなを育て、初秋に南へ帰る渡り鳥",
+    "利根川のヨシやオギの茂みでは、夏にバンやオオヨシキリが繁殖し、冬にはクイナが冬を越す",
+    "利根川の砂地では夏にツバメチドリやコアジサシが繁殖し、流れの緩やかな水面では冬にカモが小魚や水草の根を食べる"
+   ],
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "国土交通省 関東地方整備局 利根川上流河川事務所",
+   "url": "https://www.ktr.mlit.go.jp/tonejo/tonejo00194.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K006",
+   "title": "紅葉と黄葉の仕組み(色素の話)",
+   "category": "季節の仕組み",
+   "place": "紅葉一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "見分け方",
+    "なぜ今",
+    "なぜ今",
+    "次の季節",
+    "その他"
+   ],
+   "where": "紅葉一般",
+   "facts": [
+    "紅葉と黄葉は、カエデやハゼノキなどの落葉樹で起き、仕組みが違う",
+    "黄葉は、日が短くなり気温が下がると緑の色素が分解され、もともと葉にある黄色の色素が見えてくるもの",
+    "紅葉は、気温が下がって葉の付け根に離層ができ、葉にたまった糖に日の光が当たって赤い色素が作られるもの",
+    "カエデの紅葉は北海道で10月中旬に始まり、だんだん南へ下っていく",
+    "紅葉のうち、湿原の草が色づくものは草紅葉と呼ばれる"
+   ],
+   "months": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "農林水産省",
+   "url": "https://www.maff.go.jp/j/pr/aff/1610/spe2_02.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10"
+    ],
+    "jun": [
+     "10月中旬"
+    ],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉"
+    ],
+    "people": []
+   }
+  },
+  {
+   "id": "K007",
+   "title": "紅葉・黄葉する主な木",
+   "category": "種の解説",
+   "place": "紅葉一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "見分け方",
+    "見分け方",
+    "次の季節",
+    "その他"
+   ],
+   "where": "紅葉一般",
+   "facts": [
+    "紅葉の木で日本でいちばんよく見られるイロハモミジは、イロハカエデとも呼ばれる",
+    "黄葉するカエデの代表はイタヤカエデ",
+    "紅葉するナナカマドは初夏に白い花を咲かせ、秋は丸い実をつけながら紅葉する",
+    "紅葉するハゼノキはウルシ科で、櫨紅葉は秋の季語"
+   ],
+   "months": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "農林水産省",
+   "url": "https://www.maff.go.jp/j/pr/aff/1610/spe2_02.html",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K008",
+   "title": "イチョウの黄葉日と雌雄(気象庁)",
+   "category": "種の解説",
+   "place": "イチョウ一般",
+   "link": "一般の話(テーマ)",
+   "narrative": [
+    "その他",
+    "その他",
+    "見分け方",
+    "見分け方"
+   ],
+   "where": "イチョウ一般",
+   "facts": [
+    "気象台はイチョウの葉の大部分が黄色になり緑がほとんど見えなくなった最初の日を黄葉日とする",
+    "イチョウは中国が原産といわれる落葉高木で、社寺の境内や街路に多く植えられ、ぎんなんが実る",
+    "イチョウは雄の木と雌の木が分かれ、雄の木は春に2cmほどの房のような雄花を垂らす",
+    "イチョウの葉は2つに裂けるものがあり、若い木ほど深く裂ける傾向がある"
+   ],
+   "months": [
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "気象庁",
+   "url": "https://www.data.jma.go.jp/sakura/data/shishin.pdf",
+   "checked_on": "2026-11-11",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "落葉"
+    ],
+    "people": []
+   }
+  },
+  {
+   "id": "K009",
+   "title": "10月の花 ジュウガツザクラ(東京の公園の花の暦)",
+   "category": "見頃の流れ",
+   "place": "街の公園・庭園",
+   "link": "季節の暦",
+   "narrative": [
+    "なぜ今",
+    "次の季節",
+    "見分け方"
+   ],
+   "where": "東京都の都立公園・庭園",
+   "facts": [
+    "東京都の公園の花の暦では、10月の花はジュウガツザクラ",
+    "ジュウガツザクラは10月ごろに咲きはじめ、冬の間も途切れながら花が咲く",
+    "ジュウガツザクラは春にも咲く、二季咲きの桜"
+   ],
+   "months": [
+    10,
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "東京都建設局",
+   "url": "https://www.kensetsu.metro.tokyo.lg.jp/park/hanamigoro/10jyugatsuzakura",
+   "checked_on": "2026-11-13",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "10"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [
+     "咲き始め"
+    ],
+    "people": []
+   }
+  },
+  {
+   "id": "K010",
+   "title": "11月の花 サザンカ(東京の公園の花の暦)",
+   "category": "見頃の流れ",
+   "place": "街の公園・庭園",
+   "link": "季節の暦",
+   "narrative": [
+    "なぜ今",
+    "どこをどう見る",
+    "見分け方"
+   ],
+   "where": "東京都の都立公園・庭園",
+   "facts": [
+    "東京都の公園の花の暦では、11月の花はサザンカ",
+    "サザンカの野生のものは白い一重の花で、園芸品種は赤や桃色などさまざま",
+    "サザンカはツバキと比べて、花びらやおしべがばらばらに落ちる"
+   ],
+   "months": [
+    11,
+    12
+   ],
+   "confidence": "公的資料",
+   "source": "東京都建設局",
+   "url": "https://www.kensetsu.metro.tokyo.lg.jp/park/hanamigoro/11sazanka",
+   "checked_on": "2026-11-13",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [
+     "11"
+    ],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  },
+  {
+   "id": "K011",
+   "title": "高尾山の自然が豊かなわけ",
+   "category": "名前・歴史・文化",
+   "place": "高尾山",
+   "link": "小話",
+   "narrative": [
+    "小話",
+    "小話",
+    "小話"
+   ],
+   "where": "高尾山・東京都",
+   "facts": [
+    "高尾山は長く保護されてきたため、東京の近くでも豊かな自然が保たれている",
+    "高尾山の森は冷温帯と暖温帯の境にあり、両方の生き物が暮らせるので動植物の種類が多い",
+    "高尾山の明治の森高尾国定公園は、明治百年記念事業の一つとして指定された"
+   ],
+   "months": [],
+   "confidence": "公的資料",
+   "source": "東京都環境局",
+   "url": "https://www.kankyo1.metro.tokyo.lg.jp/naturepark/know/park/introduction/toritu/meiji/characteristic.html",
+   "checked_on": "2026-11-13",
+   "source_class": "official",
+   "values": {
+    "dates": [],
+    "years": [],
+    "months": [],
+    "jun": [],
+    "times": [],
+    "money": [],
+    "phones": [],
+    "urls": [],
+    "states": [],
+    "people": []
+   }
+  }
+ ],
+ "narrative": {
+  "items": [
+   {
+    "kind": "なぜ今",
+    "card": "K004",
+    "title": "冬桜の咲き方と十月桜・寒桜との違い",
+    "place": "桜一般",
+    "text": "冬桜は秋に葉が落ちて一度寒さにあってから咲き始め、11月中旬〜12月初旬がいちばん良い時期とされる"
+   },
+   {
+    "kind": "なぜ今",
+    "card": "K005",
+    "title": "河川敷の鳥の季節(ヨシ原・砂地・水面)",
+    "place": "野鳥一般",
+    "text": "冬鳥は初冬にアジア大陸の北から寒さを避けて来て日本で冬を過ごし、春に北へ帰る渡り鳥"
+   },
+   {
+    "kind": "なぜ今",
+    "card": "K009",
+    "title": "10月の花 ジュウガツザクラ(東京の公園の花の暦)",
+    "place": "東京都の都立公園・庭園",
+    "text": "東京都の公園の花の暦では、10月の花はジュウガツザクラ"
+   },
+   {
+    "kind": "なぜ今",
+    "card": "K010",
+    "title": "11月の花 サザンカ(東京の公園の花の暦)",
+    "place": "東京都の都立公園・庭園",
+    "text": "東京都の公園の花の暦では、11月の花はサザンカ"
+   },
+   {
+    "kind": "どこをどう見る",
+    "card": "K001",
+    "title": "1月・2月の山の注意(東京都レンジャー)",
+    "place": "高尾山・東京都",
+    "text": "冬の山歩きでは、標高が100m上がると気温が0.6度、風速1mで体感温度が1度下がるといわれる"
+   },
+   {
+    "kind": "どこをどう見る",
+    "card": "K001",
+    "title": "1月・2月の山の注意(東京都レンジャー)",
+    "place": "高尾山・東京都",
+    "text": "冬の山歩きで体が冷えると低体温症になり、体も考えも正常に働かなくなる"
+   },
+   {
+    "kind": "見分け方",
+    "card": "K003",
+    "title": "冬桜と寒桜の違い",
+    "place": "冬桜",
+    "text": "寒桜は1〜2月に咲く淡紅色の一重で、冬桜とは別の種"
+   },
+   {
+    "kind": "見分け方",
+    "card": "K004",
+    "title": "冬桜の咲き方と十月桜・寒桜との違い",
+    "place": "桜一般",
+    "text": "冬桜(フユザクラ)はヤマザクラとマメザクラの雑種と推定され、白〜淡紅色の一重の小さな花が咲く"
+   },
+   {
+    "kind": "次の季節",
+    "card": "K004",
+    "title": "冬桜の咲き方と十月桜・寒桜との違い",
+    "place": "桜一般",
+    "text": "冬桜は11〜12月と4月の二度咲く"
+   },
+   {
+    "kind": "次の季節",
+    "card": "K006",
+    "title": "紅葉と黄葉の仕組み(色素の話)",
+    "place": "紅葉一般",
+    "text": "カエデの紅葉は北海道で10月中旬に始まり、だんだん南へ下っていく"
+   },
+   {
+    "kind": "小話",
+    "card": "K011",
+    "title": "高尾山の自然が豊かなわけ",
+    "place": "高尾山・東京都",
+    "text": "高尾山は長く保護されてきたため、東京の近くでも豊かな自然が保たれている"
+   },
+   {
+    "kind": "例年この時期の観察記録",
+    "card": "O001",
+    "title": "birds",
+    "place": "東京・神奈川",
+    "text": "東京・神奈川・野鳥(11/16〜12/6ごろ・過去5年(2021〜2025年)): カルガモ(記録 362 件)、カワラバト(記録 307 件)、ハクセキレイ(記録 266 件)、アオサギ(記録 252 件)、ヒヨドリ(記録 245 件)、オオバン(記録 215 件)、コサギ(記録 184 件)、コガモ(記録 176 件)"
+   },
+   {
+    "kind": "例年この時期の観察記録",
+    "card": "O002",
+    "title": "plants",
+    "place": "東京・神奈川",
+    "text": "東京・神奈川・野生の植物(11/16〜12/6ごろ・過去5年(2021〜2025年)): セイタカアワダチソウ(記録 116 件・うち開花の注釈 70 件)、ヤツデ(記録 102 件・うち開花の注釈 34 件)、マンリョウ(記録 75 件)、ツワブキ(記録 73 件・うち開花の注釈 39 件)、ススキ(記録 61 件)、ヤブカラシ(記録 61 件)、イヌタデ(記録 52 件・うち開花の注釈 32 件)、クズ(記録 52 件)"
+   }
+  ],
+  "missing": []
+ },
+ "missing": [
+  "今年の情報が確認できていない候補: 久良岐公園、保土ケ谷公園、県立境川遊水地公園、鶴見川多目的遊水地、県立座間谷戸山公園",
+  "調べる: 「横浜から行ける範囲」の紅葉・花・野鳥を広く探す(開いた質問)",
+  "三溪園の公式の現況(公益財団法人三溪園保勝会)を読み直せませんでした(11/28時点の記録のまま)",
+  "県立相模原公園の公式の現況(県立相模原公園 指定管理者 神奈川県公園協会・サカタのタネ・サカタのタネGS グループ)を読み直せませんでした(前回時点の記録のまま)",
+  "東京港野鳥公園の公式の現況(公益財団法人日本野鳥の会(東京港野鳥公園の管理者))を読み直せませんでした(11/27時点の記録のまま)",
+  "くりはま花の国の公式の現況(くりはま花の国 指定管理者 くりはまフラワーパートナーズ)を読み直せませんでした(前回時点の記録のまま)",
+  "くりはま花の国の公式の現況(くりはまフラワーパートナーズ(くりはま花の国))を読み直せませんでした(11/16時点の記録のまま)"
+ ],
+ "research": {
+  "targets": [
+   {
+    "what": "紅葉・花・野鳥",
+    "where": "横浜から行ける範囲",
+    "why": "「横浜から行ける範囲」の紅葉・花・野鳥を広く探す(開いた質問)",
+    "kind": "open_breadth",
+    "search_words": "紅葉・花・野鳥 2026年11月 見頃 公式(都県の名前を変えて範囲全体で)",
+    "known": [
+     "三溪園",
+     "大山寺・大山阿夫利神社下社",
+     "くりはま花の国",
+     "県立相模原公園",
+     "花菜ガーデン",
+     "東京港野鳥公園",
+     "鎌倉 長谷寺",
+     "桜山公園",
+     "さむかわ冬のひまわり",
+     "元箱根",
+     "国営昭和記念公園",
+     "一条恵観山荘",
+     "鶴岡八幡宮",
+     "ヴェルニー公園",
+     "箱根 湖尻",
+     "日塩もみじライン",
+     "日光だいや川公園",
+     "杉並木公園",
+     "足尾 銀山平",
+     "鬼怒川温泉 丸山"
+    ],
+    "max_searches": 8,
+    "max_pages": 16,
+    "blocked_domains": [
+     "bird-research.jp",
+     "n-kishou.co.jp",
+     "n-kishou.com",
+     "tenki.jp",
+     "weathernews.jp",
+     "yamakei-online.com"
+    ],
+    "read_first": [
+     {
+      "id": "ps-18194e68",
+      "url": "https://sakaigawanature.blogspot.com/2026/11/20261118.html",
+      "publisher": "境川遊水地自然情報ブログ(県公園協会運用)",
+      "name": "県立境川遊水地公園",
+      "km": 2,
+      "last_read_at": "2026-11-28T23:33:18+09:00",
+      "update_style": "未確認",
+      "start_url": null,
+      "prefecture": "神奈川県",
+      "has_current": true,
+      "unverified": true
+     },
+     {
+      "id": "ps-cfa101a8",
+      "url": "https://tokyo-eastpark.com/blog/36241",
+      "publisher": "東京都東部7公園",
+      "name": "亀戸中央公園",
+      "km": 29,
+      "last_read_at": "2026-11-28T23:00:47+09:00",
+      "update_style": "未確認",
+      "start_url": null,
+      "prefecture": "東京都",
+      "has_current": false,
+      "unverified": true
+     },
+     {
+      "id": "ps-5657bc66",
+      "url": "https://www.samukawa-kankou.jp/news/2026%E5%B9%B4%E3%80%8C%E3%81%95%E3%82%80%E3%81%8B%E3%82%8F%E5%86%AC%E3%81%AE%E3%81%B2%E3%81%BE%E3%82%8F%E3%82%8A%E3%80%8D%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6/",
+      "publisher": "寒川町観光協会",
+      "name": "さむかわ冬のひまわり",
+      "km": null,
+      "last_read_at": "2026-11-28T23:00:48+09:00",
+      "update_style": "未確認",
+      "start_url": null,
+      "prefecture": "神奈川県",
+      "has_current": true,
+      "unverified": true
+     }
+    ]
+   }
+  ],
+  "notice": {
+   "kind": "search",
+   "text": "公式ページで広く調べてから答えます。3 分ほどかかります。"
+  }
+ },
+ "refresh_pages": [
+  {
+   "name": "三溪園",
+   "subject": "autumn_leaves",
+   "url": "https://www.sankeien.or.jp/news/10921/",
+   "publisher": "公益財団法人三溪園保勝会",
+   "source_class": "official",
+   "kind": "status",
+   "reason": "no_current",
+   "current_date": "2026-11-28",
+   "last_read": null,
+   "source_id": "sankeien-koyo-news"
+  },
+  {
+   "name": "県立相模原公園",
+   "subject": "flowers",
+   "url": "https://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php",
+   "publisher": "県立相模原公園 指定管理者 神奈川県公園協会・サカタのタネ・サカタのタネGS グループ",
+   "source_class": "official",
+   "kind": "status",
+   "reason": "no_current",
+   "current_date": null,
+   "last_read": null,
+   "source_id": "kanagawa-park-sagamihara-flower"
+  },
+  {
+   "name": "東京港野鳥公園",
+   "subject": "birds",
+   "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+   "publisher": "公益財団法人日本野鳥の会(東京港野鳥公園の管理者)",
+   "source_class": "official",
+   "kind": "birds",
+   "reason": "expired",
+   "current_date": "2026-11-27",
+   "last_read": "2026-11-24T23:28:56+09:00",
+   "source_id": "tokyo-port-birdpark-today"
+  },
+  {
+   "name": "くりはま花の国",
+   "subject": "flowers",
+   "url": "https://www.kanagawaparks.com/kurihama/blog/",
+   "publisher": "くりはま花の国 指定管理者 くりはまフラワーパートナーズ",
+   "source_class": "official",
+   "kind": "status",
+   "reason": "no_current",
+   "current_date": null,
+   "last_read": null,
+   "source_id": "kanagawaparks-kurihama-blog"
+  },
+  {
+   "name": "くりはま花の国",
+   "subject": "flowers",
+   "url": "https://www.kanagawaparks.com/kurihama/",
+   "publisher": "くりはまフラワーパートナーズ(くりはま花の国)",
+   "source_class": "official",
+   "kind": "status",
+   "reason": "expired",
+   "current_date": "2026-11-16",
+   "last_read": "2026-11-24T23:28:56+09:00",
+   "source_id": "kanagawaparks-kurihama"
+  }
+ ],
+ "current_status": {
+  "places": [],
+  "spread_line": null,
+  "open": {
+   "where": "横浜から行ける範囲",
+   "what": "紅葉・花・野鳥",
+   "species": [],
+   "known": [
+    {
+     "name": "三溪園",
+     "fact": "F110",
+     "state_date": "2026-11-28",
+     "publisher": "公益財団法人三溪園保勝会",
+     "source_class": "official"
+    },
+    {
+     "name": "大山寺・大山阿夫利神社下社",
+     "fact": "F111",
+     "state_date": "2026-11-27",
+     "publisher": "一般社団法人伊勢原市観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "くりはま花の国",
+     "fact": "F112",
+     "state_date": "2026-11-27",
+     "publisher": "くりはまフラワーパートナーズ(くりはま花の国)",
+     "source_class": "official"
+    },
+    {
+     "name": "県立相模原公園",
+     "fact": "F036",
+     "state_date": "2026-11-27",
+     "publisher": "神奈川県公園協会・サカタのタネグリーンサービスグループ",
+     "source_class": "official"
+    },
+    {
+     "name": "花菜ガーデン",
+     "fact": "F041",
+     "state_date": "2026-11-27",
+     "publisher": "花菜ガーデン",
+     "source_class": "official"
+    },
+    {
+     "name": "東京港野鳥公園",
+     "fact": "F043",
+     "state_date": "2026-11-27",
+     "publisher": "東京港野鳥公園 レンジャーブログ",
+     "source_class": "official"
+    },
+    {
+     "name": "鎌倉 長谷寺",
+     "fact": "F067",
+     "state_date": "2026-11-26",
+     "publisher": "長谷寺(鎌倉)",
+     "source_class": "official"
+    },
+    {
+     "name": "桜山公園",
+     "fact": "F113",
+     "state_date": "2026-11-26",
+     "publisher": "藤岡市",
+     "source_class": "official"
+    },
+    {
+     "name": "さむかわ冬のひまわり",
+     "fact": "F114",
+     "state_date": "2026-11-26",
+     "publisher": "寒川町観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "元箱根",
+     "fact": "F115",
+     "state_date": "2026-11-26",
+     "publisher": "箱根町観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "国営昭和記念公園",
+     "fact": "F116",
+     "state_date": "2026-11-26",
+     "publisher": "国営昭和記念公園",
+     "source_class": "official"
+    },
+    {
+     "name": "一条恵観山荘",
+     "fact": "F117",
+     "state_date": "2026-11-25",
+     "publisher": "公益社団法人鎌倉市観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "鶴岡八幡宮",
+     "fact": "F118",
+     "state_date": "2026-11-25",
+     "publisher": "公益社団法人鎌倉市観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "ヴェルニー公園",
+     "fact": "F046",
+     "state_date": "2026-11-25",
+     "publisher": "よこすかseasideパートナーズ(ヴェルニー公園)",
+     "source_class": "official"
+    },
+    {
+     "name": "箱根 湖尻",
+     "fact": "F119",
+     "state_date": "2026-11-25",
+     "publisher": "箱根町観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "日塩もみじライン",
+     "fact": "F120",
+     "state_date": "2026-11-24",
+     "publisher": "日光市観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "日光だいや川公園",
+     "fact": "F121",
+     "state_date": "2026-11-24",
+     "publisher": "日光市観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "杉並木公園",
+     "fact": "F122",
+     "state_date": "2026-11-24",
+     "publisher": "日光市観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "足尾 銀山平",
+     "fact": "F123",
+     "state_date": "2026-11-24",
+     "publisher": "日光市観光協会",
+     "source_class": "official"
+    },
+    {
+     "name": "鬼怒川温泉 丸山",
+     "fact": "F124",
+     "state_date": "2026-11-24",
+     "publisher": "日光市観光協会",
+     "source_class": "official"
+    }
+   ],
+   "earlier": [
+    {
+     "name": "宮ノ下",
+     "fact": "F125",
+     "state_date": "2026-11-13",
+     "publisher": "箱根町観光協会"
+    },
+    {
+     "name": "旧街道 甘酒茶屋付近",
+     "fact": "F126",
+     "state_date": "2026-11-13",
+     "publisher": "箱根町観光協会"
+    },
+    {
+     "name": "犀川白鳥湖",
+     "fact": "F127",
+     "state_date": "2026-11-10",
+     "publisher": "安曇野市(観光課)"
+    },
+    {
+     "name": "御宝田遊水地",
+     "fact": "F128",
+     "state_date": "2026-11-10",
+     "publisher": "安曇野市(観光課)"
+    },
+    {
+     "name": "奥日光 湯ノ湖",
+     "fact": "F129",
+     "state_date": "2026-11-09",
+     "publisher": "日光市観光協会"
+    },
+    {
+     "name": "奥日光 戦場ヶ原(赤沼付近)",
+     "fact": "F130",
+     "state_date": "2026-11-09",
+     "publisher": "日光市観光協会"
+    },
+    {
+     "name": "奥日光 竜頭滝",
+     "fact": "F131",
+     "state_date": "2026-11-09",
+     "publisher": "日光市観光協会"
+    },
+    {
+     "name": "霧降高原 キスゲ平園地",
+     "fact": "F132",
+     "state_date": "2026-11-09",
+     "publisher": "日光市観光協会"
+    },
+    {
+     "name": "瀬戸合峡",
+     "fact": "F133",
+     "state_date": "2026-11-09",
+     "publisher": "日光市観光協会"
+    },
+    {
+     "name": "鬼怒沼",
+     "fact": "F134",
+     "state_date": "2026-11-09",
+     "publisher": "日光市観光協会"
+    },
+    {
+     "name": "六方沢(六方沢橋)",
+     "fact": "F135",
+     "state_date": "2026-11-09",
+     "publisher": "日光市観光協会"
+    },
+    {
+     "name": "府中市郷土の森博物館",
+     "fact": "F136",
+     "state_date": "2026-11-09",
+     "publisher": "府中市郷土の森博物館(指定管理者)"
+    },
+    {
+     "name": "長瀞(月の石もみじ公園)",
+     "fact": "F137",
+     "state_date": "2026-11-09",
+     "publisher": "長瀞町観光協会"
+    },
+    {
+     "name": "金石水管橋(長瀞)",
+     "fact": "F138",
+     "state_date": "2026-11-09",
+     "publisher": "長瀞町観光協会"
+    },
+    {
+     "name": "埼玉県立自然の博物館",
+     "fact": "F139",
+     "state_date": "2026-11-09",
+     "publisher": "長瀞町観光協会"
+    },
+    {
+     "name": "岩畳",
+     "fact": "F140",
+     "state_date": "2026-11-09",
+     "publisher": "長瀞町観光協会"
+    },
+    {
+     "name": "宝登山神社",
+     "fact": "F141",
+     "state_date": "2026-11-09",
+     "publisher": "長瀞町観光協会"
+    },
+    {
+     "name": "道光寺のイチョウ",
+     "fact": "F142",
+     "state_date": "2026-11-09",
+     "publisher": "長瀞町観光協会"
+    },
+    {
+     "name": "袋田の滝",
+     "fact": "F143",
+     "state_date": "2026-11-09",
+     "publisher": "大子町観光協会"
+    },
+    {
+     "name": "永源寺(もみじ寺)",
+     "fact": "F144",
+     "state_date": "2026-11-09",
+     "publisher": "大子町観光協会"
+    }
+   ],
+   "searched": null
+  }
+ },
+ "rules": [
+  "ウェザーニュース(転載を含む)・tenki.jp・日本気象協会の予想と、SNS の投稿は使わない。",
+  "例外: 公式ページに載った発行元自身の投稿として確かめた事実(資料に「公式ページに載った発行元の投稿」とあるもの)は使える。出典は公式ページ。状態の語と日付を自分の言葉で書き、投稿の文を長く引かない(本人の返事 4、2026-11-28)。",
+  "山と溪谷オンラインは、状態の語・日付・URL だけ。",
+  "行事(まつり・ライトアップなど)の期間を、例年の見頃や今の色づきとして書かない。",
+  "範囲は横浜から片道250km前後。範囲の外の場所を書かない。",
+  "今年の現況・日付・行事の名前と期間・開園時間・休園日・料金・電話・通行止め・特定の名所の例年の時期は、確かめた事実にあるときだけ書き、文の終わりに印 [F001] / [K001] を付ける。",
+  "確かめた事実にないことは「今年の状況は確かめられていません」のように書くか、書かない。",
+  "内部の言葉(資料・カード・記録・検査・id など)と作業の事情を答えに書かない。答えの最後に質問を書かない。",
+  "種の見分け方・特徴(散り方・花や葉の形・色・大きさ・くちばしや羽・鳴き声・毒・似た種との違い)は、カードにあることだけを印つきで書く(段階82)。",
+  "答えの最後に [場所] の一覧を書く(記録: 確かめた場所 / 知識: 自分の知識で添えた場所(都県)。3か所まで)。",
+  "知識の説明(なぜ今・仕組み)は、おすすめの直後に置かない。関係する場所の行の中か、場所の一覧のあとに置く。同じ会話の前の答えに書いた説明は繰り返さない。",
+  "距離は、最初に書く所だけ出発地を付ける(「横浜から直線で約6km」)。2か所目からは「直線で約22km」。距離の無い候補には距離を書かない。",
+  "場所の行(「- **名前**」の行)で今年の現況の事実を使うときは、その状態(「見ごろを迎えたモミジの木が増えてきた」「開花中」など)を行の中に書く。最初の文に書いた状態も、場所の行にもう一度書く。日付と発行元だけの行(「11月28日時点の○○の発表です」)にしない。",
+  "場所の一覧(「## 注意」より前の「- **名前**」の行)に入れるのは、聞かれた花・鳥・紅葉が見られる根拠(今年の現況・例年の目安・観察記録・その場所の解説)の印がある場所だけ。通行止め・休園・開園時間など施設の案内しか無い場所は、場所の一覧に入れず「## 注意」に書く。",
+  "利用者への文は、資料の先頭の「予告」の 1 行と、最後の答えだけ。照合で直すあいだ(不合格のあと・書き直しの前)も、「下書きを直しています」のような文を書かない。"
+ ],
+ "fallback": {
+  "text": "現況が確認できている場所と、できていない場所があります。\n対象の日は11/29です。\n横浜からの距離で選びました。\n\n紅葉\n見頃に向かう可能性がある場所を選びました。\n今回のおすすめ\n手軽に楽しむ\n① 三溪園(横浜市中区)\n・今の状況は見ごろを迎えたモミジの木が増えてきました(11/28時点、公益財団法人三溪園保勝会)\n・例年の見頃: 11月中旬～12月中旬\n・見頃が続いている可能性があります\n・三溪園 紅葉の遊歩道開放ほか紅葉関連イベント(主催者が設定した期間): まつり期間中(11/20〜12/13)\n・開園 9:00〜17:00(最終入園16:30)。茶店の臨時休業のお知らせあり(11/4更新)\n歩いて楽しむ\n② 高尾山(八王子市) 約39km\n・今の状況は色づき始め(11/6時点、高尾ビジターセンター)\n・22日前の記録です\n・例年の見頃: 11月中旬～12月上旬\n・見頃に入っている可能性があります\n・高尾山もみじまつり(主催者が設定した期間): まつり期間中(10/24〜12/13)\n・高尾山口観光案内所(むささびハウス) 042-673-3461\n・見頃を狙うなら11/28〜11/29の週末が目安です(例年の見頃(Enjoy Tokyo、公式ではありません)から。今年の現況は分かりません)\n絶景・遠出\n③ 杉並木公園 約140km\n・今の状況は真っ盛り(11/24時点、日光市観光協会)\n・4日前の記録です\n・例年の見頃: 11月上旬～11月下旬\n・終盤の可能性があります\n\n花\n現況が確認できている場所と、できていない場所があります。\n今回のおすすめ\n① 県立相模原公園(相模原市) 約22km\n・今の状況はサザンカ: 開花中(11/27時点、神奈川県公園協会・サカタのタネグリーンサービスグループ)\n・例年の見頃: 11/1〜12/31\n・例年の見頃の時期にあたります\n・見頃を狙うなら11/28〜11/29の週末が目安です(例年の見頃(県立相模原公園 指定管理者 神奈川県公園協会・サカタのタネ・サカタのタネGS グループ、公式)から。今年の現況は分かりません)\n② 花菜ガーデン(平塚市)\n・今の状況は見ごろの植物: サザンカ・秋バラ(11/27時点、花菜ガーデン)\n・例年の見頃: 神奈川の秋バラは10月中旬～11月上旬頃のスポットが多い\n・終盤の可能性があります\n③ くりはま花の国(横須賀市) 約28km\n・今の状況はコスモス園の右サイドの皇帝ダリアは満開です(11/20時点、くりはまフラワーパートナーズ(くりはま花の国))\n・8日前の記録です\n・例年の時期は分かりません\n・終盤の可能性があります\n\n野鳥\n今年の状況は確認できていません。例年の時期とまつりの日程から選びました。\n今回のおすすめ\n① 東京港野鳥公園 約22km\n・今年の状況は確認できていません\n・この時期に見られる鳥はハシビロガモ・オカヨシガモ・オオタカ・カワセミ・ジョウビタキです\n・開園 9:00〜16:30(11〜1月。入園受付は閉園30分前まで)、休園日は毎週月曜(祝日の場合は翌平日)\n\n横浜(気象庁の標本木。都市部の観測)のかえでの紅葉は、平年は12月中旬ごろです(1991〜2020年の平均、29年分。早い年は12月3日、遅い年は12月27日)。都市部の標本木の観測で、山地の見頃とは別です。\n\n今年の情報が確認できていない候補\n・鎌倉 長谷寺: 例年の見頃: 鎌倉市観光協会: 鎌倉市内全体の 11月下旬〜12月上旬(長谷寺だけの例年値ではない)(今年の情報は確認できていません)\n・久良岐公園: 例年の見頃: 11月中旬～12月上旬(今年の情報は確認できていません)\n・保土ケ谷公園: 例年の見頃: 11月下旬～12月上旬(今年の情報は確認できていません)\n\n高尾ビジターセンターは、11/27時点で「麓・中腹・山頂・もみじ台散り始め、ケーブルカー沿線7割」と発信しています。\n開館時間・休館日: 10:00〜16:00、休館は月曜（祝日の場合は連休明けの平日）・年末年始\n\nガイドの目: 新潟市のガイドブックは、野鳥を不安にさせない距離から静かに観察するよう求めている。新潟市のガイドブックは、餌付け・音声での誘引・ストロボ撮影を避けるよう求めている。新潟市のガイドブックは、希少な鳥の場所をネットに出すと人が集まるおそれがあると注意している(新潟市)\n\n行く前に確認すること\nくりはま花の国: 一部開園(10月24日より)。コスモスまつり期間中の無料バスを11月7日から運行(11/6時点の公式のお知らせ)\nくりはま花の国: お知らせ「コスモスまつり終了について」(11月16日配信)(11/16時点の公式のお知らせ)\n2026年は10月31日〜12月6日、6号路が終日登りの一方通行。紅葉の時期の混雑に合わせた通行の決まり(高尾ビジターセンター)\n\n確かさの補足\nまつり・行事の期間は、11/6に確かめたもの(22日前)です。最新の日程は主催者の公式ページで確かめてください。\n\n出典\n気象庁ホームページ(https://www.data.jma.go.jp/sakura/data/download_ruinenchi.html)。平年の目安は、気象庁の観測値をもとに、イキモノビヨリが計算\nhttps://kana-garden.com/\nhttps://koyo.walkerplus.com/detail/ar0314e123975/\nhttps://takaovc.ces-net.jp/\nhttps://takaovc.ces-net.jp/?p=7758\nhttps://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html\nhttps://www.city.niigata.lg.jp/kurashi/kankyo/hozen/shizenfureai/biodiversity/guidebook_pamphlet.files/yatyokansatu_guidebook.pdf\nhttps://www.enjoytokyo.jp/article/109052/\nhttps://www.hkc.or.jp/takaosan/momiji_fes/\nhttps://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php\nhttps://www.kanagawa-park.or.jp/sagamihara/flower.html\nhttps://www.kanagawaparks.com/kurihama/\nhttps://www.kanagawaparks.com/kurihama/blog/\nhttps://www.nikko-kankou.org/flowering/autumn-leaves\nhttps://www.sankeien.or.jp/\nhttps://www.sankeien.or.jp/news/10921/\nhttps://www.tptc.co.jp/park/03_08/guide\n\n写真つきのページにもできます。\n",
+  "stage": 2,
+  "status": "PASS"
+ },
+ "auto_refresh": {
+  "pages": [
+   {
+    "url": "https://www.sankeien.or.jp/news/10921/",
+    "name": "三溪園",
+    "subject": "autumn_leaves",
+    "publisher": "公益財団法人三溪園保勝会",
+    "current_date": "2026-11-28",
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   },
+   {
+    "url": "https://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php",
+    "name": "県立相模原公園",
+    "subject": "flowers",
+    "publisher": "県立相模原公園 指定管理者 神奈川県公園協会・サカタのタネ・サカタのタネGS グループ",
+    "current_date": null,
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   },
+   {
+    "url": "https://wbsj-wildbirdpark.blog.jp/archives/cat_773662.html",
+    "name": "東京港野鳥公園",
+    "subject": "birds",
+    "publisher": "公益財団法人日本野鳥の会(東京港野鳥公園の管理者)",
+    "current_date": "2026-11-27",
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   },
+   {
+    "url": "https://www.kanagawaparks.com/kurihama/blog/",
+    "name": "くりはま花の国",
+    "subject": "flowers",
+    "publisher": "くりはま花の国 指定管理者 くりはまフラワーパートナーズ",
+    "current_date": null,
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   },
+   {
+    "url": "https://www.kanagawaparks.com/kurihama/",
+    "name": "くりはま花の国",
+    "subject": "flowers",
+    "publisher": "くりはまフラワーパートナーズ(くりはま花の国)",
+    "current_date": "2026-11-16",
+    "result": "failed",
+    "detail": "通信しない(テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません)"
+   }
+  ],
+  "elapsed_s": 0.0,
+  "requests": 0,
+  "refused": "テスト中(BIYORI_UNDER_TEST=1)は --live を常に拒否します。BIYORI_ALLOW_LIVE=1 があっても実行しません"
+ }
+}

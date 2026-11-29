@@ -48,5 +48,195 @@ class NoStillUnavailable(unittest.TestCase):
                 self.assertFalse({"no_creatures", "no_stars_creatures"} & {g["kind"] for g in doc["gaps"]})
 
 
+# ---------------------------------------------------------------- 生きもの(見本の棚 shelf_hl・--now 2026-11-28T09:00)
+from test_concierge_nature import ALL, build, fact_of, sample      # noqa: E402
+
+from concierge import fallback as F                                 # noqa: E402
+from concierge import verify as V                                   # noqa: E402
+
+TAKAO_Q = "今週末、高尾山に登って紅葉も見たい"
+
+
+def _e(doc, name):
+    return next(f for f in doc["nature"]["facts"] if f["name"] == name)
+
+
+def _codes(draft, doc):
+    return {e["code"] for e in V.check(draft, doc)["errors"]}
+
+
+def _replace_line(draft, eid, sentence):
+    """控えの文の、その生きものの印で終わる行を、文に置き換える(ほかの行はそのまま)。"""
+    rows = draft.split("\n")
+    i = next(k for k, r in enumerate(rows) if r.rstrip().endswith(f"[{eid}]"))
+    rows[i] = sentence
+    return "\n".join(rows)
+
+
+class NewerCurrent(unittest.TestCase):
+    """3-1: 候補の現況より新しい公式の現況の事実があれば、それを答えに使う現況にする。"""
+
+    def setUp(self):
+        self.doc = build(self, TAKAO_Q, ["登山・ハイキング", "紅葉"], "takao-climb-1130", mountains=["高尾山"])
+        self.e = _e(self.doc, "高尾山")
+
+    def test_the_newer_fact_is_the_current(self):
+        e = self.e
+        self.assertEqual(e["current_from"], "fact")
+        self.assertEqual((e["current_date"], e["current_fact"]), ("2026-11-27", "F018"))
+        self.assertEqual(e["current_state"], "麓・中腹・山頂・もみじ台散り始め、ケーブルカー沿線7割")     # 1 つの語に丸めない
+        self.assertEqual(e["current_before"], {"state": "色づき始め", "date": "2026-11-06", "source": "高尾ビジターセンター"})
+        self.assertEqual(e["certainty"], "official_current")
+        self.assertEqual(e["evidence"][0]["source_fact"], "F018")                                         # 新しい事実が先
+        md = B.render_md(self.doc)
+        self.assertLess(md.index("いちばん新しい発表"), md.index("その前の発表「色づき始め」"))
+
+    def test_old_brief_without_place_keeps_the_candidate_current(self):
+        doc = build(self, TAKAO_Q, ["登山・ハイキング", "紅葉"], "takao-climb", mountains=["高尾山"])
+        e = _e(doc, "高尾山")
+        self.assertEqual((e["current_from"], e["current_date"], e["current_before"]), ("candidate", "2026-11-06", None))
+
+    def test_checks(self):
+        d = F.draft(self.doc)
+        self.assertTrue(V.check(d, self.doc)["ok"], V.check(d, self.doc)["errors"])
+        i = self.e["id"]
+
+        def nat(text):
+            return {c for c in _codes(_replace_line(d, i, text), self.doc) if c.startswith("nature")}
+        good = f"高尾山の紅葉は、11月27日時点の高尾ビジターセンターの発表では、麓・中腹・山頂・もみじ台が散り始め、ケーブルカー沿線が7割です。[{i}]"
+        self.assertEqual(nat(good), set())
+        self.assertEqual(nat(good + f"その前の11月6日時点の発表では色づき始めでした。[{i}]"), set())
+        old_only = f"高尾山の紅葉は、11月6日時点の高尾ビジターセンターの発表では色づき始めでした。[{i}]"
+        self.assertIn("nature_newer_ignored", nat(old_only))
+        self.assertIn("nature_newer_ignored", nat(old_only + f"その後の発表は、ここでは確かめられていません。[{i}]"))
+        mixed = f"高尾山の紅葉は、11月27日時点の高尾ビジターセンターの発表では色づき始めでした。[{i}]"            # 日付と状態の取り違え
+        self.assertIn("nature_state_mismatch", nat(mixed))
+
+
+class OtherMountainIsNotNear(unittest.TestCase):
+    """3-2: 別の山の名所を「近く」として添えない。同じ山の名所(mountain_site_ref が同じ)は今までどおり。"""
+
+    def test_mitake_does_not_get_takao(self):
+        for name in ("tomorrow", "tomorrow-1130"):
+            with self.subTest(name=name):
+                doc = build(self, "明日なにかおすすめある?", ALL, name, when="明日")
+                y = fact_of(doc, "御岳山", "2026-11-29")
+                E = {f["id"]: f for f in doc["nature"]["facts"]}
+                adds = [E[a["fact"]] for p in doc["plans"] if p["main"]["kind"] == "mountain" and p["main"]["fact"] == y["id"]
+                        for a in p["adds"] if a["kind"] == "nature"]
+                self.assertFalse([f["name"] for f in adds if "高尾山" in f["name"] or (f["mountain_site_ref"] or "").startswith("yamabiyori:")])
+                self.assertNotIn("近くの高尾山", F.draft(doc))
+
+    def test_oyama_keeps_its_own_site(self):
+        doc = build(self, "今週末、大山の紅葉は?", ["紅葉"], "oyama", mountains=["大山(伊勢原)"])
+        y = fact_of(doc, "大山", "2026-11-28")
+        E = {f["id"]: f for f in doc["nature"]["facts"]}
+        p = next(p for p in doc["plans"] if p["main"]["fact"] == y["id"])
+        adds = [a for a in p["adds"] if a["kind"] == "nature"]
+        self.assertEqual([(E[a["fact"]]["name"], a["by"]) for a in adds], [("大山寺・大山阿夫利神社下社", "mountain_site_ref")])
+
+
+class FlowerNames(unittest.TestCase):
+    """3-3: 花は名前で。名前の無い花の候補は、生きものが起点の案にしない。"""
+
+    def setUp(self):
+        self.doc = build(self, "明日なにかおすすめある?", ALL, "tomorrow-1130", when="明日")
+
+    def test_names_state_and_date(self):
+        e = _e(self.doc, "県立相模原公園")
+        self.assertEqual([(x["name"], x["state"], x["date"]) for x in e["flower_names"]], [("サザンカ", "開花中", "2026-11-27")])
+        self.assertIn("サザンカ", e["say"])
+        self.assertIn("花の名前(この名前で書く", B.render_md(self.doc))
+        self.assertIn("サザンカが開花中でした", F.draft(self.doc))
+        starts = [self.doc["nature"]["facts"][int(p["main"]["fact"][1:]) - 1] for p in self.doc["plans"] if p["main"]["kind"] == "nature"]
+        self.assertTrue(all(f["flower_names"] for f in starts if f["subject"] == "flowers"))
+        self.assertGreater(self.doc["nature"]["not_start"]["no_flower_name"], 0)
+
+    def test_unnamed_flower_sentence_is_stopped(self):
+        d = F.draft(self.doc)
+        i = _e(self.doc, "県立相模原公園")["id"]
+        self.assertIn("nature_flower_unnamed", _codes(_replace_line(d, i, f"県立相模原公園の花は、11月27日時点で開花中でした。[{i}]"), self.doc))
+        self.assertNotIn("nature_flower_unnamed", _codes(_replace_line(d, i, f"県立相模原公園では、11月27日時点で、サザンカが開花中でした。[{i}]"), self.doc))
+
+    def test_unknown_state_date_is_not_a_point(self):
+        from datetime import date
+        from concierge import nature as NT
+        from concierge.common import config
+        nd, _ = NT.select(sample("tomorrow-1130"), ["flowers"], [date(2026, 11, 29)], {"name": "横浜", "lat": 35.4437, "lon": 139.638},
+                          config(), B)
+        e = next(f for f in nd["pool"] if f["name"] == "ヴェルニー公園")
+        self.assertEqual((e["current_state"], e["current_date"]), ("状態不明", "2026-11-25"))
+        self.assertNotIn("11月25日時点", e["say"])
+
+
+class OldDateIsNotCurrent(unittest.TestCase):
+    """3-4: 対象の日より 1 年以上前の現況の日付は、現況として数えない。"""
+
+    def test_zama_2002(self):
+        doc = build(self, "今週末、野鳥を見に行きたい", ["野鳥"], "birds")
+        e = _e(doc, "県立座間谷戸山公園")
+        self.assertEqual((e["old_current_date"], e["current_date"], e["current_state"]), ("2002-11-30", None, None))
+        self.assertIn(e["certainty"], ("typical", "none"))
+        self.assertFalse([x for x in e["say"] + e["say_more"] if "2002" in x or "11月30日" in x or "11/30" in x])
+        self.assertIn("古い日付(2002-11-30)のため現況として数えない", B.render_md(doc))
+
+    def test_this_year(self):
+        from datetime import date
+        from concierge import nature as NT
+        first = date(2026, 11, 28)
+        self.assertTrue(NT.this_year("2025-11-29", first))
+        self.assertFalse(NT.this_year("2025-11-28", first))
+        self.assertFalse(NT.this_year("2002-11-30", first))
+
+
+class NatureOnlyFallback(unittest.TestCase):
+    """3-6(決定 5 イ): 生きものの語だけの質問の控えの文は、生きものの行から(予報が古いときは、その決まった文を最初に置く決まりのまま)。"""
+
+    def test_birds(self):
+        doc = build(self, "今週末、野鳥を見に行きたい", ["野鳥"], "birds")
+        r = V.check(F.draft(doc), doc)
+        self.assertTrue(r["ok"], r["errors"])
+        rows = [x for x in r["final"].split("\n") if x.strip()]
+        self.assertTrue(rows[0].startswith(doc["lines"]["data_time"]["text"]))       # 見本の棚は古い(stale_first)
+        self.assertEqual(rows[1], "花・紅葉・野鳥では、次の名所があります。")
+        self.assertIn("東京港野鳥公園", rows[2])
+        self.assertLess(r["final"].index("東京港野鳥公園"), r["final"].index("陣馬山"))      # 山の行は後
+
+    def test_mountain_question_keeps_the_old_order(self):
+        doc = build(self, "今週末、大山の紅葉は?", ["登山・ハイキング", "紅葉"], "oyama")
+        d = F.draft(doc)
+        self.assertGreater(d.index("花・紅葉・野鳥では"), d.index("[Y"))
+
+
+class RankReasonNature(unittest.TestCase):
+    """3-8: 1 位でない山を先に挙げる理由に、その山の名所の生きものの事実を使える(資料にあるときだけ)。"""
+
+    def test_note_has_the_nature_fact(self):
+        doc = build(self, "今週末のおすすめプランは?", ALL, "plan-1130")
+        n = next(x for x in doc["rank_notes"] if x["name"] == "大山(伊勢原)" and x["date"] == "2026-11-28")
+        E = {f["id"]: f for f in doc["nature"]["facts"]}
+        self.assertEqual([E[i]["name"] for i in n["nature"]], ["大山寺・大山阿夫利神社下社"])
+        self.assertIn("理由に書ける生きもの", B.render_md(doc))
+        self.assertTrue(any("理由に書ける生きもの" in r for r in doc["rules"]))
+        other = next(i for i in E if i not in n["nature"])
+        y1 = next(f["id"] for f in doc["facts"] if f["name"] == "陣馬山" and f["date"] == "2026-11-28")
+        line = f"点数は陣馬山のほうが高いのですが、大山を先に挙げます。[{n['id']}][{n['fact']}][{y1}]大山には紅葉の名所があります。[{n['fact']}]"
+        rows = F.draft(doc).split("\n")
+        rows = [r.replace("[おすすめ] ", f"[おすすめ] {n['fact']}, ") if r.startswith("[おすすめ]") else r for r in rows]
+        rows.insert(1, line + "[@]")                          # 1 番目にすすめる山を大山に(理由の文と、すぐ次の文)
+        bad = "\n".join(rows).replace("[@]", f"[{other}]")
+        self.assertIn("rank_reason_nature", _codes(bad, doc))
+        ok = "\n".join(rows).replace("[@]", f"[{n['nature'][0]}]")
+        codes = _codes(ok, doc)
+        self.assertNotIn("rank_reason_nature", codes)
+        self.assertNotIn("rank_reason_missing", codes)
+        self.assertNotIn("nature_score", codes)
+
+    def test_mountain_only_brief_has_no_nature_in_notes(self):
+        base = base_with_shelf(self)
+        doc = B.build(question="今週末どこ?", when="今週末", now=parse_now(NOW), base=base)
+        self.assertFalse([x for x in doc["rank_notes"] if "nature" in x])
+
+
 if __name__ == "__main__":
     unittest.main()

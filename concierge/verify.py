@@ -947,6 +947,12 @@ def _check_rank_note(X, sents, picks, errs):
         return
     first = next((i for s in sents for i in s["ids"] if i in picks and X.ids.get(i, ("",))[0] == "Y"), None)
     n = notes.get(first)
+    for k, s in enumerate(sents if n else []):             # 3-8: 理由の文とそのすぐ次の文の生きものの印は、その山の名所の事実だけ
+        near = n["id"] in s["ids"] or (k > 0 and n["id"] in sents[k - 1]["ids"])
+        bad = [i for i in s["ids"] if near and X.ids.get(i, ("",))[0] == "E" and i not in (n.get("nature") or [])]
+        if bad:
+            errs.append(_err("rank_reason_nature", s, f"理由の文の生きもの {', '.join(bad)} は、{n['name']}の名所の事実でない",
+                             f"理由にできる生きものは、資料の [{n['id']}] の「理由に書ける生きもの」だけ"))
     if n and not any(n["id"] in s["ids"] for s in sents):
         errs.append(_err("rank_reason_missing", None, f"点数が 1 位の山({'・'.join(X.ids[i][1]['name'] for i in n['among'])})でない{n['name']}を 1 番目に挙げたのに、理由の文がない",
                          f"[{n['id']}] と両方の山の印を付けて、先に挙げる理由を危険信号と風の数字だけで 1 文で書く(例: 点数は陣馬山のほうが高いのですが、朝の風が強いので、風の弱い天上山を先に挙げます)"))

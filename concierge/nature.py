@@ -6,6 +6,7 @@
 - どこかで失敗しても止めない: problem に理由を入れて返し、資料は山・星だけで作る(足りないもの nature_unavailable)。"""
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import date, timedelta
@@ -130,6 +131,18 @@ def _base(name):
     return name.split("(")[0].strip()
 
 
+QUOTE_RE = re.compile(r"「(.+?)」")
+POINT_STATE_RE = re.compile(r"時点[:：]\s*(.+?)。?$")
+
+
+def state_text(e):
+    """事実の文の状態の部分(段で分かれた状態を 1 つの語にまとめない)。施設の発信の「…と発信しています」は括弧の中、
+    「○○発信、11/27時点: …」は「時点:」のあと。取れなければ None(推測しない)。"""
+    t = e.get("content") or ""
+    m = QUOTE_RE.search(t) or POINT_STATE_RE.search(t)
+    return m.group(1).strip() if m else None
+
+
 def _evidence(ib, name):
     out = []
     for f in ib.get("facts") or []:
@@ -139,6 +152,71 @@ def _evidence(ib, name):
                         "source_class": f.get("source_class"), "url": f.get("url"), "observed": f.get("observed"),
                         "stale_days": (f.get("fields") or {}).get("stale_days")})
     return out
+
+
+def this_year(iso_day, first):
+    """3-4: 現況の日付が、対象の日(first)より 1 年以上前でないか(今年の現況かどうかの区切り。仮の値ではない)。"""
+    try:
+        d = date.fromisoformat(str(iso_day)[:10])
+    except ValueError:
+        return False
+    if first is None:
+        return True
+    try:
+        limit = first.replace(year=first.year - 1)
+    except ValueError:                                     # 2/29
+        limit = first.replace(year=first.year - 1, day=28)
+    return d > limit
+
+
+def _newer_current(cand, ev, first):
+    """3-1: 同じ名所の今年の現況の事実のうち、候補の current_date より新しい公式の発表(いちばん新しいもの)。無ければ None。
+    状態の部分が文から取れない事実は使わない。"""
+    cd = cand.get("current_date")
+    if not cd:
+        return None
+    hits = [e for e in ev if e["kind"] == "current" and e.get("observed") and str(e["observed"])[:10] > str(cd)[:10]
+            and e.get("source_class") == "official" and this_year(e["observed"], first) and state_text(e)]
+    hits.sort(key=lambda e: str(e["observed"]), reverse=True)
+    return hits[0] if hits else None
+
+
+FLOWER_NAME = r"[一-龥ァ-ヴー]{1,12}"
+
+
+def flower_names(ev, states, labels, first):
+    """3-3: 花の名所の事実の文から、花の名前と状態(と時点)。→ [{name, state, date, fact, source}](新しい順・同じ名前は 1 回)。
+    形は 3 つだけ(推測で広げない): 「サザンカ: 開花中(11/27時点…)」・「見ごろの植物: サザンカ・秋バラ」(labels の見出し)・
+    「皇帝ダリアは満開」「曙が開花」。状態は states の語を含むものだけ。日付は事実の観察の日(候補の「状態不明」の日付は使わない)。"""
+    out = []
+    st_re = "|".join(re.escape(w) for w in sorted(states, key=len, reverse=True))
+    for e in ev:
+        if e["kind"] != "current" or not e.get("observed") or not this_year(e["observed"], first):
+            continue
+        body = re.sub(r"[(（][^()（）]*時点[^()（）]*[)）]", "", e.get("content") or "").strip()
+        body = body.split(": ", 1)[1].strip() if ": " in body else body              # 名所の名前の見出しを外す
+        found = []
+        for lab in labels:
+            m = re.match(rf"{re.escape(lab)}[:：]\s*(.+?)。?$", body)
+            st = next((w for w in states if w in lab), None)
+            if m and st:
+                found += [(n.strip(), st) for n in re.split(r"[・、,]", m.group(1)) if n.strip()]
+        if not found:
+            m = re.match(rf"({FLOWER_NAME})[:：]\s*([^()（）。:：]*?(?:{st_re})[^()（）。:：]*)。?$", body)
+            if m:
+                found.append((m.group(1), m.group(2).strip()))
+        if not found:
+            found += [(m.group(1), m.group(2)) for m in re.finditer(rf"({FLOWER_NAME})(?:は|が)({st_re})", body)]
+        for n, st in found:
+            if n in labels or any(w in n for w in states):
+                continue
+            out.append({"name": n, "state": st, "date": str(e["observed"])[:10], "fact": e["source_fact"], "source": e.get("source")})
+    seen, uniq = set(), []
+    for x in sorted(out, key=lambda x: x["date"], reverse=True):
+        if x["name"] not in seen:
+            seen.add(x["name"])
+            uniq.append(x)
+    return uniq
 
 
 UNKNOWN_STATES = ("状態不明",)          # 状態の語として扱わない現況(イキモノビヨリの「状態不明」)
@@ -183,6 +261,8 @@ def select(nat, keys, target_days, org, c, B):
     if miss and want:
         labs = "・".join(B.md_label(d) for d in miss)
         gaps.append(("nature_day_mismatch", DAY_MISMATCH.format(days=labs), [B.md_label(d) for d in miss]))
+    first = min(target_days) if target_days else None
+    NV = _nature_words()
     same_origin = (ib.get("origin") or "") == org["name"]
     max_km = c["origin"]["max_straight_line_km"]
     pool, excluded, seen = [], {}, set()
@@ -213,20 +293,40 @@ def select(nat, keys, target_days, org, c, B):
             continue
         seen.add((sub, name))
         ev = _evidence(ib, name)
+        cand = dict(cand)
+        old_date = None
+        if cand.get("current_date") and not this_year(cand["current_date"], first):     # 3-4: 1 年以上前の日付は現況として数えない
+            old_date = str(cand["current_date"])[:10]
+            cand["current_state"], cand["current_date"] = None, None
+        ev = [e for e in ev if not (e["kind"] == "current" and e.get("observed") and not this_year(e["observed"], first))]
+        newer = _newer_current(cand, ev, first)
+        before = None
+        if newer:                                          # 3-1: 新しい公式の現況を、答えに使う現況にする(段で分かれた状態は文のまま)
+            before = {"state": cand.get("current_state"), "date": cand.get("current_date"), "source": _current_source(cand, ev)}
+            cand["current_state"], cand["current_date"] = state_text(newer), str(newer["observed"])[:10]
+            ev = [newer] + [e for e in ev if e is not newer]
         cert = _certainty(cand, ev)
         dsay = None
         if km is not None:
             dsay = (cand.get("distance_text") if same_origin and cand.get("distance_text") else B.distance_say(km, c))
-        stale = [e["stale_days"] for e in ev if e["kind"] == "current" and e.get("stale_days")]
-        src = _current_source(cand, ev)
+        if newer:
+            stale = [newer["stale_days"]] if newer.get("stale_days") else []
+        else:
+            stale = [e["stale_days"] for e in ev if e["kind"] == "current" and e.get("stale_days")]
+        src = newer["source"] if newer else _current_source(cand, ev)
+        fl = flower_names(ev, NV["states"], NV.get("flower_list_labels") or [], first) if sub == "flowers" else []
         say = [name, _base(name), SUBJECT_LABEL[sub]]
         if dsay:
             say += [dsay, dsay.replace("直線で", "")]
         for x in (cand.get("prefecture"), cand.get("city"), cand.get("current_state"), cand.get("outlook"), src):
             if x:
                 say.append(x)
-        if cand.get("current_date"):
+        if cand.get("current_date") and cand.get("current_state") not in UNKNOWN_STATES:      # 3-3: 「状態不明」の日付は時点として書かせない
             say += _md(cand["current_date"]) + [f"{m}時点" for m in _md(cand["current_date"])]
+        if before and before.get("date"):
+            say += _md(before["date"]) + [f"{m}時点" for m in _md(before["date"])] + ([before["state"]] if before.get("state") else [])
+        for x in fl:
+            say += [x["name"], x["state"]] + _md(x["date"]) + [f"{m}時点" for m in _md(x["date"])]
         sources = list(dict.fromkeys(e["source"] for e in sorted(ev, key=lambda e: e["source_class"] != "official") if e.get("source")))
         pool.append({"id": None, "kind": "nature_place", "subject": sub, "subject_label": SUBJECT_LABEL[sub], "name": name,
                      "rank": cand.get("rank"), "place_id": cand.get("place_id"), "lat": cand.get("lat"), "lon": cand.get("lon"),
@@ -235,6 +335,9 @@ def select(nat, keys, target_days, org, c, B):
                      "distance_km": None if km is None else round(km, 1), "distance_say": dsay,
                      "outlook": cand.get("outlook"), "current_state": cand.get("current_state"), "current_date": cand.get("current_date"),
                      "current_source": src, "certainty": cert, "stale_days": max(stale) if stale else None,
+                     "current_from": "fact" if newer else ("candidate" if cand.get("current_state") else None),
+                     "current_fact": newer["source_fact"] if newer else None, "current_before": before,
+                     "old_current_date": old_date, "flower_names": fl,
                      "sources": sources, "evidence": ev, "say": list(dict.fromkeys(say)),
                      "say_more": [e["content"] for e in ev if e.get("content")], "selected_by": None, "dates": [d.isoformat() for d in days]})
     order = {s: i for i, s in enumerate(want)}
@@ -247,6 +350,11 @@ def select(nat, keys, target_days, org, c, B):
             "_nc": nc}, gaps
 
 
+def _nature_words():
+    from .common import verify_rules
+    return verify_rules()["nature"]
+
+
 def _near(f, lat, lon, B, near_km):
     if f["lat"] is None or f["lon"] is None or lat is None or lon is None:
         return None
@@ -257,15 +365,24 @@ def _near(f, lat, lon, B, near_km):
 def for_mountain(nd, mid, lat, lon, B, c):
     """山の近くの生きものの候補 → (事実, 直線距離 or None, 結びつき)。mountain_site_ref が同じなら距離によらず。無ければ None。"""
     hits = []
+    others = {n for m, x in (nd.get("_mnames") or {}).items() if m != mid for n in (x, _base(x))}
     for f in nd["pool"]:
         if f["mountain_site_ref"] == f"yamabiyori:{mid}":
             hits.append((0, f, _near(f, lat, lon, B, 10 ** 9), "mountain_site_ref"))
+        elif other_mountain(f, others):
+            continue                                       # 3-2: 別の山の名所は、同じ日に回れないので「近く」に添えない
         else:
             km = _near(f, lat, lon, B, c["combo"]["near_km"])
             if km is not None:
                 hits.append((1, f, km, "near"))
     hits.sort(key=lambda x: (x[0], x[1]["rank"] is None, x[1]["rank"] or 0, x[2] if x[2] is not None else 0, x[1]["name"]))
     return (hits[0][1], hits[0][2], hits[0][3]) if hits else None
+
+
+def other_mountain(f, others):
+    """3-2: 別の山の名所か(mountain_site_ref が別の山を指す・名前(括弧の前)がヤマビヨリの別の山の名前と同じ)。"""
+    ref = f.get("mountain_site_ref") or ""
+    return ref.startswith("yamabiyori:") or f["name"] in others or _base(f["name"]) in others
 
 
 def for_star(nd, s, B, c):
@@ -338,6 +455,8 @@ RULES = [
     "花・紅葉・野鳥の名所・状態・日付・距離を書いた文の終わりに、生きものの事実の印 [E…] を付ける。名所の名前は資料の名前のまま。資料に無い名所・状態・日付を書かない。",
     "今年の現況は、日付と発信元を付けて「11月27日時点、○○の発表では散り始めでした」のように書く。対象の日(今週末など)の状態として「見頃です」と言い切らない(「見頃の見込みです」「見頃を過ぎているかもしれません」は書いてよい)。現況の無い名所は「例年は…」「…の見込み」とだけ書く。",
     "山の花は、花の事実 [W…] にある花の名前だけを「例年この時期に咲く花」として書く。花暦の無い山には書かない。",
+    "今年の現況に「いちばん新しい発表」があれば、それを時点つきで先に書く(段で分かれた状態は 1 つの語にまとめず、事実の文のまま。例: 11月27日時点の高尾ビジターセンターの発表では、麓・中腹・山頂・もみじ台が散り始め、ケーブルカー沿線が7割です)。その前の発表は、書くなら「その前の…」として後に。新しい発表があるのに「その後の発表は確かめられていません」と書かない。",
+    "花の名所に「花の名前」があれば、花の名前と状態と時点で書く(例: 11月27日時点で、サザンカが開花中でした)。「○○の花は見頃」と名前なしで書かない。",
     "生きものの知識は、知識の事実 [R…] にあることだけを印つきで書く(種の見分け方・特徴は特に)。",
     "イキモノビヨリの順位や点数を書かない。山の点数・星の順位と比べない。",
     "生きものの印を 1 つでも使ったら、生きものの出典の決まった文 [L…](nature_attribution)を出典の段にそのまま写す。",
@@ -361,8 +480,16 @@ def render_md(b):
         out.append(f"- 現況の読み直し(イキモノビヨリ自身の動き): 通信 {nd['refresh'].get('requests')} 件" + (f"・読み直さなかった理由 {nd['refresh']['refused']}" if nd["refresh"].get("refused") else ""))
     out += ["", "### 名所 [E…](順位と点数は書かない。山・星の点数と比べない)", ""]
     for f in nd["facts"]:
-        cur = (f"今年の現況「{f['current_state']}」({f['current_date'] or '日付なし'}" + (f"・{f['current_source']}" if f["current_source"] else "") + ")"
-               if f["current_state"] else "今年の現況なし")
+        if f.get("current_from") == "fact":                # 3-1: 新しい発表を先に、候補の現況は「その前の発表」として後に
+            bf = f.get("current_before") or {}
+            cur = (f"今年の現況(いちばん新しい発表)「{f['current_state']}」({f['current_date']}" + (f"・{f['current_source']}" if f["current_source"] else "")
+                   + f"・{f.get('current_fact')})。段で分かれた状態は 1 つの語にまとめず、この文のまま時点つきで書く"
+                   + (f"。その前の発表「{bf.get('state')}」({bf.get('date')}" + (f"・{bf['source']}" if bf.get("source") else "") + ")" if bf.get("state") else ""))
+        else:
+            cur = (f"今年の現況「{f['current_state']}」({f['current_date'] or '日付なし'}" + (f"・{f['current_source']}" if f["current_source"] else "") + ")"
+                   if f["current_state"] else "今年の現況なし")
+        if f.get("old_current_date"):                      # 3-4
+            cur += f"(古い日付({f['old_current_date']})のため現況として数えない)"
         stale = f"。現況は対象の日より {f['stale_days']} 日以上前(古い。時点を書くか見込みで書く)" if f["stale_days"] else ""
         coord = ("座標なし(山・星の地点との近さは測れない)" if f["lat"] is None else
                  f"座標の細かさ {f['coord_precision'] or '不明'}" + ("(5〜7km ずれうる)" if f["coord_precision"] == "area_10km" else ""))
@@ -370,6 +497,9 @@ def render_md(b):
                    f"見込み「{f['outlook'] or 'なし'}」・{cur}{stale}。確かさ: {CERT_SAY[f['certainty']]}。{coord}"
                    + (f"。山の名所({f['mountain_site_ref']})" if f["mountain_site_ref"] else ""))
         out.append(f"  - 書いてよい表記: {' / '.join(f['say'])}")
+        if f.get("flower_names"):                          # 3-3: 花の候補は花の名前で書く
+            out.append("  - 花の名前(この名前で書く。「○○の花は…」と名前なしで書かない): "
+                       + "・".join(f"{x['name']}({x['state']}・{x['date']}時点・{x['fact']})" for x in f["flower_names"]))
         for e in f["evidence"]:
             out.append(f"  - 事実({e['kind']}・{e['source'] or '出典なし'}{'・公式' if e['source_class'] == 'official' else ''}): {e['content']}")
     if nd["flowers"]:
@@ -391,6 +521,8 @@ def render_md(b):
         out += [f"- {pid}: {d} {m} に {a['fact']}" + (f"(直線約{a['distance_km']}km・{'山の名所' if a.get('by') == 'mountain_site_ref' else '近く'})" if a["kind"] == "nature" and a.get("distance_km") is not None else "")
                 for pid, d, m, a in adds]
         out += [f"- {pid}: {d} 生きものが起点 {m}" for pid, d, m in starts]
+    if (nd.get("not_start") or {}).get("no_flower_name"):
+        out += ["", f"- 花の名前が資料に無い花の候補 {nd['not_start']['no_flower_name']} 件は、生きものが起点の案にしていない(山・星に添える候補には残す)"]
     if nd.get("missing"):
         out += ["", "### イキモノビヨリの足りないもの(答えに写さない)", ""] + [f"- {x}" for x in nd["missing"]]
     return out
