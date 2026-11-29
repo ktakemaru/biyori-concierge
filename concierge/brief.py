@@ -832,7 +832,10 @@ def render_md(b):
                 if v["key"] == "cloud_pct" and f.get("cloud_clear"):
                     out.append(f"  - {v['name']}: {v['say'][0]}(雲の印あり。雲量の数字は書かない)")
                     continue
-                out.append(f"  - {v['name']}: {v['say'][0]}" + (f"(約の表記: {'、'.join(v['say'][1:])})" if len(v["say"]) > 1 else ""))
+                hours = [s for s in v["say"] if v.get("hour") is not None and s in (f"{v['hour']}時", f"{v['hour']:02d}時")]
+                approx = [s for s in v["say"][1:] if s not in hours]           # 約の表記は数値の言い方だけ(時刻は別に出す。表示だけ)
+                out.append(f"  - {v['name']}: {v['say'][0]}" + (f"(約の表記: {'、'.join(approx)})" if approx else "")
+                           + (f"(時刻: {'、'.join(hours)})" if hours else ""))
             out.append(f"  - 書いてよい表記: {' / '.join(f['say'])}")
         out.append("")
     if b["candidates"]:
