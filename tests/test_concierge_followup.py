@@ -1,7 +1,10 @@
 """段階 4 のあとの直し(2026-11-30。指示書 biyori-stage4-followup)。通信しない・子プロセスを呼ばない。"""
 import unittest
 
+from concierge_helpers import NOW, base_with_shelf
+
 from concierge import brief as B
+from concierge.common import parse_now
 
 
 def _f(mid, score, wind, km=10.0):
@@ -30,6 +33,19 @@ class ShownScoreTie(unittest.TestCase):
 
     def test_same_round_as_yamabiyori(self):
         self.assertEqual(B.shown_score({"score": 84.65}), round(84.65, 1))
+
+
+class NoStillUnavailable(unittest.TestCase):
+    """3-7(決定 4 ウ): 生きもの・星を聞かれていない質問に「まだ使えません」を出さない。"""
+
+    def test_mountain_only_and_mountain_star_questions(self):
+        base = base_with_shelf(self)
+        for interest in (None, ["登山・ハイキング"], ["星空"]):
+            with self.subTest(interest=interest):
+                doc = B.build(question="今週末どこ?", when="今週末", interest=interest, now=parse_now(NOW), base=base)
+                texts = [g["text"] for g in doc["gaps"]]
+                self.assertFalse([t for t in texts if "まだ使えません" in t], texts)
+                self.assertFalse({"no_creatures", "no_stars_creatures"} & {g["kind"] for g in doc["gaps"]})
 
 
 if __name__ == "__main__":

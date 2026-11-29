@@ -753,10 +753,10 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         nd, ngaps = NT.select(nature, nat_keys, target, org, c, sys.modules[__name__])
         for kind, text, say in ngaps:
             gap(kind, text, say)
-    elif star_keys:
-        gap("no_creatures", "花・紅葉・野鳥の情報は、まだ使えません。")
-    else:
-        gap("no_stars_creatures", "星空と、花・紅葉・野鳥の情報は、まだ使えません。")
+    elif NT.keys_of(other_ints):                     # 生きものの語があるのにイキモノビヨリを読んでいない(テスト・CLI の外の呼び出し)だけ、前の 1 文のまま
+        gap("no_creatures" if star_keys else "no_stars_creatures",
+            "花・紅葉・野鳥の情報は、まだ使えません。" if star_keys else "星空と、花・紅葉・野鳥の情報は、まだ使えません。")
+    # 生きもの・星を聞かれていない質問では「まだ使えません」を出さない(どちらも使えるようになったため。利用者の決定 4 ウ・2026-11-30)
     day_plans = []
     if star:
         coords = {m["id"]: (m["lat"], m["lon"]) for m in (sh["mountains"] or {}).get("mountains", [])}
