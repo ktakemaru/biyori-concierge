@@ -116,6 +116,7 @@
         "hazard_note": {"$ref": "#/$defs/line_or_null", "description": "危険信号の注記(危険信号つきの山が 1 つでもあれば入る)。2026-11-23 に追加"},
         "refresh": {"$ref": "#/$defs/line_or_null", "description": "予報が古いとき(shelf.stale)だけ入る、新しくする方法の文。2026-11-25 に追加"},
         "when_notice": {"$ref": "#/$defs/line_or_null", "description": "日曜の境目すぎの「今週末」を次の週末で答えるとき(when.rule = next_weekend_after_cutoff)だけ入る、答えの最初の文。verify が最初に置く。2026-11-29 に追加"},
+        "nature_attribution": {"$ref": "#/$defs/line_or_null", "description": "生きものの出典の決まった文(段階 4。2026-11-30 に追加)"},
         "hazards": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/line"}, {"required": ["fact"]}]}},
         "star_data_time": {"$ref": "#/$defs/line_or_null", "description": "星の予報の時点。星の質問のときだけ。2026-11-25 に追加"},
         "star_mode": {"$ref": "#/$defs/line_or_null", "description": "どちらのモードの結果か。星の質問のときだけ。2026-11-25 に追加"},
@@ -145,6 +146,7 @@
       }
     },
     "stars": {"$ref": "#/$defs/stars", "description": "星の部分(星の興味の語を渡した質問で、星の棚が使えるときだけ)。2026-11-25 に追加"},
+    "nature": {"type": "object", "required": ["available", "problem"], "description": "生きもの(段階 4。2026-11-30 に追加)。生きものの興味の語を渡した質問で、イキモノビヨリを読んだときだけ入る。項目は docs/brief-fields.md「生きもの」、対応表は docs/ikimonobiyori-mapping.md", "properties": {"available": {"type": "boolean"}, "problem": {"type": ["string", "null"]}, "facts": {"type": "array", "items": {"type": "object", "required": ["id", "name", "subject", "certainty", "say"], "properties": {"id": {"type": "string", "pattern": "^E[0-9]{3}$"}}}}, "flowers": {"type": "array", "items": {"type": "object", "required": ["id", "mountain_id", "fact", "month"], "properties": {"id": {"type": "string", "pattern": "^W[0-9]{3}$"}}}}, "cards": {"type": "array", "items": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "pattern": "^R[0-9]{3}$"}}}}}},
     "cards": {
       "type": "array",
       "items": {

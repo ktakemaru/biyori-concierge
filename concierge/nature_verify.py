@@ -65,24 +65,31 @@ def sentence_errors(X, s, t, found, ids, err):
         elif not fid & set(ids):
             err("nature_place_unmarked", f"名所「{n}」の事実の印がない", f"その名所の事実の印 [{sorted(fid)[0]}] を付ける")
     if not marks:
-        if states and (found or _has(t, NV["subject_words"])):
+        if states:                                     # 生きものの資料では、状態の語は名所の印つきでだけ書く(名所の名前の無い文も)
             err("nature_unmarked", f"印のない文に花・紅葉・野鳥の状態の語「{'・'.join(states[:3])}」", "状態は生きものの事実の印 [E…] を付けて書く")
         return
     if re.search(r"\d\s*点|点数|順位|\d+\s*位", t):
         err("nature_score", "生きものの名所の点数・順位を書いている", "イキモノビヨリの点数・順位は書かない(山・星の点数とも比べない)")
     if not es or not states:
         return
-    allowed = " ".join(" ".join([f.get("current_state") or "", f.get("outlook") or ""] + list(f["say_more"])) for f in es)
+    point = _has(t, NV["point_words"])
+    if point:                                      # 「○日時点では…でした」: 今年の現況の語だけ(見込み・例年の語を、時点の状態として書かない)
+        allowed = " ".join(" ".join([f.get("current_state") or ""] + [e["content"] or "" for e in f["evidence"] if e["kind"] == "current"]) for f in es)
+    else:
+        allowed = " ".join(" ".join([f.get("current_state") or "", f.get("outlook") or ""] + list(f["say_more"])) for f in es)
     bad = [w for w in states if w not in allowed]
     if bad:
-        err("nature_state_mismatch", f"状態の語「{'・'.join(bad[:3])}」が印の名所の現況・見込みにない", "印の事実にある状態の語だけを書く")
+        err("nature_state_mismatch", f"状態の語「{'・'.join(bad[:3])}」が印の名所の現況・見込みにない" + ("(時点を書いた文は今年の現況の語だけ)" if point else ""),
+            "印の事実にある状態の語だけを書く")
     hedge = _has(t, NV["hedge_words"])
     if hedge:
         return
+    first = min(d["date"] for d in X.b["when"]["days"])
+    old = [f for f in es if f.get("stale_days") or (f.get("current_date") and f["current_date"] < first)]
     if all(f["certainty"] in ("typical", "none") for f in es):
         err("nature_no_current_assert", "今年の現況の無い名所の状態を言い切っている",
             "「例年は…」「…の見込みです」と書く(今年の現況は確かめられていない)")
-    elif _has(t, _target_words(X, NV)):
+    elif old or _has(t, _target_words(X, NV)):      # 対象の日より前の現況は、対象の日の語が無くても言い切らない
         when = "・".join(sorted({f["current_date"] for f in es if f.get("current_date")}))
         err("nature_stale_as_now", f"{when or '前'}時点の現況を、対象の日の状態として言い切っている",
             "「11月6日時点では…でした」と時点を書くか、「…の見込みです」「…かもしれません」と見込みで書く")

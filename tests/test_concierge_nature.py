@@ -252,6 +252,16 @@ class Verify(unittest.TestCase):
                 self.assertNotIn("nature_stale_as_now", self.codes(self.add(ok)))
                 self.assertNotIn("nature_state_mismatch", self.codes(self.add(ok)))
 
+    def test_holes_found_in_the_review(self):
+        """2026-11-30 の見直しで見つけた 3 つ: 古い現況の言い切り(対象の日の語なし)・時点の文に見込みの語・名所の名前の無い状態の文。"""
+        e = self.e
+        self.assertIn("nature_stale_as_now", self.codes(self.add(f"{e['name']}の紅葉は見頃です。[{e['id']}]")))
+        self.assertIn("nature_state_mismatch", self.codes(self.add(f"{e['name']}は11月6日時点で見頃でした。[{e['id']}]")))
+        self.assertIn("nature_unmarked", self.codes(self.add("新宿御苑は見頃です。")))
+        for ok in (f"{e['name']}の紅葉は、例年は11月中旬から12月上旬が見頃です。[{e['id']}]", f"{e['name']}の紅葉は見頃に向かう見込みです。[{e['id']}]"):
+            with self.subTest(ok):
+                self.assertEqual(self.codes(self.add(ok)), set())
+
     def test_no_current_is_not_asserted(self):
         doc = build(self, "今週末、野鳥を見に行きたい", ["野鳥"], "birds")
         e = next(f for f in doc["nature"]["facts"] if f["certainty"] in ("typical", "none") and f["outlook"] and "見頃" in f["outlook"])
