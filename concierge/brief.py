@@ -246,11 +246,17 @@ def ridge_wind(f):
     return next((v["value"] for v in f.get("values") or [] if v["key"] == "ridge_wind_ms"), None)
 
 
+def shown_score(f):
+    """表示の桁(小数 1 桁)の点数。並び・順位・同点はこの値で決める(ヤマビヨリの report_data.py の shown_score と同じ round。
+    利用者の決定 9・2026-11-30)。資料・答えに書く点数の値は棚の値のまま。"""
+    return round(f["score"], 1)
+
+
 def main_key(f):
-    """主役の枠の並び: 点数の高い順 → 危険信号の軽い順(なし → 注意。同じ段階なら数の少ない順)→ 稜線風速の弱い順(値の無い山は最後)
+    """主役の枠の並び: 点数(表示の桁 shown_score)の高い順 → 危険信号の軽い順(なし → 注意。同じ段階なら数の少ない順)→ 稜線風速の弱い順(値の無い山は最後)
     → 直線距離の近い順 → 山の ID の順。稜線の風まではヤマビヨリの並び(report_data.py の rank_key)にそろえる(利用者の決定 2026-11-30)。"""
     wind = ridge_wind(f)
-    return (-f["score"], LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
+    return (-shown_score(f), LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
             wind is None, 0.0 if wind is None else wind, f["distance_km"], f["mountain_id"])
 
 
@@ -317,8 +323,8 @@ def _set_ranks(above):
     """基準点以上の山(その日の全部)に、その日の順位 rank(同点は同じ順位)と、その順位の山の数 rank_ties を付け、main_key の順に並べる。"""
     above.sort(key=main_key)
     for f in above:
-        f["rank"] = 1 + sum(1 for g in above if g["score"] > f["score"])
-        f["rank_ties"] = sum(1 for g in above if g["score"] == f["score"])
+        f["rank"] = 1 + sum(1 for g in above if shown_score(g) > shown_score(f))
+        f["rank_ties"] = sum(1 for g in above if shown_score(g) == shown_score(f))
         f["say"] = list(dict.fromkeys(f["say"] + rank_say(f)))
 
 
