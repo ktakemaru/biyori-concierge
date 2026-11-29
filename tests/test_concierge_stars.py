@@ -280,11 +280,13 @@ class Verify(unittest.TestCase):
         self.y, self.s = yfact(self.d, "鍋割山"), sfact(self.d, "丹沢湖")
         self.hz = next(ln(h) for h in self.d["lines"]["hazards"] if h["fact"] == self.y["id"])
         self.t = self.d["stars"]["counts"][0]
+        # すすめた地点の、晴れ間が終わる理由の決まった文(2026-11-29 から必ず要る)
+        self.we = "".join("\n" + ln(x) for x in self.d["lines"]["star_window_ends"] if x["fact"] == self.s["id"])
 
     def body(self, night=None, extra=""):
         y, s = self.y["id"], self.s["id"]
         night = night or f"夜は、11月28日(土)の夜に、丹沢湖(山北町)(鍋割山から直線で約9km)で、18:01〜20:31に晴れ間の見込みです。[{s}][{y}]"
-        return f"朝〜日中は、28日(土)の鍋割山が76.3点で、雲はほとんど無い予報です。[{y}]".replace("28日(土)の", "11月28日(土)の") + "\n" + self.hz + "\n" + night + extra
+        return f"朝〜日中は、28日(土)の鍋割山が76.3点で、雲はほとんど無い予報です。[{y}]".replace("28日(土)の", "11月28日(土)の") + "\n" + self.hz + "\n" + night + self.we + extra
 
     def check(self, body, picks=None, doc=None):
         d = doc or self.d

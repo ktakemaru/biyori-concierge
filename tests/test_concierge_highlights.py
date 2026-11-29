@@ -44,6 +44,22 @@ def make(test, when="2026-11-28", interest=STARS, edit=None, q=Q, fix=HL_FIX, **
     return build(base_of(test, fix=fix, edit=edit), question=q, when=when, interest=interest, now=kw.pop("now", NOW), **kw)
 
 
+def long_night_fn(d):
+    """作り物: 11/28 の夜の月の無い時間帯を明け方(暗い時間帯の終わり)までにする。実物は 20:33 の月の出で終わるため、見どころが宵だけに
+    切りそろえられる(2026-11-29)。夜半・明け方の見どころの検査は、この作り物で見る。
+    見どころは地点の晴れ間を合わせた幅で切りそろえる(利用者の決定 2026-11-29「ウ」)ので、地点の晴れ間・月の無い時間帯も明け方までにする。"""
+    for r in d.get("requested_nights") or []:
+        if r["night_date"] == "2026-11-28":
+            r["window_end"] = r["dark_end"]
+            r["moon"]["up_intervals"] = []
+            for s in r["sites"]:
+                if s.get("clear_end"):
+                    s["clear_end"] = s["window_end"] = r["dark_end"]
+
+
+long_night = stars_edit(long_night_fn, modes=("stars", "milkyway"))
+
+
 def drop_night_rank(d):
     for r in d["requested_nights"]:
         for s in r["sites"]:
@@ -143,7 +159,7 @@ class Highlights(unittest.TestCase):
     """第 3 部: 夜に見られる星(見どころ)。"""
 
     def test_facts_only_from_verified_members_and_linked_to_the_night_frame(self):
-        doc = make(self)
+        doc = make(self, edit=long_night)
         self.assertEqual(brief_schema_errors(doc), [])
         h = doc["stars"]["highlights"]
         native = read_json(HL_FIX / "hoshibiyori" / "stars.json")["highlights"]["by_night"]["2026-11-28"]
@@ -167,12 +183,61 @@ class Highlights(unittest.TestCase):
         self.assertNotIn(ST.OBJECT_RULE_OLD, doc["rules"])
 
     def test_times_are_per_slot_and_after_midnight_has_the_next_day_mark(self):
-        doc = make(self)
+        doc = make(self, edit=long_night)
         sat = next(f for f in doc["stars"]["highlights"]["facts"] if f["name"] == "土星")
         self.assertEqual([sl["label"] for sl in sat["slots"]], ["宵", "夜半"])
         self.assertIn("18:03〜22:00", sat["say"])                             # 宵(時間帯で切られた時刻。出・入りの時刻ではない)
         self.assertIn("22:00〜翌0:30", sat["say"])                            # 夜半(0 時を過ぎたら「翌」)
         self.assertIn("高度約56度", sat["say"])
+
+    def test_times_are_cut_to_the_moon_free_window(self):
+        """2026-11-29: 見どころの時刻は、その夜の資料の星の地点の晴れ間を合わせた幅(実物はどの地点も月の無い時間帯と同じで、20:33 ごろの月の出で終わる)に切りそろえる
+        (利用者の決定「ウ」。地点で幅が違うときは tests/test_concierge_replies.py)。
+        外でしか見えない対象(木星・火星・すばる・冬の大三角)は入れない。最も高い時刻が外なら、最も高い時刻と高度は入れない。"""
+        doc = make(self)
+        h = doc["stars"]["highlights"]
+        names = {f["name"] for f in h["facts"] if f["kind"] == "star_highlight"}
+        self.assertNotIn("木星", names)
+        self.assertNotIn("すばる", names)
+        sat = next(f for f in h["facts"] if f["name"] == "土星")
+        self.assertEqual([(sl["label"], sl["say"][0]) for sl in sat["slots"]], [("宵", "18:03〜20:33")])
+        self.assertNotIn("18:03〜22:00", sat["say"])
+        self.assertIn("天の川銀河中心", {f["name"] for f in h["facts"] if f["kind"] == "star_hidden"})      # 今の時期は見えない対象は残す
+        self.assertTrue(all(sl["key"] == "evening" for f in h["facts"] for sl in f["slots"]))
+
+    def test_window_end_reason_is_the_moonrise(self):
+        """2026-11-29: 晴れ間が月の出で終わる地点には、月の出の時刻と輝面の決まった文。輝面はホシビヨリの moon.illuminated_fraction。"""
+        doc = make(self)
+        s = doc["stars"]["facts"][0]
+        x = next(x for x in doc["lines"]["star_window_ends"] if x["fact"] == s["id"])
+        end = next(v["say"][2] for v in s["values"] if v["key"] == "clear_window")
+        self.assertEqual(s["window_end"]["cause"], "moon")
+        self.assertEqual(x["text"], f"28日(土)の夜の{s['name']}は、{end} ごろに月(輝面78%)が出るので、宵のうちが狙い目です。")
+
+        def no_frac(d):
+            for r in d["requested_nights"]:
+                r["moon"].pop("illuminated_fraction")
+        doc = make(self, edit=stars_edit(no_frac, modes=("stars", "milkyway")))
+        self.assertEqual(doc["lines"]["star_window_ends"], [])               # 輝面が無ければ、理由の文を作らない(自分で計算しない)
+        self.assertTrue(all("window_end" not in f for f in doc["stars"]["facts"]))
+        self.assertEqual(make(self, edit=long_night)["lines"]["star_window_ends"], [])      # 明け方まで続く夜は、理由の文なし
+
+    def test_window_end_reason_is_clouds_when_the_clear_window_ends_first(self):
+        def cloudy(d):                                                       # 作り物: 晴れ間が 19:30 で終わる地点
+            for r in d["requested_nights"]:
+                if r["night_date"] == "2026-11-28":
+                    for s in r["sites"]:
+                        if s["status"] == "passed":
+                            s["clear_end"] = s["clear_start"][:11] + "19:30:00+09:00"
+        doc = make(self, edit=stars_edit(cloudy, modes=("stars", "milkyway")))
+        s = doc["stars"]["facts"][0]
+        x = next(x for x in doc["lines"]["star_window_ends"] if x["fact"] == s["id"])
+        self.assertEqual(s["window_end"]["cause"], "cloud")
+        self.assertEqual(x["text"], f"28日(土)の夜の{s['name']}は、19:30 ごろから雲が広がる見込みです。")
+        r = V.check(F.draft(doc), doc)                                       # 控えの文は、すすめた地点の理由の文を写す
+        self.assertTrue(r["ok"], r["errors"])
+        shown = [y for y in doc["lines"]["star_window_ends"] if y["fact"] in r["picks"]]
+        self.assertTrue(shown and all(y["text"] in r["final"] and "雲が広がる" in y["text"] for y in shown))
 
     def test_no_highlights_in_the_output_is_the_same_as_before(self):
         for name, fn in (("key_absent", lambda d: d.pop("highlights")), ("null", lambda d: d.update(highlights=None))):
@@ -229,7 +294,7 @@ class Highlights(unittest.TestCase):
 
 class HighlightVerify(unittest.TestCase):
     def setUp(self):
-        self.doc = make(self)
+        self.doc = make(self, edit=long_night)                                 # 夜半・明け方の見どころも見るため(作り物)
         self.good = F.draft(self.doc)
         r = V.check(self.good, self.doc)
         self.assertTrue(r["ok"], r["errors"])
@@ -242,7 +307,9 @@ class HighlightVerify(unittest.TestCase):
         t = self.good
         if drop_basis:
             t = t.replace(f"{L['star_basis']['text']}[{L['star_basis']['id']}]\n", "")
-        t = t.replace("\n\n", f"\n{add}\n\n", 1) if add else t
+        if add:                                                               # 見どころの段落に足す(見どころは夜ごとに 1 つの段落。2026-11-29)
+            at = next((ln for ln in t.split("\n") if "に見られる星や惑星の目安は" in ln), None)
+            t = t.replace(at + "\n", f"{at}\n{add}\n", 1) if at else t.replace("\n\n", f"\n{add}\n\n", 1)
         return V.check(t, self.doc)
 
     def test_fallback_has_names_basis_and_passes(self):

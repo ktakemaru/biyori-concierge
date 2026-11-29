@@ -78,7 +78,7 @@ class Brief(unittest.TestCase):
             edit_json(d / "manifest.json", lambda m: m["agents"]["yamabiyori"].update(status="kept_previous", kept_from="2026-10-15T05:00:00+09:00", reason="rate_limited"))
         doc = build(base_with_shelf(self, edit=kept))
         t = doc["lines"]["data_time"]["text"]
-        self.assertIn("の回)。最新の取得がうまくいかなかったため、前の回の予報を使っています。", t)
+        self.assertIn("のものです。最新の取得がうまくいかなかったため、前の回の予報を使っています。", t)
         r = V.check(F.draft(doc), doc)
         self.assertTrue(r["ok"], r["errors"])
 
@@ -230,7 +230,7 @@ class Verify(unittest.TestCase):
 
     def test_altered_fixed_line_fails(self):
         L = self.doc["lines"]["data_time"]
-        r = self.check(good_draft(self.doc).replace(L["text"], L["text"].replace("時点のもの", "時点の最新")))
+        r = self.check(good_draft(self.doc).replace(L["text"], L["text"].replace("のものです", "の最新です")))
         self.assertIn("line_altered", codes(r))
         self.assertIn("line_missing", codes(r))
 

@@ -54,7 +54,7 @@ class Ctx:
             self.ids[k["id"]] = ("K", k)
         for g in brief["gaps"]:
             self.ids[g["id"]] = ("G", g)
-        for x in (brief.get("comparisons") or []) + (brief.get("named_gaps") or []):
+        for x in (brief.get("comparisons") or []) + (brief.get("named_gaps") or []) + (brief.get("rank_notes") or []):
             self.ids[x["id"]] = ("C", x)
         for x in brief["hazard_counts"]:
             self.ids[x["id"]] = ("N", x)
@@ -70,7 +70,7 @@ class Ctx:
                 self.ids[x["id"]] = ("T", x)
             for f in self.star.hl.values():          # 見どころ(新しい出力だけ)
                 self.ids[f["id"]] = ("M" if f["kind"] == "star_shower" else "H", f)
-        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
+        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
         if self.star:
             from .stars import all_lines
             self.lines += all_lines(brief)
@@ -419,7 +419,7 @@ def cloud_errors(X, sents, facts_of, carry=False):
 
 def _without_sites(X, t):
     """星の地点の名前を取り除く(「石割山(山中湖村)」の中の山の名前を読まない)。星の無い資料ではそのまま。"""
-    return X.star.mask(t)[0] if X.star else t
+    return X.star.blank(t) if X.star else t
 
 
 CLOUD_FIX = {"cloud_number": "雲量の数字を書かず、「雲はほとんど無い予報です」のように言葉で書く(比べるときは、数字を書く山の名前を同じ節に書く)",
@@ -717,7 +717,10 @@ def check(draft, brief):
     mre = re.compile(R["draft"]["marker_re"])
     errs = []
     body_lines, picks = split_draft(draft, R)
-    body = NL.join(body_lines)
+    body = drop_when_notice(NL.join(body_lines), X, mre)      # 次の週末で答える文は、照らす前に外し、最後に答えの最初へ置く(2026-11-29)
+    if X.star:                                   # 見どころの時刻は、答えですすめた星の地点の晴れ間の幅で照らす(返事の反映2 2026-11-29)
+        for f in X.star.narrow(picks or [], mre.findall(body)):
+            X.ids[f["id"]] = ("H", f)
     # 決まった文: そのまま写してあるか(印つき)。写した部分は置き換えてから文に分ける
     present = set()
     masked = body
@@ -744,7 +747,7 @@ def check(draft, brief):
         if X.star:                               # 星の地点の名前を先に置き換える(山の名前・天気の語と重なるため)
             from .stars_verify import sentence_errors
             t, sites = X.star.mask(t)
-            sentence_errors(X, s, t, sites, ids, lambda code, detail, fix, s=s: errs.append(_err(code, s, detail, fix)))
+            t = sentence_errors(X, s, t, sites, ids, lambda code, detail, fix, s=s: errs.append(_err(code, s, detail, fix)))
         tm, mentioned = X.mask_names(t)
         tk = X.tokens(tm)
         exempt = bool(exempt_re.search(t))
@@ -767,7 +770,7 @@ def check(draft, brief):
             for w in sorted(tk["wds"] - a["wds"]):
                 errs.append(_err("date_mismatch", s, f"曜日「{w}」が印の事実と合わない", "印の事実の曜日を書く"))
             for tm_ in sorted(tk["times"] - a["times"]):
-                errs.append(_err("time_mismatch", s, f"時刻 {tm_[0]}:{tm_[1]:02d} が資料にない", "資料にある時刻だけを書く"))
+                errs.append(_err("time_mismatch", s, f"時刻 {tm_[0]}:{tm_[1]:02d} が資料にない", "資料にある時刻だけを書く" + (X.star.time_hint(ids) if X.star else "")))
             for ap, v, u, after in tk["nums"]:
                 if u is None and any(after.startswith(c) for c in R["numbers"]["counters"]):
                     continue
@@ -872,16 +875,19 @@ def check(draft, brief):
         if not f["reliable"] and not (L["lead_time"] and L["lead_time"]["id"] in present):
             errs.append(_err("lead_time_missing", None, f"{f['label']}は信用してよい範囲の外なのに、先の予報である旨の文がない",
                              f"[{(L['lead_time'] or {}).get('id', 'L…')}] の文をそのまま写す"))
+    _check_rank_note(X, sents, picks_, errs)
     if X.star:
         from .stars_verify import whole_errors
         whole_errors(X, body, sents, present, picks_, mre, lambda s, code, detail, fix: errs.append(_err(code, s, detail, fix)), R["stale"]["assert"])
-    final = strip_marks(place_note(body, X, mre, exempt_re), mre)
+    final = put_when_notice(strip_marks(place_note(place_runs(body, X), X, mre, exempt_re), mre), X)
     plain = final
     for x in X.lines:
         plain = plain.replace(x["text"], " ")
     if X.star:                                   # 地点の名前(英字・「印」などを含むもの)を、内部の言葉・英語の検査に掛けない
         for x in brief["stars"]["index"]:
             plain = plain.replace(x["label"], "　")
+        for n in sorted(X.star.short, key=len, reverse=True):      # 2 回目からの短い名前も
+            plain = plain.replace(n, "　")
     plain_n = exempt_re.sub(" ", _norm(plain))
     for line in plain_n.split(NL):
         for rx in W["internal"]:
@@ -905,6 +911,61 @@ def check(draft, brief):
         errs.append(_err("too_long", None, f"{len(final)} 字({mx} 字まで)", "短くする"))
     return {"ok": not errs, "errors": errs, "final": final, "picks": picks_, "checked": len(sents),
             "marked": sum(1 for s in sents if s["ids"])}
+
+
+def _check_rank_note(X, sents, picks, errs):
+    """点数が 1 位の山を 1 番目の案にしないとき(2026-11-29): 1 番目にすすめた山(本文で最初に印の出る、すすめた山)に、資料の
+    「点数が 1 位の山との違い」[C…](kind = rank_note)があれば、その印を付けた文(先に挙げる理由の 1 文)が要る。
+    理由の数字(風・危険信号)は、その文の山の事実の印で、今までどおり照らす。山を名指しした質問と、星が起点の質問(山の語が無い)では見ない。"""
+    notes = {x["fact"]: x for x in X.b.get("rank_notes") or []}
+    if not notes or X.b["filters"].get("mountains") or (X.star and not X.b["filters"].get("interest_resolved")):
+        return
+    first = next((i for s in sents for i in s["ids"] if i in picks and X.ids.get(i, ("",))[0] == "Y"), None)
+    n = notes.get(first)
+    if n and not any(n["id"] in s["ids"] for s in sents):
+        errs.append(_err("rank_reason_missing", None, f"点数が 1 位の山({'・'.join(X.ids[i][1]['name'] for i in n['among'])})でない{n['name']}を 1 番目に挙げたのに、理由の文がない",
+                         f"[{n['id']}] と両方の山の印を付けて、先に挙げる理由を危険信号と風の数字だけで 1 文で書く(例: 点数は陣馬山のほうが高いのですが、朝の風が強いので、風の弱い天上山を先に挙げます)"))
+
+
+def place_runs(body, X):
+    """モデルの回の決まった文(lines.data_runs。2026-11-29)が下書きに無ければ、coverage の行のすぐあとに 1 行で置く(無ければ出典の前、それも無ければ最後)。
+    書いてあれば、そのまま(位置も変えない)。"""
+    L = X.b["lines"]
+    r = L.get("data_runs")
+    if not r or r["text"] in body:
+        return body
+    add = f"{r['text']}[{r['id']}]"
+    rows = body.split(NL)
+    for key, after in (("coverage", True), ("attribution", False)):
+        x = L.get(key)
+        k = next((i for i, row in enumerate(rows) if x and x["text"] in row), None)
+        if k is not None:
+            rows[k + 1:k + 1] = [add] if after else []
+            rows[k:k] = [] if after else [add, ""]
+            return NL.join(rows)
+    return NL.join(rows + ["", add])
+
+
+def drop_when_notice(body, X, mre):
+    """次の週末で答える文(lines.when_notice。利用者の決定 2026-11-29)を、下書きから印ごと外す(どこに書いてあっても。文だけの行はなくす)。
+    資料に無ければ、そのまま。"""
+    w = X.b["lines"].get("when_notice")
+    if not w or w["text"] not in body:
+        return body
+    rows = []
+    for row in re.sub(re.escape(w["text"]) + rf"(?:\s*{mre.pattern})*[ \t　]*", HOLE, body).split(NL):
+        if HOLE in row:
+            row = row.replace(HOLE, "")
+            if not LIST_HEAD.sub("", row).strip():
+                continue
+        rows.append(row)
+    return NL.join(rows).lstrip(NL)
+
+
+def put_when_notice(final, X):
+    """答え(印を取ったあと)のいちばん最初に、次の週末で答える文を 1 行で置く(資料に無ければ、そのまま)。"""
+    w = X.b["lines"].get("when_notice")
+    return f"{w['text']}{NL}{final}" if w else final
 
 
 NUMBER_HEAD = re.compile(r"^\s*(?:[-*・]\s*)?(?:\*\*)?(?:\d{1,2}[.)．]|[①-⑨])")
