@@ -2,6 +2,7 @@
 晴れ間が終わる理由・見どころの置き場所・点数が 1 位の山に触れる文・「今日」の境目(4 つのビヨリ共通の決まり 4)。通信しない。
 見本の棚は tests/fixtures/shelf/(山だけ)・shelf_hl/(山と星と見どころ)。作り物は作り物と書く。"""
 import shutil
+from pathlib import Path
 import unittest
 from datetime import datetime
 
@@ -104,7 +105,13 @@ class TimeLine(unittest.TestCase):
 
 class Names(unittest.TestCase):
     def test_fallback_shortens_the_second_mention(self):
-        doc = build(base_with_shelf(self))
+        def same_wind(shelf_dir):          # 土曜の横岳の稜線の風を八ヶ岳と同じにして、八ヶ岳(赤岳)を 1 番目にする(同点の並びは風 → 距離)
+            def f(d):
+                for p in d["proposals"]:
+                    if p["id"] == "yamabiyori:explore:2026-10-17:m003":
+                        next(e for e in p["evidence"] if e["metric"] == "ridge_wind_ms")["value"] = 5.4
+            edit_json(Path(shelf_dir) / "proposals" / "yamabiyori.json", f)
+        doc = build(base_with_shelf(self, edit=same_wind))
         t = V.check(F.draft(doc), doc)["final"]
         self.assertIn("いちばんのおすすめは、10月17日(土)の八ヶ岳(赤岳)です。", t)
         self.assertIn("10月17日(土)の八ヶ岳(標高", t)                          # 2 回目からは短い名前(決まった文の中はそのまま)

@@ -2,7 +2,7 @@
 
 - 質問の文は解釈しない(そのまま残すだけ)。いつ・どこ・興味・名指しの山は、エージェントが引数で渡す。
 - 候補の選び方は機械的(価値の判断はしない): 対象の日・直線 250km 以内・地域で絞り、日ごとに 2 つの枠で選ぶ。
-  主役の枠 = 主役にできる山だけを、点数 → 危険信号の軽さ → 直線距離 → 山の ID の順に上位 brief.top_per_day 件。
+  主役の枠 = 主役にできる山だけを、点数 → 危険信号の軽さ → 稜線風速 → 直線距離 → 山の ID の順に上位 brief.top_per_day 件。
   見送りの枠 = 基準点以上で危険信号が「警戒」「危険」の山を、危険の段階の重さ → 点数 → 直線距離 → 山の ID の順に上位 brief.skip_per_day 件。
   名指しの山は枠と別に必ず入れる。
 - 答えに書いてよい事実を 1 件ずつ id つき(Y001〜・C1〜・N1〜・L1〜・K001〜・G1〜)で持ち、書いてよい表記(say)を付ける。
@@ -240,9 +240,17 @@ def _skip_line(frame):
     return f"{frame[0]['label']}は、" + "、".join(f"{'・'.join(names)}に{hz}" for hz, names in groups.items()) + "の危険信号が出ています。"
 
 
+def ridge_wind(f):
+    """その山・その日の稜線風速(m/s)。値が無ければ None(点数だけの山など)。"""
+    return next((v["value"] for v in f.get("values") or [] if v["key"] == "ridge_wind_ms"), None)
+
+
 def main_key(f):
-    """主役の枠の並び: 点数の高い順 → 危険信号の軽い順(なし → 注意。同じ段階なら数の少ない順)→ 直線距離の近い順 → 山の ID の順。"""
-    return (-f["score"], LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]), f["distance_km"], f["mountain_id"])
+    """主役の枠の並び: 点数の高い順 → 危険信号の軽い順(なし → 注意。同じ段階なら数の少ない順)→ 稜線風速の弱い順(値の無い山は最後)
+    → 直線距離の近い順 → 山の ID の順。稜線の風まではヤマビヨリの並び(report_data.py の rank_key)にそろえる(利用者の決定 2026-11-30)。"""
+    wind = ridge_wind(f)
+    return (-f["score"], LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
+            wind is None, 0.0 if wind is None else wind, f["distance_km"], f["mountain_id"])
 
 
 def skip_key(f):
