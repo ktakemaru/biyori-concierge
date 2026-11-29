@@ -2,6 +2,7 @@
 晴れ間が終わる理由・見どころの置き場所・点数が 1 位の山に触れる文・「今日」の境目(4 つのビヨリ共通の決まり 4)。通信しない。
 見本の棚は tests/fixtures/shelf/(山だけ)・shelf_hl/(山と星と見どころ)。作り物は作り物と書く。"""
 import shutil
+from pathlib import Path
 import unittest
 from datetime import datetime
 
@@ -104,7 +105,13 @@ class TimeLine(unittest.TestCase):
 
 class Names(unittest.TestCase):
     def test_fallback_shortens_the_second_mention(self):
-        doc = build(base_with_shelf(self))
+        def same_wind(shelf_dir):          # 土曜の横岳の稜線の風を八ヶ岳と同じにして、八ヶ岳(赤岳)を 1 番目にする(同点の並びは風 → 距離)
+            def f(d):
+                for p in d["proposals"]:
+                    if p["id"] == "yamabiyori:explore:2026-10-17:m003":
+                        next(e for e in p["evidence"] if e["metric"] == "ridge_wind_ms")["value"] = 5.4
+            edit_json(Path(shelf_dir) / "proposals" / "yamabiyori.json", f)
+        doc = build(base_with_shelf(self, edit=same_wind))
         t = V.check(F.draft(doc), doc)["final"]
         self.assertIn("いちばんのおすすめは、10月17日(土)の八ヶ岳(赤岳)です。", t)
         self.assertIn("10月17日(土)の八ヶ岳(標高", t)                          # 2 回目からは短い名前(決まった文の中はそのまま)
@@ -117,6 +124,33 @@ class Names(unittest.TestCase):
         self.assertNotIn("ロープウェイ/ゴンドラ", md)
         self.assertIn("ケーブルカー・ロープウェイ等あり", md)
         self.assertIn("ロープウェイ/ゴンドラ", {f["access"] for f in doc["facts"]})      # 資料の値は棚のまま
+
+
+class ApproxSay(unittest.TestCase):
+    """2026-11-30 第2部 2-2: 資料の Markdown の「約の表記」に時刻が混じらない(表示だけ。資料の JSON と照合は変えない)。"""
+    def doc(self, peak):
+        def fn(shelf_dir):
+            def f(d):
+                p = next(p for p in d["proposals"] if p["id"] == "yamabiyori:explore:2026-10-17:m002")
+                next(e for e in p["evidence"] if e["metric"] == "day_peak_wind_ms")["value"] = peak
+            edit_json(Path(shelf_dir) / "proposals" / "yamabiyori.json", f)
+        return build(base_with_shelf(self, edit=fn))
+
+    def line(self, doc, head):
+        from concierge import brief as B
+        rows = [x for x in B.render_md(doc).splitlines() if x.startswith(f"  - 日中ピークの風速: {head}")]
+        self.assertEqual(len(rows), 1, rows)
+        return rows[0]
+
+    def test_integer_value_has_no_approx_and_shows_the_hour_apart(self):
+        doc = self.doc(8.0)
+        self.assertEqual(self.line(doc, "8 m/s"), "  - 日中ピークの風速: 8 m/s(時刻: 5時、05時)")
+        v = next(v for f in doc["facts"] if f["mountain_id"] == "m002" and f["date"] == "2026-10-17"
+                 for v in f["values"] if v["key"] == "day_peak_wind_ms")
+        self.assertEqual(v["say"], ["8 m/s", "5時", "05時"])                    # 資料の JSON は今までどおり
+
+    def test_rounded_value_keeps_only_the_number_in_approx(self):
+        self.assertEqual(self.line(self.doc(13.7), "13.7 m/s"), "  - 日中ピークの風速: 13.7 m/s(約の表記: 約14 m/s)(時刻: 5時、05時)")
 
 
 class WindowEnd(unittest.TestCase):

@@ -49,8 +49,8 @@ class Brief(unittest.TestCase):
         self.assertEqual(brief_schema_errors(doc), [])
         self.assertEqual([d["date"] for d in doc["when"]["days"]], ["2026-10-17", "2026-10-18"])
         self.assertEqual([(f["id"], f["name"], f["rank"]) for f in doc["facts"]],
-                         [("Y001", "八ヶ岳(赤岳)", 1), ("Y002", "横岳", 1), ("Y003", "谷川岳", 3),       # 90.4・90.4・89.6 点
-                          ("Y004", "谷川岳", 1), ("Y005", "八ヶ岳(赤岳)", 2), ("Y006", "横岳", 2)])      # 84.9・84.2・84.2 点
+                         [("Y001", "横岳", 1), ("Y002", "八ヶ岳(赤岳)", 1), ("Y003", "谷川岳", 3),       # 90.4・90.4・89.6 点(同点は稜線の風 5.2・5.4 m/s)
+                          ("Y004", "谷川岳", 1), ("Y005", "八ヶ岳(赤岳)", 2), ("Y006", "横岳", 2)])      # 84.9・84.2・84.2 点(同点・風も同じ 1.1 m/s は距離)
         y = fact(doc, "八ヶ岳", "2026-10-17")
         self.assertIn("5.4 m/s", y["say"])
         self.assertIn("約5 m/s", y["say"])
@@ -103,11 +103,11 @@ class Brief(unittest.TestCase):
         cfg = B.config()
         cfg["concierge"]["brief"].update(top_per_day=1)
         with mock.patch("concierge.brief.config", return_value=cfg):
-            doc = build(self.base, mountains=["横岳"])
+            doc = build(self.base, mountains=["八ヶ岳(赤岳)"])
         names = [(f["name"], f["date"], f["selected_by"]) for f in doc["facts"]]
-        self.assertIn(("横岳", "2026-10-17", "named"), names)
+        self.assertIn(("八ヶ岳(赤岳)", "2026-10-17", "named"), names)                # 土曜の 1 番目は横岳(同点で稜線の風が弱い)
         self.assertEqual(doc["candidates"][0]["counts"]["outside_top"], 2)
-        self.assertEqual(doc["candidates"][0]["outside_top_names"], ["谷川岳"])      # 名指しの横岳は外した一覧に入れない
+        self.assertEqual(doc["candidates"][0]["outside_top_names"], ["谷川岳"])      # 名指しの八ヶ岳は外した一覧に入れない
 
     def test_hard_hazard_goes_to_the_skip_frame_and_does_not_use_the_main_frame(self):
         base = base_with_shelf(self, edit=make_hazard("m002", "2026-10-17", "危険"))
@@ -201,7 +201,8 @@ class Verify(unittest.TestCase):
         self.assertNotRegex(r["final"], r"\[[YLKG]\d+\]")
         self.assertNotIn("[おすすめ]", r["final"])
         self.assertIn("横岳という名前の由来", r["final"])
-        r = self.check(good_draft(self.doc).replace("雲はほとんど無い予報です。[Y001]", "雲はほとんど無い予報です。[Y001] 横浜から直線で約125kmです。[Y001]"))
+        y1 = fact(self.doc, "八ヶ岳", "2026-10-17")["id"]
+        r = self.check(good_draft(self.doc).replace(f"雲はほとんど無い予報です。[{y1}]", f"雲はほとんど無い予報です。[{y1}] 横浜から直線で約125kmです。[{y1}]"))
         self.assertTrue(r["ok"], r["errors"])
         self.assertIn("雲はほとんど無い予報です。横浜から直線で約125kmです。\n", r["final"])     # 印の後ろの空白は残さない
         self.assertTrue(r["final"].startswith("今週末なら、土曜の八ヶ岳(赤岳)がいちばんのおすすめです。\n"))

@@ -112,6 +112,32 @@ class Frames(unittest.TestCase):
         self.assertEqual([ids[p["main"]["fact"]] for p in doc["plans"]], want)        # 案の並びも同じ
         self.assertEqual([f["mountain_id"] for f in F.picks(doc)], want[:3])          # 控えの文も同じ
 
+    def test_ties_with_the_same_hazards_are_ordered_by_ridge_wind(self):
+        """同点・危険信号も同じなら、稜線の風の弱い山が先(距離より先。ヤマビヨリの rank_key にそろえる。利用者の決定 2026-11-30)。"""
+        doc = self.doc([("m027", 100.0, {}, 6.0),                                   # いちばん近いが、風が強い
+                        ("m001", 100.0, {}, 2.0)])                                  # 遠いが、風が弱い
+        want = ["m001", "m027"]
+        self.assertEqual([f["mountain_id"] for f in sat(doc, "top")], want)
+        ids = {f["id"]: f["mountain_id"] for f in doc["facts"]}
+        self.assertEqual([ids[p["main"]["fact"]] for p in doc["plans"]], want)        # 案の並びも同じ
+        self.assertEqual([f["mountain_id"] for f in F.picks(doc)], want)              # 控えの文も同じ
+
+    def test_tie_without_ridge_wind_goes_last_among_the_ties(self):
+        doc = self.doc([("m027", 100.0, {}, None),                                  # いちばん近いが、稜線の風の値が無い
+                        ("m001", 100.0, {}, 9.0),
+                        ("m029", 100.0, {}, 3.0),
+                        ("m023", 99.0, {}, 1.0)])                                   # 点数が低ければ、風が弱くても後
+        self.assertIsNone(B.ridge_wind(fact(doc, "大山", DAY)))
+        self.assertEqual([f["mountain_id"] for f in sat(doc, "top")], ["m029", "m001", "m027", "m023"])
+
+    def test_score_and_hazard_still_come_before_ridge_wind(self):
+        doc = self.doc([("m001", 100.0, {"cold": "注意"}, 1.0),                      # 風は弱いが、注意つき
+                        ("m027", 100.0, {}, 8.0),
+                        ("m029", 99.5, {}, 0.5),                                    # 風はいちばん弱いが、点数が低い
+                        ("m022", 100.0, {"cold": "注意", "wind": "注意"}, 0.8),      # 注意が 2 つ
+                        ("m023", 100.0, {"cold": "注意"}, 3.0)])
+        self.assertEqual([f["mountain_id"] for f in sat(doc, "top")], ["m027", "m001", "m023", "m022", "m029"])
+
     def test_tied_ranks_are_the_same_rank_and_say_so(self):
         doc = self.doc([(m, 100.0, {}, 5.0) for m in NEAR[:4]] + [("m017", 100.0, {"wind": "危険"}, 20.0), ("m016", 95.0, {}, 5.0)])
         by = {f["mountain_id"]: f for f in sat(doc)}
