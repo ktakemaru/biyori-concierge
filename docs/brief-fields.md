@@ -136,6 +136,24 @@
 | `star_showers` | 流星群の事実ごと。「{名前}の出現数は、{`zhr_note`}です。{`caveat`}。」 |
 | `star_window_ends` | 2026-11-29。星の事実ごと(理由が分かるときだけ)。晴れ間の時間帯が終わる理由。月の出なら「{夜}の{地点}は、{時刻} ごろに月(輝面{N}%)が出るので、宵のうちが狙い目です。」(22:00 より後なら「それまでが狙い目です」)、雲なら「{時刻} ごろから雲が広がる見込みです。」。月の出は、晴れ間の終わりが地点の月の無い時間帯の終わりと同じで、その夜の `window_end` が `moon.up_intervals` の始まり(暗い時間帯の終わりでない)のとき。輝面は `requested_nights[].moon.illuminated_fraction`(無ければ文を作らない)。星の事実の `window_end`(`cause`・`at`・`illuminated_pct`)にも入る |
 
+## 生きもの(段階 4。`nature`・`lines.nature_attribution`・`plans[].frames` の `day_nature`)
+
+生きものの項目は、生きものの興味の語(`schemas/biyori-vocabulary.yaml` の note が ikimonobiyori の語)を渡した質問で、`brief` がイキモノビヨリを読んだときだけ入る。それ以外の資料は 1 バイトも変わらない。
+元はイキモノビヨリの `ask brief` の資料(`ikimonobiyori-guide-brief/1`)と花暦(`ikimono-wildflower/1`)。対応表は `docs/ikimonobiyori-mapping.md`。
+
+| 項目 | 中身 |
+|---|---|
+| `nature.available`・`problem` | 使えたか。使えなかった理由(`not_found`・`timeout`・`exit_N`・`read_failed: …`・`schema: …`・`under_test`)。使えなかったときは、この 2 つだけ |
+| `nature.generator`・`source_brief`・`now`・`origin`・`periods`・`subjects`・`refresh` | イキモノビヨリの資料の版(`generator` をそのまま)・id・基準の時刻・出発地・対象の期間・対象・読み直しの記録(`requests`・`refused`・`elapsed_s`) |
+| `nature.facts[]`(印 `[E001]`〜) | 使った名所: `subject`・`subject_label`・`name`・`rank`(並べるだけ。答えに書かない)・`place_id`・`lat`/`lon`/`coord_precision`・`mountain_site_ref`・`prefecture`/`city`・`distance_km`/`distance_say`・`outlook`・`current_state`/`current_date`/`current_source`・`certainty`(`official_current`・`current`・`typical`・`none`)・`stale_days`(イキモノビヨリの古さの印)・`sources`・`evidence`(同じ場所の事実の写し)・`say`(書いてよい表記)・`say_more`(事実の文。照らすときにだけ使う)・`selected_by`(`top`・`near_mountain`・`near_stars`)・`dates` |
+| `nature.flowers[]`(印 `[W001]`〜) | 山の花: `mountain_id`・`mountain`・`fact`(山の事実 `[Y…]`)・`date`・`month`・`area`・`flowers`(名前・花期・確からしさ・保護)・`more`・`publishers`・`caveats`。花暦が `ok` のときだけ |
+| `nature.cards[]`(印 `[R001]`〜) | イキモノビヨリの知識カードの写し(`title`・`facts`・`source`・`url`・`confidence`・`months`)。コンシェル自身のカード `[K…]` とは別 |
+| `nature.counts`・`missing`・`known_names` | 候補の数と外した理由ごとの数・イキモノビヨリの足りないもの(答えに写さない)・資料の名所の名前の全部(照合で、使っていない名所を見つけるため) |
+| `lines.nature_attribution` | 生きものの出典の決まった文(版と、使った名所・花暦の出典の名前 4 つまで)。番号は 2026-11-29 に足した文のあと |
+| `plans[]` | 生きものが入ると、案の全部に `frames` が付く(山だけの質問でも)。山・星が起点の案の `adds` に `{"kind": "nature", "fact": "E…", "distance_km", "by": "mountain_site_ref" か "near"}` と `{"kind": "flowers", "fact": "W…"}`。生きものが起点の案(`main.kind: nature`)は、対象の日ごとに `concierge.nature.top_per_day` 件(対象が 2 つ以上なら対象ごとに順に) |
+| `gaps` | `nature_unavailable`(「花・紅葉・野鳥の情報は今回使えませんでした。」)・`nature_no_subject`(ホタルなど、資料に対応する対象が無い語)・`nature_day_mismatch`(対象の日がイキモノビヨリの期間に無い)。生きものの語があるときは、前の `no_creatures`・`no_stars_creatures`(「まだ使えません」)を出さない |
+| `limits.nature_top_per_day`・`near_km` | 上の件数と、組み合わせの直線距離 |
+
 ## 2026-11-29 に足した項目(指示書 conversation-fixes-20261129 第 4 部)
 
 決まった文の番号は、前からある文のあと(山の文 → 星の文 → ここ)に振る(前からある文の番号を変えないため)。
