@@ -82,6 +82,23 @@ def _newer_checks(X, t, es, ds, err):
     return " ".join(allowed) if allowed else None
 
 
+HEDGE_TAILS = ("の見込み", "見込み", "かもしれ", "でしょう", "と思われ", "予想", "はず")
+
+
+def dropped_said(t, outlook):
+    """E: 外した見込み(「見頃に向かう見込み」)と同じ言い方か。見込みの文そのまま、または「の見込み」を除いた部分(2 字以上)の
+    すぐあとに見込みの言い方が続くとき(「見頃に向かうかもしれません」)だけ。「見頃を過ぎているかもしれません」のような別の判断は止めない。"""
+    o = (outlook or "").strip()
+    if not o:
+        return False
+    if o in t:
+        return True
+    stem = re.sub(r"の?見込み$", "", o)
+    if len(stem) < 2 or stem == o:
+        return False
+    return any(t[m.end():].startswith(HEDGE_TAILS) for m in re.finditer(re.escape(stem), t))
+
+
 def _target_words(X, NV):
     days = [date.fromisoformat(d["date"]) for d in X.b["when"]["days"]]
     return list(NV["target_words"]) + [f"{d.month}月{d.day}日" for d in days] + [f"{d.month}/{d.day}" for d in days]
@@ -108,6 +125,15 @@ def sentence_errors(X, s, t, found, ids, err):
         err("nature_score", "生きものの名所の点数・順位を書いている", "イキモノビヨリの点数・順位は書かない(山・星の点数とも比べない)")
     ds = _dates(t)
     picked = _newer_checks(X, t, es, ds, err) if es else None
+    birds = [f for f in es if f.get("subject") == "birds"]
+    peak = _has(t, NV.get("bird_peak_words") or [])
+    if birds and peak:                             # A(2026-11-30 夜): 野鳥に「見頃」の見込み・状態を使わない
+        err("nature_bird_peak", f"野鳥の名所({birds[0]['name']})の文に「{peak[0]}」と書いている",
+            "野鳥には「見頃」を書かない。資料の観察の記録(時点・発信元・種の数・鳥の名前)で書く(紅葉・花の名所とは文を分ける)")
+    for f in es:                                   # E(2026-11-30 夜): 新しい発表を使った名所に、外した見込みと同じ言い方を書かない
+        if f.get("current_from") == "fact" and f.get("outlook_dropped") and dropped_said(t, f["outlook_dropped"]):
+            err("nature_outlook_dropped", f"{f['name']}の文に、前の現況からの見込み「{f['outlook_dropped']}」と同じ言い方を書いている",
+                "資料の「いちばん新しい発表」の時点と状態で書く(見込みを書くなら、その発表から言えることだけ。例: 今週末は見頃を過ぎているかもしれません)")
     if not es or not states:
         return
     unnamed = [f for f in es if f.get("flower_names") and not _has(s["clean"], [x["name"] for x in f["flower_names"]])]

@@ -491,6 +491,8 @@ RULES = [
     "同じ山の名前は、2 回目から短い名前(書いてよい表記にある、かっこの無い形。「天上山(カチカチ山)」→「天上山」)で書く。決まった文 [L…] の中の名前はそのまま写す。",
     "点数が 1 位の山を 1 番目の案にしないときは、資料の「点数が 1 位の山との違い」の印 [C…] と両方の山の [Y…] を付けて、先に挙げる理由を 1 文で書く。理由は危険信号と風の数字だけ(例: 点数は陣馬山のほうが高いのですが、6時に11.9 m/sの強風注意が出ているので、稜線の風の弱い天上山を先に挙げます)。星の質問で、1 位の山の近くに星の地点が無いことが理由なら、その足りないもの [G…] の文を続けて写す(山の点数と星の話は 1 文に書かない)。",
 ]
+OUTSIDE_PLANS_RULE = ("何日先の文(lead_time)・ECMWF だけの夜の文(star_regime)は、すべての案にかかる注意なので、案の番号の行の中・続きの行に置かない。"
+                      "案を書き終えたあとに空行を入れ、1 回だけ書く(verify が止める。2026-11-30 夜)。")
 RANK_NATURE_RULE = ("「点数が 1 位の山との違い」に「理由に書ける生きもの」があれば、その山の名所に生きものの事実があることも理由にできる"
                     "(理由の文と同じ行の、すぐ次の文に、その事実を [E…] の印つきで書く。生きものの印の文に点数は書かない。例: 点数は陣馬山のほうが高いのですが、大山を先に挙げます。[C…][Y…][Y…]大山には大山寺・大山阿夫利神社下社の紅葉の名所があります。[E…][Y…])。")
 
@@ -541,13 +543,16 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
     top = nd["_nc"]["top_per_day"]
     starts = []
     by_sub = {}
-    no_name = 0
+    no_name = no_record = 0
     for f in nd["pool"]:                                   # 対象が 2 つ以上のときは、対象ごとに順に 1 件ずつ(紅葉・花・野鳥 …)
         if f["subject"] == "flowers" and not f["flower_names"]:
             no_name += 1                                   # 3-3: 花の名前が資料に無い花の候補は、生きものが起点の案にしない(山・星に添えるのは残す)
             continue
+        if f["subject"] == "birds" and not f.get("bird_records"):
+            no_record += 1                                 # A(2026-11-30 夜): 観察の記録の無い野鳥の候補も同じ(例年の時期の事実だけの候補も含む)
+            continue
         by_sub.setdefault(f["subject"], []).append(f)
-    nd["not_start"] = {"no_flower_name": no_name} if no_name else {}
+    nd["not_start"] = ({"no_flower_name": no_name} if no_name else {}) | ({"no_bird_record": no_record} if no_record else {})
     picked, i = [], 0
     while len(picked) < top and any(i < len(v) for v in by_sub.values()):
         picked += [v[i] for v in by_sub.values() if i < len(v)][:top - len(picked)]
@@ -866,7 +871,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
            "filters": {"region": region_specs, "interest": list(interest or []), "interest_resolved": ints, "mountains": named_specs},
            "shelf": shelf_info, "facts": facts, "comparisons": comparisons, "named_gaps": named_gaps, "rank_notes": rank_notes, "hazard_counts": counts_, "candidates": excluded, "lines": lines_out, "plans": plans,
-           "cards": cards, "gaps": gaps, "rules": ([WHEN_NOTICE_RULE] if lines_out.get("when_notice") else []) + _rules(bool(sh["ok"] and named_specs)) + (CLOUD_RULES if any(f["cloud_clear"] for f in facts) else []) + (STALE_RULES if shelf_info.get("stale") else []) + (ST.rules(star_doc, bool(lines_out.get("star_attribution_plain"))) if star else []),
+           "cards": cards, "gaps": gaps, "rules": ([WHEN_NOTICE_RULE] if lines_out.get("when_notice") else []) + _rules(bool(sh["ok"] and named_specs)) + (CLOUD_RULES if any(f["cloud_clear"] for f in facts) else []) + (STALE_RULES if shelf_info.get("stale") else []) + ([OUTSIDE_PLANS_RULE] if star else []) + (ST.rules(star_doc, bool(lines_out.get("star_attribution_plain"))) if star else []),
            "mountain_index": [{"id": m["id"], "name": m["name"]} for m in (sh["mountains"] or {}).get("mountains", [])] if sh["ok"] else [],
            "limits": {"max_chars": c["answer"]["max_chars"], "reliable_up_to_days": RELIABLE_UP_TO_DAYS,
                       "top_per_day": bc["top_per_day"], "skip_per_day": bc["skip_per_day"], "max_straight_line_km": max_km}}
@@ -875,8 +880,10 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         doc["limits"] |= {"star_top_per_night": c["concierge"]["stars"]["top_per_night"], "near_km": c["combo"]["near_km"]}
     if nature_doc is not None:                                                # 生きものの項目は、生きものの興味の語があるときだけ
         doc["nature"] = nature_doc
-        doc["rules"] += (NT.RULES + ([RANK_NATURE_RULE] if any(x.get("nature") for x in rank_notes) else [])) if nature_doc["available"] else []
+        doc["rules"] += (NT.rules_for(nature_doc) + ([RANK_NATURE_RULE] if any(x.get("nature") for x in rank_notes) else [])) if nature_doc["available"] else []
         doc["limits"] |= {"nature_top_per_day": c["concierge"]["nature"]["top_per_day"], "near_km": c["combo"]["near_km"]}
+    if not star:                                                              # D: 案の外の文の決まり(星の資料は星の決まりの前に入れた)。山だけの資料にも入れる(返事の反映 2026-12-01 決定 2 イ)
+        doc["rules"].append(OUTSIDE_PLANS_RULE)
     h = hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]
     doc["id"] = f"b{now.astimezone(JST).strftime('%Y%m%d-%H%M%S')}-{h}"
     errs = brief_schema_errors(doc)
@@ -934,7 +941,7 @@ def render_md(b):
         if L.get(key):
             out.append(f"- [{L[key]['id']}]({tail_note[key]}) {L[key]['text']}")
     if L.get("nature_attribution"):
-        out.append(f"- [{L['nature_attribution']['id']}](生きものの出典。生きものの印を使ったら、出典の段に写す) {L['nature_attribution']['text']}")
+        out.append(f"- [{L['nature_attribution']['id']}](生きものの出典。生きものの印を使ったら、出典の段に写す。送る文では verify が、答えで使った名所の発信元だけに直す) {L['nature_attribution']['text']}")
     out += ["", "## 候補(日ごと)", "",
             "(書き手への注: 「雲量」は、ヤマビヨリが採点に使う実効雲量(較正後)の値。答えには「雲量」とだけ書く)", ""]
     for day in b["when"]["days"]:

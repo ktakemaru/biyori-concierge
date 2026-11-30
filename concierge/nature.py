@@ -220,6 +220,43 @@ def flower_names(ev, states, labels, first, stop=()):
 
 
 UNKNOWN_STATES = ("状態不明",)          # 状態の語として扱わない現況(イキモノビヨリの「状態不明」)
+TIME_PAREN_RE = re.compile(r"[(（]\d{1,2}/\d{1,2}時点")
+BIRD_NAME_RE = re.compile(r"^[ァ-ヴー]{2,12}$")
+
+
+def bird_records(ev, first, skip=()):
+    """A(2026-11-30 夜): 野鳥の名所の、観察の記録(今年の日付つきの現況の事実)→ [{date, source, fact, count, names, text}](新しい順)。
+    「状態不明」「記載なし」(skip)の事実は記録にしない。種の数は「39種」の形、鳥の名前は種の数のあとの括弧の中の片仮名の名前だけ
+    (括弧が閉じていない=途中で切れた並びは、最後の名前を使わない)。text は事実の文から名所の見出しと時点の括弧を外したもの。推測で広げない。"""
+    out = []
+    for e in ev:
+        if e["kind"] != "current" or not e.get("observed") or not this_year(e["observed"], first):
+            continue
+        t = e.get("content") or ""
+        if any(w in t for w in skip):
+            continue
+        ms = list(TIME_PAREN_RE.finditer(t))
+        body = (t[:ms[-1].start()] if ms else t).strip()
+        body = body.split(": ", 1)[1].strip() if ": " in body else body
+        body = body.rstrip("。").strip()
+        if not body:
+            continue
+        m = re.search(r"(\d+)\s*種", body)
+        names = []
+        if m:
+            rest = body[m.end():]
+            k = min([i for i in (rest.find("("), rest.find("（")) if i >= 0] or [-1])
+            if k >= 0:
+                inner = rest[k + 1:]
+                closed = re.search(r"[)）]", inner)
+                items = re.split(r"[・、]", inner[:closed.start()] if closed else inner)
+                if not closed:
+                    items = items[:-1]                     # 途中で切れた最後の名前は使わない
+                names = [x.strip() for x in items if BIRD_NAME_RE.match(x.strip())]
+        out.append({"date": str(e["observed"])[:10], "source": e.get("source"), "fact": e["source_fact"],
+                    "count": int(m.group(1)) if m else None, "names": names, "text": body})
+    out.sort(key=lambda x: (x["date"], len(x["text"])), reverse=True)      # 同じ日なら長い文(切れていない文)を先に
+    return out
 
 
 def _certainty(cand, ev):
@@ -305,9 +342,12 @@ def select(nat, keys, target_days, org, c, B):
             before = {"state": cand.get("current_state"), "date": cand.get("current_date"), "source": _current_source(cand, ev)}
             cand["current_state"], cand["current_date"] = state_text(newer), str(newer["observed"])[:10]
             ev = [newer] + [e for e in ev if e is not newer]
-        outlook_dropped = None
+        outlook_dropped = dropped_why = None
         if newer and cand.get("outlook"):                  # 返事 2 ア: 見込みは前の現況から作られたもの。新しい発表と食い違うので資料から外す
-            outlook_dropped, cand["outlook"] = cand["outlook"], None
+            outlook_dropped, dropped_why, cand["outlook"] = cand["outlook"], "newer", None
+        if sub == "birds" and cand.get("outlook"):         # A(2026-11-30 夜): 野鳥には「見頃」の見込みを使わない(観察の記録で書く)
+            outlook_dropped, dropped_why, cand["outlook"] = cand["outlook"], "birds", None
+        br = bird_records(ev, first, NV.get("not_bird_record") or []) if sub == "birds" else []
         cert = _certainty(cand, ev)
         dsay = None
         if km is not None:
@@ -340,6 +380,7 @@ def select(nat, keys, target_days, org, c, B):
                      "current_source": src, "certainty": cert, "stale_days": max(stale) if stale else None,
                      "current_from": "fact" if newer else ("candidate" if cand.get("current_state") else None),
                      "current_fact": newer["source_fact"] if newer else None, "current_before": before, "outlook_dropped": outlook_dropped,
+                     "outlook_dropped_why": dropped_why, "bird_records": br,
                      "old_current_date": old_date, "flower_names": fl,
                      "sources": sources, "evidence": ev, "say": list(dict.fromkeys(say)),
                      "say_more": [e["content"] for e in ev if e.get("content")], "selected_by": None, "dates": [d.isoformat() for d in days]})
@@ -448,13 +489,20 @@ def cards_for(nd, mountain_names, c):
     return out
 
 
-def attribution(nd):
+def attribution(nd, used=None):
+    """生きものの出典の決まった文。used(送る文に出た印 [E…]・[W…]・[R…] の id。C 2026-11-30 夜)を渡すと、その名所・山の花の発信元だけ
+    (並びと数(1 つの事実から 2 つ・全部で 4 つまで)は資料の文と同じ作り方)。名所・山の花を使わず知識 [R…] だけのときは、その知識の出典。"""
     v = (nd.get("generator") or {}).get("version") or "(版は不明)"
+    keep = None if used is None else set(used)
     srcs = []
     for f in nd["facts"]:
-        srcs += f["sources"][:2]
+        if keep is None or f["id"] in keep:
+            srcs += f["sources"][:2]
     for w in nd["flowers"]:
-        srcs += w["publishers"][:2]
+        if keep is None or w["id"] in keep:
+            srcs += w["publishers"][:2]
+    if keep is not None and not srcs:
+        srcs = [k["source"] for k in nd.get("cards") or [] if k["id"] in keep and k.get("source")]
     srcs = list(dict.fromkeys(srcs))[:4]
     return (f"花・紅葉・野鳥の情報は、イキモノビヨリ {v} が集めた" + ("、" + "・".join(srcs) + "などの" if srcs else "") + "発表と例年の目安です。")
 
@@ -470,8 +518,21 @@ RULES = [
     "生きものの印を 1 つでも使ったら、生きものの出典の決まった文 [L…](nature_attribution)を出典の段にそのまま写す。",
     "一日の流れの枠は 朝〜日中の山 → 日中の生き物 → 夜の星 の順。生きものは、資料の案(枠 day_nature)にある組だけを山・星と組み合わせる。",
 ]
+BIRD_RULE = ("野鳥の名所は、資料の「観察の記録」の時点・発信元・種の数・鳥の名前で書く(例: 11月27日時点の東京港野鳥公園 レンジャーブログの発表では、"
+             "レンジャーが39種を確認していました)。野鳥には「見頃」「見ごろ」を書かない(紅葉・花の言い方。見込みは資料から外してある)。"
+             "観察の記録の無い野鳥の名所は、名前と距離だけを書く。")
+NO_MOUNTAIN_RULE = ("答えに山を 1 つも書かない(山の事実の印 [Y…] も山の名前も無い)ときは、山の決まった文(予報の時点 data_time・調べた座数・モデルの回・"
+                    "何日先の文・気象データの出典 attribution・新しくする方法)を書かない(古い予報のときに data_time を最初に置く決まりも当てはまらない)。"
+                    "山を 1 つでも書いたら、今までどおり全部写す。")
 
 
+def rules_for(nd):
+    """生きものの資料の書くときの決まり(野鳥のときは野鳥の 1 行を足す。A 2026-11-30 夜)。"""
+    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + [NO_MOUNTAIN_RULE]
+
+
+DROPPED_SAY = {"newer": "見込みなし(前の現況からの見込みのため外した)",
+               "birds": "見込みなし(野鳥には「見頃」の見込みを使わないため外した。観察の記録で書く)"}
 CERT_SAY = {"official_current": "公式で確認(日付つき)", "current": "紹介サイトなどの現況(日付つき)", "typical": "例年の目安", "none": "名前と距離だけ"}
 
 
@@ -501,10 +562,18 @@ def render_md(b):
         stale = f"。現況は対象の日より {f['stale_days']} 日以上前(古い。時点を書くか見込みで書く)" if f["stale_days"] else ""
         coord = ("座標なし(山・星の地点との近さは測れない)" if f["lat"] is None else
                  f"座標の細かさ {f['coord_precision'] or '不明'}" + ("(5〜7km ずれうる)" if f["coord_precision"] == "area_10km" else ""))
+        drop = DROPPED_SAY.get(f.get("outlook_dropped_why") or "newer") if f.get("outlook_dropped") else None
         out.append(f"- [{f['id']}] {f['subject_label']}・{f['name']}({f['prefecture'] or ''}{f['city'] or ''}・{f['distance_say'] or '距離なし'})。"
-                   + (f"見込みなし(前の現況からの見込みのため外した)・" if f.get("outlook_dropped") else f"見込み「{f['outlook'] or 'なし'}」・") + f"{cur}{stale}。確かさ: {CERT_SAY[f['certainty']]}。{coord}"
+                   + (f"{drop}・" if drop else f"見込み「{f['outlook'] or 'なし'}」・") + f"{cur}{stale}。確かさ: {CERT_SAY[f['certainty']]}。{coord}"
                    + (f"。山の名所({f['mountain_site_ref']})" if f["mountain_site_ref"] else ""))
         out.append(f"  - 書いてよい表記: {' / '.join(f['say'])}")
+        if f["subject"] == "birds":                        # A: 野鳥は観察の記録で書く
+            if f.get("bird_records"):
+                out.append("  - 観察の記録(野鳥は、この記録の時点・発信元・種の数・鳥の名前で書く。「見頃」と書かない): "
+                           + " / ".join(f"{r['date']}・{r['source'] or '発信元なし'}" + (f"・{r['count']}種" if r["count"] else "")
+                                        + (f"・{'・'.join(r['names'])}" if r["names"] else "") + f"({r['fact']})「{r['text']}」" for r in f["bird_records"]))
+            else:
+                out.append("  - 観察の記録なし(今年の様子は書けない。名前と距離だけ)")
         if f.get("flower_names"):                          # 3-3: 花の候補は花の名前で書く
             out.append("  - 花の名前(この名前で書く。「○○の花は…」と名前なしで書かない): "
                        + "・".join(f"{x['name']}({x['state']}・{x['date']}時点・{x['fact']})" for x in f["flower_names"]))
@@ -531,6 +600,8 @@ def render_md(b):
         out += [f"- {pid}: {d} 生きものが起点 {m}" for pid, d, m in starts]
     if (nd.get("not_start") or {}).get("no_flower_name"):
         out += ["", f"- 花の名前が資料に無い花の候補 {nd['not_start']['no_flower_name']} 件は、生きものが起点の案にしていない(山・星に添える候補には残す)"]
+    if (nd.get("not_start") or {}).get("no_bird_record"):
+        out += ["", f"- 観察の記録が資料に無い野鳥の候補 {nd['not_start']['no_bird_record']} 件は、生きものが起点の案にしていない(山・星に添える候補には残す)"]
     if nd.get("missing"):
         out += ["", "### イキモノビヨリの足りないもの(答えに写さない)", ""] + [f"- {x}" for x in nd["missing"]]
     return out

@@ -480,13 +480,14 @@ def stale_assertions(text):
     return out
 
 
-def _check_stale(X, body, errs):
-    """予報が古いときの書き方(利用者の決定 2026-11-25): 最初の文は data_time、言い切らない、最後に新しくする方法。"""
+def _check_stale(X, body, errs, free=False):
+    """予報が古いときの書き方(利用者の決定 2026-11-25): 最初の文は data_time、言い切らない、最後に新しくする方法。
+    free(山を使わない答え。B 2026-11-30 夜)のときは、最初の data_time と新しくする方法を求めない(言い切りの検査は今までどおり)。"""
     L, mre = X.b["lines"], re.compile(X.R["draft"]["marker_re"])
     if not X.b["shelf"].get("stale"):
         return
     first = L["data_time"]
-    if first and not mre.sub("", body).lstrip(" \t　" + NL + "-*・>").startswith(first["text"]):
+    if first and not free and not mre.sub("", body).lstrip(" \t　" + NL + "-*・>").startswith(first["text"]):
         errs.append(_err("stale_first", None, "予報が古いのに、答えの最初の文が予報の時点(古さ)の決まった文でない",
                          f"[{first['id']}] の文を最初に置き、結論はその次に書く"))
     for s, word in stale_assertions(mre.sub("", body)):
@@ -499,7 +500,7 @@ def _check_stale(X, body, errs):
                 tail = tail.replace(x["text"], "")
         if mre.sub("", tail).strip(" \t　" + NL):
             errs.append(_err("stale_refresh_last", None, "新しくする方法の文のあとに、ほかの文がある(あとに書けるのは帰属の文だけ)", f"[{ref['id']}] の文を最後に置く"))
-    elif ref:
+    elif ref and not free:
         errs.append(_err("line_missing", None, f"決まった文 refresh([{ref['id']}])がない(予報が古い)", f"[{ref['id']}] の文を、答えの最後にそのまま写す"))
 
 
@@ -746,6 +747,7 @@ def check(draft, brief):
         if mid in X.ids and X.ids[mid][0] == "L" and mid not in present:
             errs.append(_err("line_altered", None, f"[{mid}] の決まった文が書き換えてある", f"資料の [{mid}] の文を一字一句そのまま写す"))
     sents = sentences(masked, mre)
+    mtn_names = set()                            # B(2026-11-30 夜): 文に出た山の名前(名所・星の地点の名前を置き換えたあと)
     exempt_re = re.compile("|".join(re.escape(w) for w in sorted(W["safety_exempt"], key=len, reverse=True)))
     lodging_ok = set(W["lodging_ok"])
     for s in sents:
@@ -767,6 +769,7 @@ def check(draft, brief):
             t, sites = X.star.mask(t)
             t = sentence_errors(X, s, t, sites, ids, lambda code, detail, fix, s=s: errs.append(_err(code, s, detail, fix)))
         tm, mentioned = X.mask_names(t)
+        mtn_names |= mentioned
         tk = X.tokens(tm)
         exempt = bool(exempt_re.search(t))
         kinds = {X.ids[i][0] for i in ids}
@@ -861,13 +864,25 @@ def check(draft, brief):
             if m.group(0) not in lodging_ok:
                 errs.append(_err("lodging_name", s, f"宿・山小屋の名前らしい語「{m.group(0)}」", "宿・山小屋の名前を書かない(「泊まりにすると」まで)"))
     # 全体
+    free = mountain_free(X, sents, mtn_names, present, picks or [])
+    star_used = any(X.ids.get(i, ("",))[0] in ("S", "T", "H", "M") for s in sents for i in s["ids"])
+
+    L_ = brief["lines"]
+
+    def needed(key):                             # B: 山を使わない答えでは、山の決まった文を求めない(星の時点・モデルの回が入った文は、星を書いたら今までどおり)
+        x = brief["lines"].get(key)
+        return bool(x) and (not free or (star_used and "星" in x["text"]))
+    if free:                                     # 返事の反映(2026-12-01 決定 1 イ): 山を使わない答えに写した山の決まった文は、送る文から取り除く
+        body = drop_lines(body, [L_[k] for k in MOUNTAIN_LINE_KEYS if L_.get(k) and not needed(k)]
+                          + ([L_["refresh"]] if L_.get("refresh") and not star_used else []), mre)
     _check_lone_number(X, body, errs)
-    _check_stale(X, body, errs)
+    _check_stale(X, body, errs, free)
+    _check_plan_lines(X, body, errs)
     _check_cloud(X, sents, errs)
     _check_named(X, body, mre, errs)
     L = brief["lines"]
     for key in ("data_time", "coverage", "attribution"):
-        if L[key] and L[key]["id"] not in present:
+        if L[key] and L[key]["id"] not in present and needed(key):
             errs.append(_err("line_missing", None, f"決まった文 {key}([{L[key]['id']}])がない", f"[{L[key]['id']}] の文をそのまま写す"))
     plan_main = {p["main"]["fact"] for p in brief["plans"]}
     if picks is None:
@@ -904,9 +919,15 @@ def check(draft, brief):
     if X.star:
         from .stars_verify import whole_errors
         whole_errors(X, body, sents, present, picks_, mre, lambda s, code, detail, fix: errs.append(_err(code, s, detail, fix)), R["stale"]["assert"])
-    final = put_when_notice(strip_marks(place_note(place_runs(body, X), X, mre, exempt_re), mre), X)
+    final = put_when_notice(strip_marks(place_note(place_runs(body, X, needed("data_runs")), X, mre, exempt_re), mre), X)
+    na, narrowed = L.get("nature_attribution"), None
+    if X.nat and na and na["text"] in final:      # C(2026-11-30 夜): 生きものの出典の文は、送る文に出た名所・山の花の発信元だけに直す
+        from .nature import attribution as n_attr
+        used = [m for m in dict.fromkeys(mre.findall(body)) if X.ids.get(m, ("",))[0] in ("E", "W", "R")]
+        narrowed = n_attr(brief["nature"], used)
+        final = final.replace(na["text"], narrowed, 1)
     plain = final
-    for x in X.lines:
+    for x in X.lines + ([{"text": narrowed}] if narrowed else []):
         plain = plain.replace(x["text"], " ")
     if X.star:                                   # 地点の名前(英字・「印」などを含むもの)を、内部の言葉・英語の検査に掛けない
         for x in brief["stars"]["index"]:
@@ -959,12 +980,12 @@ def _check_rank_note(X, sents, picks, errs):
                          + (f"。その山の名所の生きものの事実({'・'.join(n['nature'])})も理由にできる(同じ行の次の文に、その印で書く)" if n.get("nature") else "")))
 
 
-def place_runs(body, X):
+def place_runs(body, X, want=True):
     """モデルの回の決まった文(lines.data_runs。2026-11-29)が下書きに無ければ、coverage の行のすぐあとに 1 行で置く(無ければ出典の前、それも無ければ最後)。
-    書いてあれば、そのまま(位置も変えない)。"""
+    書いてあれば、そのまま(位置も変えない)。want が偽(山を使わない答え。B 2026-11-30 夜)なら足さない。"""
     L = X.b["lines"]
     r = L.get("data_runs")
-    if not r or r["text"] in body:
+    if not r or not want or r["text"] in body:
         return body
     add = f"{r['text']}[{r['id']}]"
     rows = body.split(NL)
@@ -976,6 +997,30 @@ def place_runs(body, X):
             rows[k:k] = [] if after else [add, ""]
             return NL.join(rows)
     return NL.join(rows + ["", add])
+
+
+MOUNTAIN_LINE_KEYS = ("data_time", "coverage", "data_runs", "lead_time", "attribution")     # 山の決まった文(新しくする方法は星を書かない答えだけ)
+
+
+def drop_lines(body, lines, mre):
+    """決まった文を印ごと下書きから取り除く(文だけの行はなくし、続いた空行は 1 つにする)。返事の反映(2026-12-01 決定 1 イ)。"""
+    hit = [x for x in lines if x["text"] in body]
+    if not hit:
+        return body
+    for x in hit:
+        body = re.sub(re.escape(x["text"]) + rf"(?:\s*{mre.pattern})*[ \t　]*", HOLE, body)
+    rows = []
+    for row in body.split(NL):
+        if HOLE in row:
+            row = row.replace(HOLE, "")
+            if not LIST_HEAD.sub("", row).strip():
+                continue
+        if not row.strip() and (not rows or not rows[-1].strip()):
+            continue
+        rows.append(row)
+    while rows and not rows[-1].strip():
+        rows.pop()
+    return NL.join(rows)
 
 
 def drop_when_notice(body, X, mre):
@@ -1002,6 +1047,42 @@ def put_when_notice(final, X):
 
 NUMBER_HEAD = re.compile(r"^\s*(?:[-*・]\s*)?(?:\*\*)?(?:\d{1,2}[.)．]|[①-⑨])")
 LIST_HEAD = re.compile(r"^(?:[-*・#>\s]+|\d{1,2}[.)．]\s*|[①-⑨]\s*)+")
+
+
+MOUNTAIN_KINDS = ("Y", "C", "N", "K", "W")      # 山の事実・比べた結果・危険信号の件数・知識カード・山の花
+MOUNTAIN_GAPS = ("no_mountain_above", "day_not_in_forecast", "named_not_in_list", "named_out_of_range", "named_no_forecast")
+
+
+def mountain_free(X, sents, names, present, picks):
+    """B(利用者の決定 2026-11-30 夜): 山を使わない答えか。生きもの・星のある資料だけで見る。山の印(Y・C・N・K・W)・山の名前
+    (名所・星の地点の名前を置き換えたあと)・山の危険信号と見送りのまとめの決まった文・山の予報から言う足りないものの文・[おすすめ] の山が、1 つも無いとき。
+    控えの文(fallback)も同じ判定を使う。"""
+    if not (X.nat or X.star):
+        return False
+    L = X.b["lines"]
+    if names or {x["id"] for x in list(L["hazards"]) + list(L.get("skips") or [])} & present:
+        return False
+    for i in [i for s in sents for i in s["ids"]] + list(picks):
+        k = X.ids.get(i)
+        if k and (k[0] in MOUNTAIN_KINDS or (k[0] == "G" and k[1]["kind"] in MOUNTAIN_GAPS)):
+            return False
+    return True
+
+
+def _check_plan_lines(X, body, errs):
+    """D(利用者の決定 2026-11-30 夜): 何日先の文(lead_time)・ECMWF だけの夜の文(star_regime)を、案の番号の行の続き
+    (番号の行から始まる段落の中)に置かない。山だけの答えにも当てはめる(返事の反映 2026-12-01 決定 2 イ)。"""
+    L = X.b["lines"]
+    keys = [x for x in (L.get("lead_time"), L.get("star_regime")) if x]
+    for para in re.split(r"\n[ \t　]*\n", body):
+        rows = para.split(NL)
+        k = next((i for i, r in enumerate(rows) if NUMBER_HEAD.match(r)), None)
+        if k is None:
+            continue
+        for x in keys:
+            if any(x["text"] in r for r in rows[k:]):
+                errs.append(_err("line_in_plan", None, f"[{x['id']}] の文が、案の番号の行の続き(同じ段落)にある",
+                                 f"案を書き終えたあとに空行を入れ、[{x['id']}] の文は案の外に 1 回だけ書く"))
 
 
 def place_note(body, X, mre, exempt_re):

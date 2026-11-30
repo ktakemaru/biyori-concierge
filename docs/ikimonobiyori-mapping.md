@@ -43,7 +43,7 @@
 | ★ `name` | `name` | 名所の名前。答えに書いてよい名前はこれだけ |
 | `subject` | `subject`・`subject_label` | 興味の語に合う候補だけ。`null` の候補(町・種の名所など)は外す(理由 `no_subject`) |
 | ★ `distance_km`・`distance_text` | `distance_km`・`distance_say` | 出発地が同じなら、そのまま(「直線で約39km」)。250km を超える候補は外す(`out_of_range`)。`null` は距離を書かない |
-| `outlook` | `outlook` | 見込みの語(「見頃に向かう見込み」)。「見込み」の語として書いてよい |
+| `outlook` | `outlook` | 見込みの語(「見頃に向かう見込み」)。「見込み」の語として書いてよい。**野鳥の候補では出さない**(`outlook_dropped`・`outlook_dropped_why: birds`。代わりに観察の記録 `bird_records`。2026-11-30 夜 決定 A) |
 | ★ `current_state`・`current_date` | `current_state`・`current_date` | 今年の現況の語と日付。日付が `null` の現況は「日付の無い現況」として、状態の語を対象の日の状態として書かせない |
 | `prefecture`・`city` | `prefecture`・`city` | 座標の無い候補は、これと名前・距離だけで扱う |
 | `basis` | `basis` | `current`・`typical` などの区別(確かさの段 2.5) |
@@ -83,7 +83,7 @@
 
 ### 2.6 出典と帰属
 
-- 決まった文 `lines.nature_attribution`: 「花・紅葉・野鳥の情報は、イキモノビヨリ {generator.version} が集めた、{選んだ候補の事実の出典の名前(重ねない・公式を先)}の発表と例年の目安です。」生きものの印(`[E…]`・`[W…]`・`[R…]`)を 1 つでも使った答えに無ければ不合格(`line_missing`)。
+- 決まった文 `lines.nature_attribution`: 「花・紅葉・野鳥の情報は、イキモノビヨリ {generator.version} が集めた、{選んだ候補の事実の出典の名前(重ねない・公式を先)}の発表と例年の目安です。」生きものの印(`[E…]`・`[W…]`・`[R…]`)を 1 つでも使った答えに無ければ不合格(`line_missing`)。 送る文では `verify` が、答えで使った名所 `[E…]`・山の花 `[W…]` の発信元だけに作り直す(知識 `[R…]` だけならその出典。2026-11-30 夜 決定 C)。
 - 花暦を添えたときは、花暦の `flowers[].sources[].publisher` を同じ文に足す。
 
 ### 2.7 点数
