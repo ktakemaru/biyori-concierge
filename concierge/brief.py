@@ -881,9 +881,9 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     if nature_doc is not None:                                                # 生きものの項目は、生きものの興味の語があるときだけ
         doc["nature"] = nature_doc
         doc["rules"] += (NT.rules_for(nature_doc) + ([RANK_NATURE_RULE] if any(x.get("nature") for x in rank_notes) else [])) if nature_doc["available"] else []
-    if not star and (nature_doc or {}).get("available"):                     # D(2026-11-30 夜): 星・生きもののある資料だけ(山だけの資料は変えない。星の資料は星の決まりの前に入れた)
-        doc["rules"].append(OUTSIDE_PLANS_RULE)
         doc["limits"] |= {"nature_top_per_day": c["concierge"]["nature"]["top_per_day"], "near_km": c["combo"]["near_km"]}
+    if not star:                                                              # D: 案の外の文の決まり(星の資料は星の決まりの前に入れた)。山だけの資料にも入れる(返事の反映 2026-12-01 決定 2 イ)
+        doc["rules"].append(OUTSIDE_PLANS_RULE)
     h = hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]
     doc["id"] = f"b{now.astimezone(JST).strftime('%Y%m%d-%H%M%S')}-{h}"
     errs = brief_schema_errors(doc)

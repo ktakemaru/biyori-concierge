@@ -222,8 +222,8 @@ def _draft_named(brief, compact):
     if diffs:
         out += [""] + diffs
     if L["lead_time"] and any(not f["reliable"] for f in shown):
-        if len(shown) > 1 and (brief.get("stars") or brief.get("nature")) and out[-1] != "":
-            out.append("")                                 # D(2026-11-30 夜): 案の番号の行の続きに置かない(星・生きもののある資料)
+        if len(shown) > 1 and out[-1] != "":
+            out.append("")                                 # D(2026-11-30 夜): 案の番号の行の続きに置かない(山だけの資料も。返事の反映 2026-12-01)
         out.append(f"{L['lead_time']['text']}[{L['lead_time']['id']}]")
     if cut:
         out.append("対象の日が多いため、ほかの日は省いています。")
@@ -701,8 +701,8 @@ def _draft_core(brief, compact=False):
         if f["id"] in hz:
             out.append(f"{hz[f['id']]['text']}[{hz[f['id']]['id']}]")
     if L["lead_time"] and any(not f["reliable"] for f in chosen):
-        if len(chosen) > 1 and brief.get("nature"):
-            out.append("")                                 # D(2026-11-30 夜): 生きもののある資料では、案の番号の行の続きに置かない(山だけの答えは変えない)
+        if len(chosen) > 1:
+            out.append("")                                 # D(2026-11-30 夜): 案の番号の行の続きに置かない(山だけの答えも。返事の反映 2026-12-01)
         out.append(f"{L['lead_time']['text']}[{L['lead_time']['id']}]")
     skip = [f for f in brief["facts"] if not f["main_ok"] and f["named"]][:MAX_NAMED_SKIP]
     days = _skip_days(brief)[:MAX_SKIP_DAYS]

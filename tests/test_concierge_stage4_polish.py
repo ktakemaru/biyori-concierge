@@ -164,7 +164,7 @@ class AttributionOfUsedPlaces(unittest.TestCase):
 
 
 class LinesOutsidePlans(unittest.TestCase):
-    """D: 何日先の文・ECMWF だけの夜の文は、案の番号の行の続きに置かない(星・生きもののある資料)。"""
+    """D: 何日先の文・ECMWF だけの夜の文は、案の番号の行の続きに置かない(山だけの資料も。返事の反映 2026-12-01 決定 2 イ)。"""
 
     def test_regime_line_inside_a_numbered_plan_stops(self):
         doc = build(self, "今週末のおすすめプランは?", ALL, "plan-1130")
@@ -235,6 +235,83 @@ class BirdsVoiceExample(unittest.TestCase):
         self.assertNotIn(doc["lines"]["data_time"]["text"], r["final"])
         self.assertNotIn("見頃", r["final"])
 
+
+
+class MountainOnlyLinesOutsidePlans(unittest.TestCase):
+    """返事の反映(2026-12-01 決定 2 イ): D を山だけの答えにも当てはめる。資料の決まりにも入れる(星の決まりより前)。"""
+
+    def test_lead_time_inside_a_numbered_plan_stops(self):
+        doc = build(self, "今週末、登山に行くならどこ?", None, nature=None)
+        lt = doc["lines"]["lead_time"]
+        self.assertTrue(lt)
+        self.assertIn(B.OUTSIDE_PLANS_RULE, doc["rules"])
+        d = F.draft(doc)
+        self.assertTrue(V.check(d, doc)["ok"])
+        para = next(p for p in d.split("\n\n") if lt["text"] in p)
+        self.assertFalse([x for x in para.split("\n") if V.NUMBER_HEAD.match(x)], para)
+        rows = d.split("\n")
+        i = next(k for k, r in enumerate(rows) if r.startswith(lt["text"]))
+        moved = rows[:i] + rows[i + 1:]
+        j = next(k for k, r in enumerate(moved) if r.startswith("1. "))
+        moved.insert(j + 1, f"{lt['text']}[{lt['id']}]")
+        self.assertIn("line_in_plan", _codes("\n".join(moved), doc))
+
+    def test_fallbacks_pass(self):
+        for q, kw in (("今週末、登山に行くならどこ?", {}), ("今週末、高尾山と陣馬山に登りたい", {"mountains": ["高尾山", "陣馬山"]}), ("明日どこの山がいい?", {"when": "明日"})):
+            for now in (None, FRESH):
+                doc = build(self, q, None, nature=None, **kw, **({"now": now} if now else {}))
+                self.assertNotIn("stars", doc)
+                for compact in (False, True):
+                    with self.subTest(q=q, now=now, compact=compact):
+                        r = V.check(F.draft(doc, compact), doc)
+                        self.assertTrue(r["ok"], r["errors"])
+
+
+class MountainLinesAreRemoved(unittest.TestCase):
+    """返事の反映(2026-12-01 決定 1 イ): 山を使わない答えに山の決まった文が写してあったら、verify が送る文から取り除く。
+    山が 1 つでも出る答えは今までどおり(取り除かない)。"""
+
+    @staticmethod
+    def _pasted(doc, keys, extra=""):
+        e = _e(doc, "東京港野鳥公園")
+        L = doc["lines"]
+        head = [F._ln(L[k]) for k in keys if L.get(k)]
+        return "\n".join(head) + "\n" + _birds_draft(doc, e, extra)
+
+    def test_pasted_mountain_lines_are_removed(self):
+        keys = ("data_time", "coverage", "data_runs", "lead_time", "attribution", "refresh")
+        for now in (None, FRESH):
+            doc = build(self, BIRDS_Q, ["野鳥"], "birds", **({"now": now} if now else {}))
+            with self.subTest(now=now):
+                r = V.check(self._pasted(doc, keys), doc)
+                self.assertTrue(r["ok"], r["errors"])
+                for key in keys:
+                    if doc["lines"].get(key):
+                        self.assertNotIn(doc["lines"][key]["text"], r["final"], key)
+                self.assertEqual(r["final"], V.check(_birds_draft(doc, _e(doc, "東京港野鳥公園")), doc)["final"])     # 写さなかった答えと同じ
+                self.assertIn("花・紅葉・野鳥の情報は、イキモノビヨリ", r["final"])
+
+    def test_one_mountain_keeps_the_lines(self):
+        doc = build(self, BIRDS_Q, ["野鳥"], "birds", now=FRESH)
+        y = next(f for f in doc["facts"] if f["main_ok"])
+        keys = ("data_time", "coverage", "data_runs", "attribution")
+        r = V.check(self._pasted(doc, keys, f"山なら、{y['label']}の{y['name']}も候補です。[{y['id']}]"), doc)
+        for key in keys:
+            if doc["lines"].get(key):
+                self.assertIn(doc["lines"][key]["text"], r["final"], key)
+
+    def test_star_only_keeps_the_combined_time_line(self):
+        from test_concierge_polish import hl_doc
+        doc = hl_doc(self)
+        L = doc["lines"]
+        d = StarOnlyAnswer._draft(doc, with_data_time=True)
+        pasted = d.replace("\n[おすすめ]", "\n" + "\n".join(F._ln(L[k]) for k in ("coverage", "data_runs", "attribution")) + "\n\n[おすすめ]")
+        r = V.check(pasted, doc)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn(L["data_time"]["text"], r["final"])
+        for key in ("coverage", "data_runs", "attribution"):
+            self.assertNotIn(L[key]["text"], r["final"], key)
+        self.assertIn(L["star_attribution"]["text"], r["final"])
 
 
 class StarOnlyAnswer(unittest.TestCase):

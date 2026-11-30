@@ -867,9 +867,14 @@ def check(draft, brief):
     free = mountain_free(X, sents, mtn_names, present, picks or [])
     star_used = any(X.ids.get(i, ("",))[0] in ("S", "T", "H", "M") for s in sents for i in s["ids"])
 
+    L_ = brief["lines"]
+
     def needed(key):                             # B: 山を使わない答えでは、山の決まった文を求めない(星の時点・モデルの回が入った文は、星を書いたら今までどおり)
         x = brief["lines"].get(key)
         return bool(x) and (not free or (star_used and "星" in x["text"]))
+    if free:                                     # 返事の反映(2026-12-01 決定 1 イ): 山を使わない答えに写した山の決まった文は、送る文から取り除く
+        body = drop_lines(body, [L_[k] for k in MOUNTAIN_LINE_KEYS if L_.get(k) and not needed(k)]
+                          + ([L_["refresh"]] if L_.get("refresh") and not star_used else []), mre)
     _check_lone_number(X, body, errs)
     _check_stale(X, body, errs, free)
     _check_plan_lines(X, body, errs)
@@ -994,6 +999,30 @@ def place_runs(body, X, want=True):
     return NL.join(rows + ["", add])
 
 
+MOUNTAIN_LINE_KEYS = ("data_time", "coverage", "data_runs", "lead_time", "attribution")     # 山の決まった文(新しくする方法は星を書かない答えだけ)
+
+
+def drop_lines(body, lines, mre):
+    """決まった文を印ごと下書きから取り除く(文だけの行はなくし、続いた空行は 1 つにする)。返事の反映(2026-12-01 決定 1 イ)。"""
+    hit = [x for x in lines if x["text"] in body]
+    if not hit:
+        return body
+    for x in hit:
+        body = re.sub(re.escape(x["text"]) + rf"(?:\s*{mre.pattern})*[ \t　]*", HOLE, body)
+    rows = []
+    for row in body.split(NL):
+        if HOLE in row:
+            row = row.replace(HOLE, "")
+            if not LIST_HEAD.sub("", row).strip():
+                continue
+        if not row.strip() and (not rows or not rows[-1].strip()):
+            continue
+        rows.append(row)
+    while rows and not rows[-1].strip():
+        rows.pop()
+    return NL.join(rows)
+
+
 def drop_when_notice(body, X, mre):
     """次の週末で答える文(lines.when_notice。利用者の決定 2026-11-29)を、下書きから印ごと外す(どこに書いてあっても。文だけの行はなくす)。
     資料に無ければ、そのまま。"""
@@ -1042,9 +1071,7 @@ def mountain_free(X, sents, names, present, picks):
 
 def _check_plan_lines(X, body, errs):
     """D(利用者の決定 2026-11-30 夜): 何日先の文(lead_time)・ECMWF だけの夜の文(star_regime)を、案の番号の行の続き
-    (番号の行から始まる段落の中)に置かない。星・生きもののある資料だけで見る(山だけの答えは変えない)。"""
-    if not (X.nat or X.star):
-        return
+    (番号の行から始まる段落の中)に置かない。山だけの答えにも当てはめる(返事の反映 2026-12-01 決定 2 イ)。"""
     L = X.b["lines"]
     keys = [x for x in (L.get("lead_time"), L.get("star_regime")) if x]
     for para in re.split(r"\n[ \t　]*\n", body):
