@@ -495,12 +495,21 @@ def draft(brief, compact=False):
     text = _draft_core(brief, compact)
     if (brief.get("nature") or {}).get("available"):
         text = _with_nature(text, brief, compact)
+        if brief.get("stars") and not compact and not N.is_named(brief) and _too_long(brief, text):
+            text = _with_nature(_draft_day_hl(brief, compact, HL_PER_SLOT_SHORT, SHORT_PICKS), brief, compact)   # 生きものの行を足した長さで、案を 2 つまでに(2026-11-30)
     return text
+
+
+def _too_long(brief, text):
+    return len(re.sub(r"\[[A-Z]\d{1,3}\]", "", text)) > brief["limits"]["max_chars"]
 
 
 def _nature_sentence(e):
     """生きものの名所の 1 文(確かさの段で言い分ける。対象の日の状態として言い切らない)。"""
     head = f"{e['name']}({e['distance_say']})" if e.get("distance_say") else e["name"]
+    if e.get("flower_names"):                              # 3-3: 花は名前で
+        x = e["flower_names"][0]
+        return f"{head}では、{int(x['date'][5:7])}月{int(x['date'][8:10])}日時点で、{x['name']}が{x['state']}でした。[{e['id']}]"
     if e["certainty"] in ("official_current", "current") and e.get("current_date") and e["current_state"] not in NT.UNKNOWN_STATES:
         d = e["current_date"]
         src = f"{e['current_source']}の発表では" if e.get("current_source") else ""
@@ -518,8 +527,19 @@ def _flower_sentence(w):
     return f"{w['mountain']}では、{w['month']}月に{names}などの花が例年見られます({w['area']}の花ごよみ)。[{w['id']}]"
 
 
-def nature_lines(brief, limit=3):
-    """案の順に、生きものの行を limit まで: 山の案に付いた名所・山の花 → 生きものが起点の案。同じ名所・同じ山の花は 1 回だけ。"""
+def nature_only(brief):
+    """3-6: 生きものの興味の語だけの質問(山・星の語が無い。山の名指しも無い)。"""
+    return bool((brief.get("nature") or {}).get("available") and not brief["filters"].get("interest_resolved")
+                and not brief.get("stars") and not N.is_named(brief))
+
+
+def nature_lines(brief, limit=3, starts_first=False, text=None):
+    """案の順に、生きものの行を limit まで: 山の案に付いた名所・山の花 → 生きものが起点の案。同じ名所・同じ山の花は 1 回だけ。
+    starts_first(3-6。生きものだけの質問): 生きものが起点の案を先に、山の案に付いた名所・山の花はそのあと。"""
+    if starts_first:
+        a = _start_lines(brief, limit)
+        rest = [x for x in nature_lines(brief, limit, text=text) if x not in a]
+        return (a + rest)[:limit]
     nd = brief["nature"]
     E = {f["id"]: f for f in nd["facts"]}
     Wd = {w["id"]: w for w in nd["flowers"]}
@@ -531,6 +551,8 @@ def nature_lines(brief, limit=3):
             break
         if p["main"]["kind"] == "nature" or (named and not (p["main"]["kind"] == "mountain" and Y[p["main"]["fact"]]["named"])):
             continue                                       # 山を名指しした質問では、名指しの山の案だけ
+        if text is not None and p["main"]["kind"] == "mountain" and f"[{p['main']['fact']}]" not in text:
+            continue                                       # 控えの文に出ていない山の案からは拾わない(その山の危険信号の文などが増えるため。2026-11-30)
         for a in p["adds"]:
             if len(out) >= limit:
                 break
@@ -552,10 +574,21 @@ def nature_lines(brief, limit=3):
     return out
 
 
+def _start_lines(brief, limit):
+    E = {f["id"]: f for f in brief["nature"]["facts"]}
+    out, seen = [], set()
+    for p in brief["plans"]:
+        if len(out) < limit and p["main"]["kind"] == "nature" and p["main"]["fact"] not in seen:
+            seen.add(p["main"]["fact"])
+            out.append(_nature_sentence(E[p["main"]["fact"]]))
+    return out
+
+
 def _with_nature(text, brief, compact):
     L = brief["lines"]
     rows = text.rstrip(NL).split(NL)
-    block = ["", "花・紅葉・野鳥では、次の名所があります。"] + nature_lines(brief, 2 if compact else 3)
+    first = nature_only(brief)
+    block = ["", "花・紅葉・野鳥では、次の名所があります。"] + nature_lines(brief, 2 if compact else 3, starts_first=first, text=text)
     if len(block) == 2:
         return text
     na = L.get("nature_attribution")
@@ -568,7 +601,14 @@ def _with_nature(text, brief, compact):
         pk = next(i for i, r in enumerate(rows) if r.startswith("[おすすめ]"))
         rows = rows[:pk] + tail + [""] + rows[pk:]
     put = ref if ref is not None else (at if at is not None else next(i for i, r in enumerate(rows) if r.startswith(tail[0] if tail else "[おすすめ]")))
-    rows = rows[:put] + block[1:] + [""] + rows[put:]      # 生きものの行は、新しくする方法の文・出典の段の前
+    if first:                                              # 3-6: 生きものの行から始める(予報が古いときは、その決まった文を最初に置く決まりのまま)
+        dt = L.get("data_time")
+        top = 1 if brief["shelf"].get("stale") and dt and rows and rows[0].startswith(dt["text"]) else 0
+        has_mountain = any(p["main"]["kind"] == "mountain" for p in brief["plans"])
+        body = rows[top:] if has_mountain else [r for r in rows[top:] if not r.startswith("今回の対象の日には、条件のそろった山はありません。")]
+        rows = rows[:top] + block[1:] + [""] + body
+    else:
+        rows = rows[:put] + block[1:] + [""] + rows[put:]  # 生きものの行は、新しくする方法の文・出典の段の前
     return NL.join(rows) + NL
 
 

@@ -64,7 +64,7 @@ class Brief(unittest.TestCase):
         self.assertIsNone(doc["lines"]["lead_time"])
         self.assertEqual(doc["cards"], [])
         self.assertIn("no_safety_info", [g["kind"] for g in doc["gaps"]])
-        self.assertIn("no_stars_creatures", [g["kind"] for g in doc["gaps"]])
+        self.assertNotIn("no_stars_creatures", [g["kind"] for g in doc["gaps"]])      # 決定 4 ウ(2026-11-30): 聞かれていない生きもの・星の「まだ使えません」は出さない
 
     def test_brief_schema_is_a_valid_schema(self):
         from jsonschema import Draft202012Validator

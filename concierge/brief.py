@@ -246,11 +246,17 @@ def ridge_wind(f):
     return next((v["value"] for v in f.get("values") or [] if v["key"] == "ridge_wind_ms"), None)
 
 
+def shown_score(f):
+    """表示の桁(小数 1 桁)の点数。並び・順位・同点はこの値で決める(ヤマビヨリの report_data.py の shown_score と同じ round。
+    利用者の決定 9・2026-11-30)。資料・答えに書く点数の値は棚の値のまま。"""
+    return round(f["score"], 1)
+
+
 def main_key(f):
-    """主役の枠の並び: 点数の高い順 → 危険信号の軽い順(なし → 注意。同じ段階なら数の少ない順)→ 稜線風速の弱い順(値の無い山は最後)
+    """主役の枠の並び: 点数(表示の桁 shown_score)の高い順 → 危険信号の軽い順(なし → 注意。同じ段階なら数の少ない順)→ 稜線風速の弱い順(値の無い山は最後)
     → 直線距離の近い順 → 山の ID の順。稜線の風まではヤマビヨリの並び(report_data.py の rank_key)にそろえる(利用者の決定 2026-11-30)。"""
     wind = ridge_wind(f)
-    return (-f["score"], LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
+    return (-shown_score(f), LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
             wind is None, 0.0 if wind is None else wind, f["distance_km"], f["mountain_id"])
 
 
@@ -317,8 +323,8 @@ def _set_ranks(above):
     """基準点以上の山(その日の全部)に、その日の順位 rank(同点は同じ順位)と、その順位の山の数 rank_ties を付け、main_key の順に並べる。"""
     above.sort(key=main_key)
     for f in above:
-        f["rank"] = 1 + sum(1 for g in above if g["score"] > f["score"])
-        f["rank_ties"] = sum(1 for g in above if g["score"] == f["score"])
+        f["rank"] = 1 + sum(1 for g in above if shown_score(g) > shown_score(f))
+        f["rank_ties"] = sum(1 for g in above if shown_score(g) == shown_score(f))
         f["say"] = list(dict.fromkeys(f["say"] + rank_say(f)))
 
 
@@ -387,6 +393,17 @@ def _rank_notes(facts, start):
                         "mountain_id": f["mountain_id"], "mountains": [t["mountain_id"] for t in tops], "name": f["name"],
                         "among": [t["id"] for t in tops], "say": say})
     return out
+
+
+def _rank_note_nature(notes, nd):
+    """3-8: 点数が 1 位でない山の「点数が 1 位の山との違い」に、その山の名所(mountain_site_ref が同じ)の、対象の日の生きものの事実 [E…] を足す。
+    理由として書けるのは、資料にその事実があるときだけ(無ければ項目を足さない。生きものを使わない資料は変わらない)。"""
+    if not nd or not nd.get("available"):
+        return
+    for x in notes:
+        hit = [f["id"] for f in nd["facts"] if f.get("mountain_site_ref") == f"yamabiyori:{x['mountain_id']}" and x["date"] in (f.get("dates") or [])]
+        if hit:
+            x["nature"] = hit
 
 
 def _hazard_count(d, above, skip_frame):
@@ -474,6 +491,8 @@ RULES = [
     "同じ山の名前は、2 回目から短い名前(書いてよい表記にある、かっこの無い形。「天上山(カチカチ山)」→「天上山」)で書く。決まった文 [L…] の中の名前はそのまま写す。",
     "点数が 1 位の山を 1 番目の案にしないときは、資料の「点数が 1 位の山との違い」の印 [C…] と両方の山の [Y…] を付けて、先に挙げる理由を 1 文で書く。理由は危険信号と風の数字だけ(例: 点数は陣馬山のほうが高いのですが、6時に11.9 m/sの強風注意が出ているので、稜線の風の弱い天上山を先に挙げます)。星の質問で、1 位の山の近くに星の地点が無いことが理由なら、その足りないもの [G…] の文を続けて写す(山の点数と星の話は 1 文に書かない)。",
 ]
+RANK_NATURE_RULE = ("「点数が 1 位の山との違い」に「理由に書ける生きもの」があれば、その山の名所に生きものの事実があることも理由にできる"
+                    "(理由の文と同じ行の、すぐ次の文に、その事実を [E…] の印つきで書く。生きものの印の文に点数は書かない。例: 点数は陣馬山のほうが高いのですが、大山を先に挙げます。[C…][Y…][Y…]大山には大山寺・大山阿夫利神社下社の紅葉の名所があります。[E…][Y…])。")
 
 
 def _rules(named):
@@ -510,7 +529,8 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
             lat, lon = coords.get(y["mountain_id"], (None, None))
             hit = NT.for_mountain(nd, y["mountain_id"], lat, lon, sys.modules[__name__], c)
         elif p["date"] in days and p["main"]["kind"] == "stars":
-            hit = NT.for_star(nd, byid[p["main"]["fact"]], sys.modules[__name__], c)
+            ym = next((byid[a["fact"]] for a in p["adds"] if a.get("kind") == "mountain" and a.get("fact") in byid), None)
+            hit = NT.for_star(nd, byid[p["main"]["fact"]], sys.modules[__name__], c, ym["mountain_id"] if ym else None)
         if hit:
             f, km, how = hit
             use(f, "near_" + p["main"]["kind"])
@@ -521,8 +541,13 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
     top = nd["_nc"]["top_per_day"]
     starts = []
     by_sub = {}
+    no_name = 0
     for f in nd["pool"]:                                   # 対象が 2 つ以上のときは、対象ごとに順に 1 件ずつ(紅葉・花・野鳥 …)
+        if f["subject"] == "flowers" and not f["flower_names"]:
+            no_name += 1                                   # 3-3: 花の名前が資料に無い花の候補は、生きものが起点の案にしない(山・星に添えるのは残す)
+            continue
         by_sub.setdefault(f["subject"], []).append(f)
+    nd["not_start"] = {"no_flower_name": no_name} if no_name else {}
     picked, i = [], 0
     while len(picked) < top and any(i < len(v) for v in by_sub.values()):
         picked += [v[i] for v in by_sub.values() if i < len(v)][:top - len(picked)]
@@ -554,7 +579,7 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
         p["adds"] = [dict(a, fact=a["fact"]["id"]) if isinstance(a["fact"], dict) else a for a in p["adds"]]
         p["frames"] = [dict(x, fact=x["fact"]["id"]) if isinstance(x["fact"], dict) else x for x in p["frames"]]
         final.append({"id": p["id"], "date": p["date"], "main": p["main"], "adds": p["adds"], "frames": p["frames"]})
-    doc = {k: v for k, v in nd.items() if k not in ("pool", "_nc")}
+    doc = {k: v for k, v in nd.items() if k not in ("pool", "_nc", "_mnames")}
     doc["counts"] = {"pool": len(nd["pool"]), "used": len(nd["facts"]), "excluded": nd["excluded"]}
     line = NT.attribution(nd) if (nd["facts"] or nd["flowers"]) else None
     return final, doc, line
@@ -747,10 +772,10 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         nd, ngaps = NT.select(nature, nat_keys, target, org, c, sys.modules[__name__])
         for kind, text, say in ngaps:
             gap(kind, text, say)
-    elif star_keys:
-        gap("no_creatures", "花・紅葉・野鳥の情報は、まだ使えません。")
-    else:
-        gap("no_stars_creatures", "星空と、花・紅葉・野鳥の情報は、まだ使えません。")
+    elif NT.keys_of(other_ints):                     # 生きものの語があるのにイキモノビヨリを読んでいない(テスト・CLI の外の呼び出し)だけ、前の 1 文のまま
+        gap("no_creatures" if star_keys else "no_stars_creatures",
+            "花・紅葉・野鳥の情報は、まだ使えません。" if star_keys else "星空と、花・紅葉・野鳥の情報は、まだ使えません。")
+    # 生きもの・星を聞かれていない質問では「まだ使えません」を出さない(どちらも使えるようになったため。利用者の決定 4 ウ・2026-11-30)
     day_plans = []
     if star:
         coords = {m["id"]: (m["lat"], m["lon"]) for m in (sh["mountains"] or {}).get("mountains", [])}
@@ -830,7 +855,9 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     nature_doc = None
     if nd is not None:                                                        # 生きもの(段階 4): 案に日中の生き物の枠を足す
         coords = {m["id"]: (m["lat"], m["lon"]) for m in (sh["mountains"] or {}).get("mountains", [])} if sh["ok"] else {}
+        nd["_mnames"] = {m["id"]: m["name"] for m in (sh["mountains"] or {}).get("mountains", [])} if sh["ok"] else {}
         plans, nature_doc, n_line = _nature_plans(nd, nature, plans, facts, star_doc, coords, ints, bool(star_keys), c, n)
+        _rank_note_nature(rank_notes, nature_doc)
         if n_line:
             n += 1
             lines_out["nature_attribution"] = {"id": f"L{n}", "text": n_line}
@@ -848,7 +875,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         doc["limits"] |= {"star_top_per_night": c["concierge"]["stars"]["top_per_night"], "near_km": c["combo"]["near_km"]}
     if nature_doc is not None:                                                # 生きものの項目は、生きものの興味の語があるときだけ
         doc["nature"] = nature_doc
-        doc["rules"] += NT.RULES if nature_doc["available"] else []
+        doc["rules"] += (NT.RULES + ([RANK_NATURE_RULE] if any(x.get("nature") for x in rank_notes) else [])) if nature_doc["available"] else []
         doc["limits"] |= {"nature_top_per_day": c["concierge"]["nature"]["top_per_day"], "near_km": c["combo"]["near_km"]}
     h = hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]
     doc["id"] = f"b{now.astimezone(JST).strftime('%Y%m%d-%H%M%S')}-{h}"
@@ -960,9 +987,11 @@ def render_md(b):
             out.append(f"- [{x['id']}] {x['label']}・{x['name']}({x['fact']}): {' / '.join(x['say'])}")
         out.append("")
     if b.get("rank_notes"):
-        out += ["### 点数が 1 位の山との違い(1 位の山を 1 番目の案にしないときは、この印を付けて理由を 1 文で。理由は危険信号と風の数字だけ)", ""]
+        out += ["### 点数が 1 位の山との違い(1 位の山を 1 番目の案にしないときは、この印を付けて理由を 1 文で。理由は危険信号と風の数字だけ"
+                + ("。「理由に書ける生きもの」のある山は、その生きものの事実も)" if any(x.get("nature") for x in b["rank_notes"]) else ")"), ""]
         for x in b["rank_notes"]:
-            out.append(f"- [{x['id']}] {x['label']}・{x['name']}({x['fact']})・1 位は {'・'.join(x['among'])}: {' / '.join(x['say'])}")
+            out.append(f"- [{x['id']}] {x['label']}・{x['name']}({x['fact']})・1 位は {'・'.join(x['among'])}: {' / '.join(x['say'])}"
+                       + (f"。理由に書ける生きもの: {x['name']}の名所の事実 {'・'.join(x['nature'])}(理由の文と同じ行の、すぐ次の文に、その印で書く。理由は危険信号と風の数字のほか、この生きものの事実も使える)" if x.get("nature") else ""))
         out.append("")
     if b.get("named_gaps"):
         out += ["### 名指しの山どうしの差(日中ピークの風速)", ""]

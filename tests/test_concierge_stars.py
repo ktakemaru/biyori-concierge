@@ -90,7 +90,8 @@ class MountainOnly(unittest.TestCase):
                 self.assertEqual(json.dumps(a, ensure_ascii=False), json.dumps(b, ensure_ascii=False))
                 self.assertNotIn("stars", a)
                 self.assertNotIn("frames", json.dumps(a["plans"]))
-                self.assertIn("星空と、花・紅葉・野鳥の情報は、まだ使えません。", [g["text"] for g in a["gaps"]])
+                said = "星空と、花・紅葉・野鳥の情報は、まだ使えません。" in [g["text"] for g in a["gaps"]]
+                self.assertEqual(said, "interest" in kw)         # 決定 4 ウ(2026-11-30): 生きものを聞かれていなければ出さない。紅葉の語があるのにイキモノビヨリを読まないときだけ前のまま
                 self.assertEqual(F.draft(a), F.draft(b))
                 self.assertEqual(B.render_md(a), B.render_md(b))
 
