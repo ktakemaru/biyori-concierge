@@ -1,6 +1,6 @@
 # プランの答えの並びの試し(2026-12-01 未明。決定 P1・P2・P3)
 
-通信なし(`BIYORI_UNDER_TEST=1`・ソケットの見張り `sitecustomize.py`。記録は「guard loaded」だけ)。下書きは資料の Markdown だけを見て書いた。どちらも `verify` の 1 回目で合格。
+通信なし(`BIYORI_UNDER_TEST=1`・ソケットの見張り `sitecustomize.py`。記録は「guard loaded」だけ)。下書きは資料の Markdown だけを見て書いた。CLI の `verify` ではどちらも 1 回目で合格(q1 の下書きは、その前に照合の関数だけで照らした所で、「日中は、三溪園(…)です。」の印の付け忘れで `nature_place_unmarked` に当たり、印を足した)。
 
 | ファイル | 問い | 棚 | イキモノビヨリの資料 | `--now` | 資料 |
 |---|---|---|---|---|---|
