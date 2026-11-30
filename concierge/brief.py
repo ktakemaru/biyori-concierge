@@ -529,7 +529,8 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
             lat, lon = coords.get(y["mountain_id"], (None, None))
             hit = NT.for_mountain(nd, y["mountain_id"], lat, lon, sys.modules[__name__], c)
         elif p["date"] in days and p["main"]["kind"] == "stars":
-            hit = NT.for_star(nd, byid[p["main"]["fact"]], sys.modules[__name__], c)
+            ym = next((byid[a["fact"]] for a in p["adds"] if a.get("kind") == "mountain" and a.get("fact") in byid), None)
+            hit = NT.for_star(nd, byid[p["main"]["fact"]], sys.modules[__name__], c, ym["mountain_id"] if ym else None)
         if hit:
             f, km, how = hit
             use(f, "near_" + p["main"]["kind"])

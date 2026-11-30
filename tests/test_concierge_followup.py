@@ -155,6 +155,72 @@ class WordsAndNames(unittest.TestCase):
         self.assertNotIn("だろう", verify_rules()["nature"]["hedge_words"])
 
 
+class OutlookDroppedWithNewerCurrent(unittest.TestCase):
+    """返事 2 ア: 新しい発表を使った名所(current_from: fact)は、前の現況から作られた見込みを資料から外す。"""
+
+    def test_takao_outlook_is_dropped(self):
+        for name in ("takao-climb-1130", "plan-1130", "tomorrow-1130"):
+            with self.subTest(name=name):
+                q, ints, when, mts = ((TAKAO_Q, ["登山・ハイキング", "紅葉"], "今週末", ["高尾山"]) if name.startswith("takao") else
+                                      ("今週末のおすすめプランは?", ALL, "今週末", None) if name.startswith("plan") else
+                                      ("明日なにかおすすめある?", ALL, "明日", None))
+                doc = build(self, q, ints, name, when=when, mountains=mts)
+                e = _e(doc, "高尾山")
+                self.assertEqual(e["current_from"], "fact")
+                self.assertIsNone(e["outlook"])
+                self.assertEqual(e["outlook_dropped"], "見頃に向かう見込み")
+                self.assertNotIn("見頃に向かう見込み", e["say"])
+                line = next(r for r in B.render_md(doc).splitlines() if r.startswith(f"- [{e['id']}] "))
+                self.assertIn("見込みなし(前の現況からの見込みのため外した)", line)
+                self.assertNotIn("見頃に向かう見込み", line)
+                d = F.draft(doc)
+                self.assertTrue(V.check(d, doc)["ok"], V.check(d, doc)["errors"])
+
+    def test_candidate_current_keeps_the_outlook(self):
+        doc = build(self, TAKAO_Q, ["登山・ハイキング", "紅葉"], "takao-climb", mountains=["高尾山"])
+        e = _e(doc, "高尾山")
+        self.assertEqual((e["current_from"], e["outlook"], e["outlook_dropped"]), ("candidate", "見頃に向かう見込み", None))
+
+
+class StarPlanSkipsOtherMountainSites(unittest.TestCase):
+    """返事 3 イ: 星が起点の案に昼の山があるときは、for_mountain と同じに別の山の名所を添えない(その山自身の名所は残す)。"""
+
+    def setUp(self):
+        from concierge import nature as NT
+        from concierge.common import config
+        self.NT, self.c = NT, config()
+
+        def f(name, ref, rank, dlat):
+            return {"name": name, "mountain_site_ref": ref, "rank": rank, "lat": 35.40 + dlat, "lon": 139.20}
+        self.nd = {"pool": [f("B神社", "yamabiyori:m-b", 1, 0.01), f("Bやま(ふもと)", None, 2, 0.01),
+                            f("A寺", "yamabiyori:m-a", 3, 0.02), f("C公園", None, 4, 0.01)],
+                   "_mnames": {"m-a": "Aやま", "m-b": "Bやま"}}
+        self.star = {"lat": 35.40, "lon": 139.20}
+
+    def name(self, mid):
+        hit = self.NT.for_star(self.nd, self.star, B, self.c, mid)
+        return hit[0]["name"] if hit else None
+
+    def test_no_daytime_mountain_is_unchanged(self):
+        self.assertEqual(self.name(None), "B神社")
+
+    def test_other_mountain_sites_are_skipped(self):
+        self.assertEqual(self.name("m-a"), "A寺")           # B神社(別の山の名所)・Bやま(ふもと)(名前が別の山)を外す
+        self.assertEqual(self.name("m-b"), "B神社")         # その山自身の名所は残す
+
+    def test_far_own_site_is_not_added(self):
+        self.nd["pool"] = [dict(self.nd["pool"][2], lat=36.5)]  # 距離の決まりは星の地点のまま(山の名所でも遠ければ添えない)
+        self.assertIsNone(self.name("m-a"))
+
+    def test_oyama_star_plan_keeps_its_own_site(self):
+        doc = build(self, "今週末のおすすめプランは?", ALL, "plan-1130")
+        E = {f["id"]: f for f in doc["nature"]["facts"]}
+        Y = {f["id"]: f for f in doc["facts"]}
+        p = next(p for p in doc["plans"] if p["main"]["kind"] == "stars"
+                 and any(a["kind"] == "mountain" and Y[a["fact"]]["name"] == "大山(伊勢原)" for a in p["adds"]))
+        self.assertEqual([E[a["fact"]]["name"] for a in p["adds"] if a["kind"] == "nature"], ["大山寺・大山阿夫利神社下社"])
+
+
 class OtherMountainIsNotNear(unittest.TestCase):
     """3-2: 別の山の名所を「近く」として添えない。同じ山の名所(mountain_site_ref が同じ)は今までどおり。"""
 

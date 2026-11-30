@@ -305,6 +305,9 @@ def select(nat, keys, target_days, org, c, B):
             before = {"state": cand.get("current_state"), "date": cand.get("current_date"), "source": _current_source(cand, ev)}
             cand["current_state"], cand["current_date"] = state_text(newer), str(newer["observed"])[:10]
             ev = [newer] + [e for e in ev if e is not newer]
+        outlook_dropped = None
+        if newer and cand.get("outlook"):                  # 返事 2 ア: 見込みは前の現況から作られたもの。新しい発表と食い違うので資料から外す
+            outlook_dropped, cand["outlook"] = cand["outlook"], None
         cert = _certainty(cand, ev)
         dsay = None
         if km is not None:
@@ -336,7 +339,7 @@ def select(nat, keys, target_days, org, c, B):
                      "outlook": cand.get("outlook"), "current_state": cand.get("current_state"), "current_date": cand.get("current_date"),
                      "current_source": src, "certainty": cert, "stale_days": max(stale) if stale else None,
                      "current_from": "fact" if newer else ("candidate" if cand.get("current_state") else None),
-                     "current_fact": newer["source_fact"] if newer else None, "current_before": before,
+                     "current_fact": newer["source_fact"] if newer else None, "current_before": before, "outlook_dropped": outlook_dropped,
                      "old_current_date": old_date, "flower_names": fl,
                      "sources": sources, "evidence": ev, "say": list(dict.fromkeys(say)),
                      "say_more": [e["content"] for e in ev if e.get("content")], "selected_by": None, "dates": [d.isoformat() for d in days]})
@@ -385,9 +388,14 @@ def other_mountain(f, others):
     return ref.startswith("yamabiyori:") or f["name"] in others or _base(f["name"]) in others
 
 
-def for_star(nd, s, B, c):
+def for_star(nd, s, B, c, mid=None):
+    """星の地点から combo.near_km 以内の候補 → (事実, 直線距離, "near") or None。返事 3 イ: 案に昼の山(mid)があるときは、
+    for_mountain と同じに別の山の名所を外す(その山自身の名所は残す。距離の決まりは星の地点のまま)。"""
     hits = []
+    others = {n for m, x in (nd.get("_mnames") or {}).items() if m != mid for n in (x, _base(x))} if mid else set()
     for f in nd["pool"]:
+        if mid and f["mountain_site_ref"] != f"yamabiyori:{mid}" and other_mountain(f, others):
+            continue
         km = _near(f, s.get("lat"), s.get("lon"), B, c["combo"]["near_km"])
         if km is not None:
             hits.append((f["rank"] is None, f["rank"] or 0, km, f["name"], f))
@@ -494,7 +502,7 @@ def render_md(b):
         coord = ("座標なし(山・星の地点との近さは測れない)" if f["lat"] is None else
                  f"座標の細かさ {f['coord_precision'] or '不明'}" + ("(5〜7km ずれうる)" if f["coord_precision"] == "area_10km" else ""))
         out.append(f"- [{f['id']}] {f['subject_label']}・{f['name']}({f['prefecture'] or ''}{f['city'] or ''}・{f['distance_say'] or '距離なし'})。"
-                   f"見込み「{f['outlook'] or 'なし'}」・{cur}{stale}。確かさ: {CERT_SAY[f['certainty']]}。{coord}"
+                   + (f"見込みなし(前の現況からの見込みのため外した)・" if f.get("outlook_dropped") else f"見込み「{f['outlook'] or 'なし'}」・") + f"{cur}{stale}。確かさ: {CERT_SAY[f['certainty']]}。{coord}"
                    + (f"。山の名所({f['mountain_site_ref']})" if f["mountain_site_ref"] else ""))
         out.append(f"  - 書いてよい表記: {' / '.join(f['say'])}")
         if f.get("flower_names"):                          # 3-3: 花の候補は花の名前で書く
