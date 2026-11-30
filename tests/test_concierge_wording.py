@@ -15,7 +15,7 @@ DAY = "2026-10-17"
 
 
 def peaks(values):
-    """作り物: 山ごとの日中ピークの風速を入れる(synthetic のあとに使う)。"""
+    """作り物: 山ごとの行動時間帯のピークの風速を入れる(synthetic のあとに使う)。"""
     def fn(shelf_dir):
         def f(d):
             for p in d["proposals"]:
@@ -133,3 +133,25 @@ class Wording(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ActivityPeakWording(unittest.TestCase):
+    """2026-12-01: 「日中ピークの風速」を「行動時間帯のピークの風速」に(ヤマビヨリの語にそろえた)。古い語の答えは止めない。"""
+    doc, marks, check, codes = Wording.doc, Wording.marks, Wording.check, Wording.codes
+
+    def test_brief_uses_the_new_name_and_note(self):
+        from concierge import brief as B
+        doc = self.doc({"m026": 8.1, "m029": 7.9})
+        md = B.render_md(doc)
+        self.assertNotIn("日中ピーク", md)
+        self.assertIn("  - 行動時間帯のピークの風速: ", md)
+        self.assertIn("風は点数に入らない。", md)
+        self.assertIn("強風の危険信号は「行動時間帯のピークの風速」", md)
+        self.assertTrue(any(s.startswith("行動時間帯のピークの風速の差は") for s in doc["named_gaps"][0]["say"]))
+
+    def test_old_word_still_passes(self):
+        doc = self.doc({"m026": 8.1, "m029": 7.9})
+        y = self.marks(doc)[1]
+        new = self.check(doc, f"高尾山は、行動時間帯のピークの風速が7.9 m/sの見込みです。[{y}]")
+        old = self.check(doc, f"高尾山は、日中ピークの風速が7.9 m/sの見込みです。[{y}]")
+        self.assertEqual(self.codes(new), self.codes(old))

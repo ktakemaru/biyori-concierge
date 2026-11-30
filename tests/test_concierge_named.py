@@ -64,7 +64,7 @@ class Fallback(Base):
         self.assertIn("点数と危険信号の段階では差がつきません", first)
         self.assertIn("鍋割山", first)
         self.assertIn("塔ノ岳", first)
-        self.assertIn("日中ピークの風速の差は 0.2 m/s で、差はわずかです。", t)
+        self.assertIn("行動時間帯のピークの風速の差は 0.2 m/s で、差はわずかです。", t)
         self.assertIn("\n1. ", t)
         self.assertIn("\n2. ", t)
         for other in ("丹沢山", "谷川岳", "八ヶ岳"):
@@ -74,14 +74,14 @@ class Fallback(Base):
         for name in ("鍋割山", "塔ノ岳"):
             f = fact(doc, name, DAY)
             self.assertIn(line_for(doc, f["id"])["text"], t)
-            for word in ("稜線風速は", "日中ピークの風速は", "体感温度(稜線)は"):
+            for word in ("稜線風速は", "行動時間帯のピークの風速は", "体感温度(稜線)は"):
                 self.assertIn(word, t)
 
     def test_three_mountains_have_one_winner(self):
         doc = self.doc(["高尾山", "鍋割山", "塔ノ岳"])
         t = self.final(doc)
         self.assertTrue(t.startswith("お尋ねの山の中では、10月17日(土)の高尾山がおすすめです。"), t)
-        self.assertIn("日中ピークの風速の差は 3.1 m/s です。", t)                  # 差のいちばん大きい組(鍋割山と高尾山)
+        self.assertIn("行動時間帯のピークの風速の差は 3.1 m/s です。", t)                  # 差のいちばん大きい組(鍋割山と高尾山)
         self.assertNotIn("なお、", t)                                              # 危険信号の無い名指しの山があるので、ほかの山には触れない
         self.assertIn("危険信号は出ていません。", t)
 

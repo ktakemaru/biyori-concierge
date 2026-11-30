@@ -138,19 +138,19 @@ class ApproxSay(unittest.TestCase):
 
     def line(self, doc, head):
         from concierge import brief as B
-        rows = [x for x in B.render_md(doc).splitlines() if x.startswith(f"  - 日中ピークの風速: {head}")]
+        rows = [x for x in B.render_md(doc).splitlines() if x.startswith(f"  - 行動時間帯のピークの風速: {head}")]
         self.assertEqual(len(rows), 1, rows)
         return rows[0]
 
     def test_integer_value_has_no_approx_and_shows_the_hour_apart(self):
         doc = self.doc(8.0)
-        self.assertEqual(self.line(doc, "8 m/s"), "  - 日中ピークの風速: 8 m/s(時刻: 5時、05時)")
+        self.assertEqual(self.line(doc, "8 m/s"), "  - 行動時間帯のピークの風速: 8 m/s(時刻: 5時、05時)")
         v = next(v for f in doc["facts"] if f["mountain_id"] == "m002" and f["date"] == "2026-10-17"
                  for v in f["values"] if v["key"] == "day_peak_wind_ms")
         self.assertEqual(v["say"], ["8 m/s", "5時", "05時"])                    # 資料の JSON は今までどおり
 
     def test_rounded_value_keeps_only_the_number_in_approx(self):
-        self.assertEqual(self.line(self.doc(13.7), "13.7 m/s"), "  - 日中ピークの風速: 13.7 m/s(約の表記: 約14 m/s)(時刻: 5時、05時)")
+        self.assertEqual(self.line(self.doc(13.7), "13.7 m/s"), "  - 行動時間帯のピークの風速: 13.7 m/s(約の表記: 約14 m/s)(時刻: 5時、05時)")
 
 
 class WindowEnd(unittest.TestCase):
