@@ -58,7 +58,7 @@
     },
     "named_gaps": {
       "type": "array",
-      "description": "名指しの山の組ごとの、日中ピークの風速の差(日ごと)。small = config.yaml の small_wind_diff_ms(仮の値)以下。2026-11-25 に追加",
+      "description": "名指しの山の組ごとの、行動時間帯のピークの風速の差(日ごと)。small = config.yaml の small_wind_diff_ms(仮の値)以下。2026-11-25 に追加",
       "items": {
         "type": "object",
         "required": ["id", "kind", "date", "label", "fact", "mountain_id", "mountains", "name", "among", "diff", "small", "hazard_differs", "say"],

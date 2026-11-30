@@ -154,7 +154,7 @@ def _named_block(f, hz, compact):
 
 
 def _named_difference(brief, day, fs):
-    """名指しの山どうしの違い(1〜2 文): 日中ピークの風速の差(3 座以上なら、差のいちばん大きい組)と、値の無い山のこと。"""
+    """名指しの山どうしの違い(1〜2 文): 行動時間帯のピークの風速の差(3 座以上なら、差のいちばん大きい組)と、値の無い山のこと。"""
     out = []
     gs = [g for g in brief.get("named_gaps") or [] if g["date"] == day and set(g["among"]) <= {f["id"] for f in fs}]
     if gs:

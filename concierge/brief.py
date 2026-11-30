@@ -36,7 +36,7 @@ LEVEL_RANK = {"注意": 1, "警戒": 2, "警戒以上": 2, "危険": 3}
 VALUE_FIELDS = (
     # metric, 名前, 単位(答えに書く形), 丸めの刻み(約の表記), 出典の場所(短く)
     ("ridge_wind_ms", "稜線風速", "m/s", 1, "mountain_weather_mvp.py 表の列「稜線風速m/s」・README 探索モードの表"),
-    ("day_peak_wind_ms", "日中ピークの風速", "m/s", 1, "README「スコアの仕組み」危険信号「稜線の強風(日中ピーク)」"),
+    ("day_peak_wind_ms", "行動時間帯のピークの風速", "m/s", 1, "README「スコアの仕組み」危険信号「稜線の強風(行動時間帯のピーク: 日の出の1時間前〜日没の30分後…)」(ヤマビヨリ fix/activity-peak-wording)"),
     ("cloud_pct", "雲量", "%", 1, "README 探索モード「雲量%(較正/生)」の左「採点に使う較正後の実効雲量」"),
     ("ridge_visibility", "視程(稜線)", "m", None, "mountain_weather_mvp.py 表の列「視程m(稜線)」"),
     ("precip_wet_pct", "雨天割合(活動時間)", "%", 1, "mountain_weather_mvp.py 表の列「雨天割合%(活動時間)」"),
@@ -62,7 +62,7 @@ UNIT_OUT = {"degC": "℃"}
 ACCESS_SHOW = {"ロープウェイ/ゴンドラ": "ケーブルカー・ロープウェイ等あり"}
 # 資料に出さない値。cloud_pct_raw・cape は、答えに出さないと利用者が決めた(2026-11-23。docs/brief-fields.md)
 NOT_SHOWN = ("cloud_pct_raw", "cape", "precip_wet_hours", "precip_total_hours", "precip_msm_hours", "precip_moist_hours", "precip_prob_hours",
-             "precip_total_mm", "day_peak_wind_hour")      # day_peak_wind_hour は日中ピークの風速の「時」として使う
+             "precip_total_mm", "day_peak_wind_hour")      # day_peak_wind_hour は行動時間帯のピークの風速の「時」として使う
 
 
 def brief_dir(base):
@@ -353,7 +353,7 @@ def _comparisons(facts, origin):
 
 
 def _named_gaps(facts, c, start):
-    """日ごとに、名指しの山の組(2 座ずつ)の、日中ピークの風速の差の事実を作る。値のない山がある組は作らない。
+    """日ごとに、名指しの山の組(2 座ずつ)の、行動時間帯のピークの風速の差の事実を作る。値のない山がある組は作らない。
     差が config.yaml の small_wind_diff_ms(仮の値)以下の組だけ「差はわずか」と書いてよい。"""
     limit = Decimal(str(c["concierge"]["brief"]["small_wind_diff_ms"]))
     out = []
@@ -370,7 +370,7 @@ def _named_gaps(facts, c, start):
                             "mountain_id": a["mountain_id"], "mountains": [a["mountain_id"], b["mountain_id"]],
                             "name": f"{a['name']}・{b['name']}", "among": [a["id"], b["id"]], "diff": float(diff), "small": small,
                             "hazard_differs": wind_level[0] != wind_level[1],
-                            "say": [f"日中ピークの風速の差は {num(diff)} m/s"] + (["差はわずか"] if small else [])})
+                            "say": [f"行動時間帯のピークの風速の差は {num(diff)} m/s"] + (["差はわずか"] if small else [])})
     return out
 
 
@@ -495,6 +495,13 @@ OUTSIDE_PLANS_RULE = ("何日先の文(lead_time)・ECMWF だけの夜の文(sta
                       "案を書き終えたあとに空行を入れ、1 回だけ書く(verify が止める。2026-11-30 夜)。")
 RANK_NATURE_RULE = ("「点数が 1 位の山との違い」に「理由に書ける生きもの」があれば、その山の名所に生きものの事実があることも理由にできる"
                     "(理由の文と同じ行の、すぐ次の文に、その事実を [E…] の印つきで書く。生きものの印の文に点数は書かない。例: 点数は陣馬山のほうが高いのですが、大山を先に挙げます。[C…][Y…][Y…]大山には大山寺・大山阿夫利神社下社の紅葉の名所があります。[E…][Y…])。")
+PLAN_LAYOUT_RULES = [                     # P1・P2(利用者の決定 2026-12-01)。星・生きもののある資料だけ(山だけの資料は変えない)
+    "一日の流れの案は、番号の行に続けて、枠ごとに 1 行ずつ書く(番号の行「1. 朝〜日中は、○○です。…[Y…]」→ 次の行「日中は、○○の紅葉が…[E…]」→ 次の行「夜は、…[S…][Y…]」)。"
+    "番号の 1 行に 2 つ以上の枠(山・生きもの・星)の文を続けない(verify が止める)。危険信号・晴れ間が終わる理由の決まった文は、その枠の行のすぐ次の行に 1 行で写す。",
+    "別の日の提案・生きものが起点の案(山の無い日に街の名所をすすめるなど)も、番号の付いた案として書く(例: 「3. 日曜は、山を歩かずに街の紅葉を見る選び方もあります。」→ 次の行「日中は、三溪園(…)です。[E…]…」)。"
+    "判断の 1 文(「日曜は山より街の紅葉がよさそうです。」)は、その案のすぐ前か、その案の番号の行に置く。"
+    "決まった文 [L…]・足りないものの文 [G…] は 1 行にそのまま写し、同じ行に、ほかの印の文を続けない(verify が止める)。",
+]
 
 
 def _rules(named):
@@ -882,6 +889,11 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         doc["nature"] = nature_doc
         doc["rules"] += (NT.rules_for(nature_doc) + ([RANK_NATURE_RULE] if any(x.get("nature") for x in rank_notes) else [])) if nature_doc["available"] else []
         doc["limits"] |= {"nature_top_per_day": c["concierge"]["nature"]["top_per_day"], "near_km": c["combo"]["near_km"]}
+    if star:                                                                  # P1・P2(2026-12-01): 案は枠ごとに行を分ける・決まった文の行に続けない
+        k = doc["rules"].index(OUTSIDE_PLANS_RULE) + 1                        # 星の資料は、案の外の文の決まりのすぐあと(星の決まりの前)
+        doc["rules"][k:k] = PLAN_LAYOUT_RULES
+    elif nature_doc is not None and nature_doc["available"]:
+        doc["rules"] += PLAN_LAYOUT_RULES
     if not star:                                                              # D: 案の外の文の決まり(星の資料は星の決まりの前に入れた)。山だけの資料にも入れる(返事の反映 2026-12-01 決定 2 イ)
         doc["rules"].append(OUTSIDE_PLANS_RULE)
     h = hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]
@@ -943,7 +955,8 @@ def render_md(b):
     if L.get("nature_attribution"):
         out.append(f"- [{L['nature_attribution']['id']}](生きものの出典。生きものの印を使ったら、出典の段に写す。送る文では verify が、答えで使った名所の発信元だけに直す) {L['nature_attribution']['text']}")
     out += ["", "## 候補(日ごと)", "",
-            "(書き手への注: 「雲量」は、ヤマビヨリが採点に使う実効雲量(較正後)の値。答えには「雲量」とだけ書く)", ""]
+            "(書き手への注: 「雲量」は、ヤマビヨリが採点に使う実効雲量(較正後)の値。答えには「雲量」とだけ書く)",
+            "(書き手への注: 風は点数に入らない。「稜線風速」は稜線帯(日の出の 1 時間後ごろ〜12 時)の平均で、体感温度のもと。強風の危険信号は「行動時間帯のピークの風速」(日の出の 1 時間前〜日没の 30 分後の、1 時間ごとの山頂風速の最大)から作られる)", ""]
     for day in b["when"]["days"]:
         fs = [f for f in b["facts"] if f["date"] == day["date"]]
         out.append(f"### {day['label']}")
@@ -1001,7 +1014,7 @@ def render_md(b):
                        + (f"。理由に書ける生きもの: {x['name']}の名所の事実 {'・'.join(x['nature'])}(理由の文と同じ行の、すぐ次の文に、その印で書く。理由は危険信号と風の数字のほか、この生きものの事実も使える)" if x.get("nature") else ""))
         out.append("")
     if b.get("named_gaps"):
-        out += ["### 名指しの山どうしの差(日中ピークの風速)", ""]
+        out += ["### 名指しの山どうしの差(行動時間帯のピークの風速)", ""]
         for x in b["named_gaps"]:
             note = "。危険信号の強風の段階は違う" if x["hazard_differs"] else ""
             out.append(f"- [{x['id']}] {x['label']}・{x['name']}({'・'.join(x['among'])}): {' / '.join(x['say'])}{note}")
