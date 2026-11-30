@@ -320,4 +320,9 @@
 
 ### 終わりの確かめ
 
-(下に書き足す)
+2026-12-01 01:44 の状態:
+- `biyori-concierge`: ブランチ `fix/stage4-polish`・`e9ca012`(この節を足す前)・追跡中のファイルの変更 なし
+- `ikimonobiyori`: ブランチ `main`・`819a8ae`・変更 なし
+- `yamabiyori`: ブランチ `main`・`953a906`・変更 なし
+- `hoshibiyori`: ブランチ `main`・`89f673d`・変更 なし
+- 今回の commit: `ef05861`(コード・テスト・文書)・`e9ca012`(報告・開発指示書の照合の条件)・この節の commit。push はしていない。
