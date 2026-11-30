@@ -236,12 +236,12 @@ def _draft_named(brief, compact):
     if L.get("hazard_note") and any(h["text"] in x for h in L["hazards"] for x in out):
         out.append(f"{L['hazard_note']['text']}[{L['hazard_note']['id']}]")
     out += [f"{g['text']}[{g['id']}]" for g in gaps]
-    if tail:
-        out += [""] + _tail(brief)
+    if tail:                                               # 足りないもの〜出典は、答えの末尾の 1 つの段落(空行で分けない。2026-12-01 決定 C イ。手本 1 章)
+        out += _tail(brief)
     if L.get("refresh"):
-        out += ["", f"{L['refresh']['text']}[{L['refresh']['id']}]"]
+        out.append(f"{L['refresh']['text']}[{L['refresh']['id']}]")
     if L["attribution"]:
-        out += ["", f"{L['attribution']['text']}[{L['attribution']['id']}]"]
+        out.append(f"{L['attribution']['text']}[{L['attribution']['id']}]")
     if brief.get("stars"):
         out.append(_ln(_star_attr(brief, star_used)))
     out += ["", "[おすすめ] " + (", ".join(f["id"] for f in picks_ + star_used) or "なし")]
@@ -473,10 +473,9 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
     gaps = [g for g in brief["gaps"] if g["kind"] != "visibility_not_view" and ((g["kind"] != "star_none_near" or alone) and not compact or g["kind"] in ("no_safety_info", "shelf_unavailable", "day_not_in_forecast", "star_not_examined", "no_star_objects"))]
     out += [_ln(g) for g in gaps]
     if not stale and L.get("data_runs"):                   # 調べた座数・モデルの回・モードは、答えの末尾の出典の前(2026-11-29)
-        out += [""] + _tail(brief)
+        out += _tail(brief)                                # 足りないもの〜出典は 1 つの段落(2026-12-01 決定 C イ)
     if L.get("refresh"):
-        out += ["", _ln(L["refresh"])]
-    out.append("")
+        out.append(_ln(L["refresh"]))
     out += [_ln(x) for x in (L["attribution"], _star_attr(brief, [s for _, _, s in pairs if s])) if x]
     ids = [f["id"] for _, y, s in pairs for f in (y, s) if f]
     out += ["", "[おすすめ] " + (", ".join(dict.fromkeys(ids)) or "なし")]
@@ -628,6 +627,8 @@ def _with_nature(text, brief, compact, limit=None):
         pk = next(i for i, r in enumerate(rows) if r.startswith("[おすすめ]"))
         rows = rows[:pk] + tail + [""] + rows[pk:]
     put = ref if ref is not None else (at if at is not None else next(i for i, r in enumerate(rows) if r.startswith(tail[0] if tail else "[おすすめ]")))
+    while put > 0 and rows[put - 1].strip() and not rows[put - 1].startswith("[おすすめ]"):
+        put -= 1                                           # 末尾の 1 つの段落(足りないもの〜出典)を分けないよう、その段落の頭の前に(2026-12-01 決定 C イ)
     if first:                                              # 3-6: 生きものの行から始める(予報が古いときは、その決まった文を最初に置く決まりのまま)
         dt = L.get("data_time")
         top = 1 if brief["shelf"].get("stale") and dt and rows and rows[0].startswith(dt["text"]) else 0
@@ -729,11 +730,11 @@ def _draft_core(brief, compact=False):
         out.append(f"{L['hazard_note']['text']}[{L['hazard_note']['id']}]")
     for g in gaps:
         out.append(f"{g['text']}[{g['id']}]")
-    if tail:
-        out += [""] + _tail(brief)
+    if tail:                                               # 足りないもの〜出典は、答えの末尾の 1 つの段落(空行で分けない。2026-12-01 決定 C イ。手本 1 章)
+        out += _tail(brief)
     if L.get("refresh"):
-        out += ["", f"{L['refresh']['text']}[{L['refresh']['id']}]"]
+        out.append(f"{L['refresh']['text']}[{L['refresh']['id']}]")
     if L["attribution"]:
-        out += ["", f"{L['attribution']['text']}[{L['attribution']['id']}]"]
+        out.append(f"{L['attribution']['text']}[{L['attribution']['id']}]")
     out += ["", "[おすすめ] " + (", ".join(f["id"] for f in chosen) or "なし")]
     return NL.join(out) + NL

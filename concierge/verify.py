@@ -1028,19 +1028,22 @@ def _check_rank_note(X, sents, picks, errs):
 
 def place_runs(body, X, want=True):
     """モデルの回の決まった文(lines.data_runs。2026-11-29)が下書きに無ければ、coverage の行のすぐあとに 1 行で置く(無ければ出典の前、それも無ければ最後)。
-    書いてあれば、そのまま(位置も変えない)。want が偽(山を使わない答え。B 2026-11-30 夜)なら足さない。"""
+    書いてあれば、そのまま(位置も変えない)。want が偽(山を使わない答え。B 2026-11-30 夜)なら足さない。
+    山の文が取り除かれた星だけの答え(山の coverage・出典の文が無い)では、星のモードの文のすぐあと、それも無ければ星の出典の文のすぐ前に、
+    空行を入れずに置く(答えの末尾の 1 つの段落に入るように。2026-12-01 決定 B イ)。"""
     L = X.b["lines"]
     r = L.get("data_runs")
     if not r or not want or r["text"] in body:
         return body
     add = f"{r['text']}[{r['id']}]"
     rows = body.split(NL)
-    for key, after in (("coverage", True), ("attribution", False)):
+    for key, after, gap in (("coverage", True, False), ("attribution", False, True),
+                            ("star_mode", True, False), ("star_attribution", False, False), ("star_attribution_plain", False, False)):
         x = L.get(key)
         k = next((i for i, row in enumerate(rows) if x and x["text"] in row), None)
         if k is not None:
             rows[k + 1:k + 1] = [add] if after else []
-            rows[k:k] = [] if after else [add, ""]
+            rows[k:k] = [] if after else ([add, ""] if gap else [add])
             return NL.join(rows)
     return NL.join(rows + ["", add])
 
