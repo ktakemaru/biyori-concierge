@@ -495,6 +495,13 @@ OUTSIDE_PLANS_RULE = ("何日先の文(lead_time)・ECMWF だけの夜の文(sta
                       "案を書き終えたあとに空行を入れ、1 回だけ書く(verify が止める。2026-11-30 夜)。")
 RANK_NATURE_RULE = ("「点数が 1 位の山との違い」に「理由に書ける生きもの」があれば、その山の名所に生きものの事実があることも理由にできる"
                     "(理由の文と同じ行の、すぐ次の文に、その事実を [E…] の印つきで書く。生きものの印の文に点数は書かない。例: 点数は陣馬山のほうが高いのですが、大山を先に挙げます。[C…][Y…][Y…]大山には大山寺・大山阿夫利神社下社の紅葉の名所があります。[E…][Y…])。")
+PLAN_LAYOUT_RULES = [                     # P1・P2(利用者の決定 2026-12-01)。星・生きもののある資料だけ(山だけの資料は変えない)
+    "一日の流れの案は、番号の行に続けて、枠ごとに 1 行ずつ書く(番号の行「1. 朝〜日中は、○○です。…[Y…]」→ 次の行「日中は、○○の紅葉が…[E…]」→ 次の行「夜は、…[S…][Y…]」)。"
+    "番号の 1 行に 2 つ以上の枠(山・生きもの・星)の文を続けない(verify が止める)。危険信号・晴れ間が終わる理由の決まった文は、その枠の行のすぐ次の行に 1 行で写す。",
+    "別の日の提案・生きものが起点の案(山の無い日に街の名所をすすめるなど)も、番号の付いた案として書く(例: 「3. 日曜は、山を歩かずに街の紅葉を見る選び方もあります。」→ 次の行「日中は、三溪園(…)です。[E…]…」)。"
+    "判断の 1 文(「日曜は山より街の紅葉がよさそうです。」)は、その案のすぐ前か、その案の番号の行に置く。"
+    "決まった文 [L…]・足りないものの文 [G…] は 1 行にそのまま写し、同じ行に、ほかの印の文を続けない(verify が止める)。",
+]
 
 
 def _rules(named):
@@ -882,6 +889,11 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         doc["nature"] = nature_doc
         doc["rules"] += (NT.rules_for(nature_doc) + ([RANK_NATURE_RULE] if any(x.get("nature") for x in rank_notes) else [])) if nature_doc["available"] else []
         doc["limits"] |= {"nature_top_per_day": c["concierge"]["nature"]["top_per_day"], "near_km": c["combo"]["near_km"]}
+    if star:                                                                  # P1・P2(2026-12-01): 案は枠ごとに行を分ける・決まった文の行に続けない
+        k = doc["rules"].index(OUTSIDE_PLANS_RULE) + 1                        # 星の資料は、案の外の文の決まりのすぐあと(星の決まりの前)
+        doc["rules"][k:k] = PLAN_LAYOUT_RULES
+    elif nature_doc is not None and nature_doc["available"]:
+        doc["rules"] += PLAN_LAYOUT_RULES
     if not star:                                                              # D: 案の外の文の決まり(星の資料は星の決まりの前に入れた)。山だけの資料にも入れる(返事の反映 2026-12-01 決定 2 イ)
         doc["rules"].append(OUTSIDE_PLANS_RULE)
     h = hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]

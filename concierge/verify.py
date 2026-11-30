@@ -878,6 +878,7 @@ def check(draft, brief):
     _check_lone_number(X, body, errs)
     _check_stale(X, body, errs, free)
     _check_plan_lines(X, body, errs)
+    _check_line_layout(X, body, mre, errs)
     _check_cloud(X, sents, errs)
     _check_named(X, body, mre, errs)
     L = brief["lines"]
@@ -1083,6 +1084,45 @@ def _check_plan_lines(X, body, errs):
             if any(x["text"] in r for r in rows[k:]):
                 errs.append(_err("line_in_plan", None, f"[{x['id']}] の文が、案の番号の行の続き(同じ段落)にある",
                                  f"案を書き終えたあとに空行を入れ、[{x['id']}] の文は案の外に 1 回だけ書く"))
+
+
+FRAME_KINDS = (("星", ("S", "T")), ("生きもの", ("E", "W")), ("山", ("Y",)))     # 一日の流れの枠(文の印から。星の文は山の印も持つので星が先)
+FIXED_KINDS = {"L", "G"}                                                        # 決まった文・足りないものの文
+
+
+def _frame(kinds):
+    return next((name for name, ks in FRAME_KINDS if kinds & set(ks)), None)
+
+
+def _check_line_layout(X, body, mre, errs):
+    """P1・P2(利用者の決定 2026-12-01)。
+    P1 plan_line_packed: 案の番号の行に、2 つ以上の枠(朝〜日中の山・日中の生きもの・夜の星)の文を続けて書いている(枠ごとに行を分ける)。
+    P2 fixed_line_followed: 決まった文([L…])・足りないものの文([G…])のあと、同じ行に、ほかの印の文を続けている
+    (決まった文はそのまま写す。見送りのまとめの文に件数の文 [N…] を続けるのは、今までの形として通す)。
+    星・生きもののある資料だけで見る(山だけの答えは今までどおり。D を初めに入れたときと同じ。広げるかは決めてほしいこと)。"""
+    if not (X.nat or X.star):
+        return
+    grp =re.compile(rf"(?:[ \t　]*{mre.pattern})+")
+    skips = {x["id"] for x in X.b["lines"].get("skips") or []}
+    for ln, row in enumerate(body.split(NL), 1):
+        groups = [(set(mre.findall(m.group(0))), {X.ids[i][0] for i in mre.findall(m.group(0)) if i in X.ids}) for m in grp.finditer(row)]
+        if not groups:
+            continue
+        s = {"line": ln, "clean": re.sub(r"\s*" + mre.pattern, "", row).strip()}
+        if NUMBER_HEAD.match(row):
+            frames = list(dict.fromkeys(f for f in (_frame(k) for _, k in groups) if f))
+            if len(frames) >= 2:
+                errs.append(_err("plan_line_packed", s, f"案の番号の行に、{'・'.join(frames)}の文が続けて書いてある",
+                                 "番号の行には 1 つの枠の文だけを書き、ほかの枠(朝〜日中の山・日中の生きもの・夜の星)は次の行から 1 行ずつ書く"))
+        k = next((n for n, (_, kinds) in enumerate(groups) if kinds & FIXED_KINDS), None)
+        if k is None:
+            continue
+        later = set().union(*[kinds for _, kinds in groups[k + 1:]]) - FIXED_KINDS
+        if later == {"N"} and groups[k][0] & skips:
+            continue
+        if later:
+            errs.append(_err("fixed_line_followed", s, "決まった文・足りないものの文のあと、同じ行に、ほかの印の文が続いている",
+                             "決まった文はそのまま 1 行に写し、ほかの文(案・名所・星など)は行を改めて書く(別の日の提案は番号の付いた案にする)"))
 
 
 def place_note(body, X, mre, exempt_re):

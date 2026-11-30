@@ -503,7 +503,8 @@ def attribution(nd, used=None):
             srcs += w["publishers"][:2]
     if keep is not None and not srcs:
         srcs = [k["source"] for k in nd.get("cards") or [] if k["id"] in keep and k.get("source")]
-    srcs = list(dict.fromkeys(srcs))[:4]
+    srcs = list(dict.fromkeys(srcs))
+    srcs = [s for s in srcs if not any(s != t and s in t for t in srcs)][:4]      # P3(2026-12-01): 片方がもう片方を含む名前は長いほうだけ。上限はまとめたあとの数
     return (f"花・紅葉・野鳥の情報は、イキモノビヨリ {v} が集めた" + ("、" + "・".join(srcs) + "などの" if srcs else "") + "発表と例年の目安です。")
 
 
