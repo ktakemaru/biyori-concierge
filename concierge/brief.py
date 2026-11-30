@@ -44,6 +44,7 @@ VALUE_FIELDS = (
     ("chill", "体感温度(稜線)", "℃", 1, "mountain_weather_mvp.py 表の列「体感温度℃(稜線)」"),
 )
 LINE_KEYS = ("data_time", "coverage", "lead_time", "attribution", "hazard_note", "refresh")      # 決まった文の並び(id の順)。危険信号の文はこのあと
+VISIBILITY_GAP = "視程は空気の見通しの予報で、山頂から何が見えるか(展望)は、この予報からは判断できません。"      # 2026-12-01 返事 6 イ
 TAIL_KEYS = ("data_runs", "when_notice")      # 星の文のあとに番号を振る決まった文(2026-11-29 に足した。前からある文の番号を変えないため)
 WHEN_NOTICE_RULE = ("答えの最初の文は、決まった文 when_notice(今週末の日中が終わったので次の週末で答えること)。verify が答えのいちばん最初に 1 回だけ置くので、"
                     "下書きに書かなくてよい(書くなら一字一句そのまま。どこに書いても最初に直る)。結論はその次から書く。")
@@ -472,9 +473,9 @@ CLOUD_RULES = [
 ]
 
 RULES = [
-    "答えの形: 結論(1〜2文。いちばんのおすすめと理由)→ 予報の時点の 1 行(data_time の [L…] をそのまま。古さが入っている)→ おすすめ(行くなら)3 つまで(理由は数字で。注意)→ 見送る山(まとめの文と件数)→ 危険信号の注記 → 分からないこと → 調べた座数とモデルの回(coverage・data_runs の [L…]。書くときの決まりに data_time を最初に置くとあるときは、coverage は data_time のあとでよい)→ 出典([L…] をそのまま)。見送りを聞かれたら、見送る山を先に、「行くなら」をあとに書く。",
+    "答えの形: 結論(1〜2文。いちばんのおすすめと理由)→ 予報の時点の 1 行(data_time の [L…] をそのまま。古さが入っている)→ おすすめ(行くなら)3 つまで(理由は数字で。注意)→ 見送る山(まとめの文と件数)→ 危険信号の注記 → 分からないこと → 調べた座数とモデルの回(coverage・data_runs の [L…]。書くときの決まりに data_time を最初に置くとあるときは、coverage は data_time のあとでよい)→ 出典([L…] をそのまま)。分からないこと・調べた座数・モデルの回・出典は、答えの末尾の 1 つの段落にまとめる(空行で分けない。決まった文は 1 行に 1 つ。2026-12-01)。見送りを聞かれたら、見送る山を先に、「行くなら」をあとに書く。",
     "数字・日付・曜日・山の名前・危険信号を書いた文の終わりに、根拠の事実の印 [Y…] を付ける。書いてよい表記は事実の「書いてよい表記」だけ(自分で丸めない)。",
-    "決まった文 [L…] は一字一句そのまま写し、終わりに印を付ける。",
+    "決まった文 [L…] は一字一句そのまま写し、終わりに印を付ける。[L…] の印は、その決まった文を写した所にだけ付ける(自分の文に付けない。2026-12-01)。",
     "天気の語(晴れ・雲・風・雨・雪・霧・見通し など)を書く文には、必ず事実の印を付ける。",
     "山の難しさ・装備・積雪や凍結・ルート・所要時間は書かない。聞かれたら「足りないもの」[G…] を使って、「この予報からは判断できません」の形で書く([G…] の印だけでは通らない)。",
     "「いちばん」「最も」などで風・距離・点数を比べる文は、比べた結果 [C…] か、順位が 1 位の事実だけで書く。[C…] は「候補の中で」と書き、その山の事実の印 [Y…] も付ける。ほかの比べ方はしない(数字だけを書く)。",
@@ -484,14 +485,14 @@ RULES = [
     "危険信号の注記の決まった文は、verify が正しい位置(最後の危険信号の文・件数の文のあと。足りないものの文の前)に 1 回だけ置く。下書きに書かなくてよい(書いても 1 回に直る)。",
     "名指しの山どうしの差(資料の「名指しの山どうしの差」[C…])に「差はわずか」とあるときは、危険信号の有無が分かれていても「差はわずかです」と書ける(その [C…] と両方の山の [Y…] の印を付ける)。「差はわずか」は、この印があるときだけ書く。",
     "2 座以上を名指しで比べる答えでは、番号を付けるなら並べる山の全部に付ける(1 座だけに「1.」「①」を付けない)。",
-    "同点のある順位は「1位(同点 5 座)」のように、同点があると分かる形で書く。",
+    "同点のある順位は「1位(同点 5 座)」のように、同点があると分かる形で書く。同点が多い日は点数を理由にせず、点数では差がつかないことを言ってから、危険信号・稜線風速・体感温度の数字で選ぶ(差が小さければ小さいと言う。2026-12-01)。",
     "おすすめは事実の「主役にできる」山だけ。危険信号のある山をすすめるときは、その危険信号の決まった文を必ず入れる。",
     "最後の行に [おすすめ] と、すすめた事実の id(なければ「なし」)を書く。",
     "質問・提案(「〜しますか」「〜しましょうか」「?」)、内部の言葉、作業の説明、英語のメモを書かない。宿や山小屋の名前を書かない。",
     "同じ山の名前は、2 回目から短い名前(書いてよい表記にある、かっこの無い形。「天上山(カチカチ山)」→「天上山」)で書く。決まった文 [L…] の中の名前はそのまま写す。",
     "点数が 1 位の山を 1 番目の案にしないときは、資料の「点数が 1 位の山との違い」の印 [C…] と両方の山の [Y…] を付けて、先に挙げる理由を 1 文で書く。理由は危険信号と風の数字だけ(例: 点数は陣馬山のほうが高いのですが、6時に11.9 m/sの強風注意が出ているので、稜線の風の弱い天上山を先に挙げます)。星の質問で、1 位の山の近くに星の地点が無いことが理由なら、その足りないもの [G…] の文を続けて写す(山の点数と星の話は 1 文に書かない)。",
 ]
-OUTSIDE_PLANS_RULE = ("何日先の文(lead_time)・ECMWF だけの夜の文(star_regime)は、すべての案にかかる注意なので、案の番号の行の中・続きの行に置かない。"
+OUTSIDE_PLANS_RULE = ("何日先の文(lead_time・星の何日先の文 star_lead_time)・ECMWF だけの夜の文(star_regime)は、すべての案にかかる注意なので、案の番号の行の中・続きの行に置かない。"
                       "案を書き終えたあとに空行を入れ、1 回だけ書く(verify が止める。2026-11-30 夜)。")
 RANK_NATURE_RULE = ("「点数が 1 位の山との違い」に「理由に書ける生きもの」があれば、その山の名所に生きものの事実があることも理由にできる"
                     "(理由の文と同じ行の、すぐ次の文に、その事実を [E…] の印つきで書く。生きものの印の文に点数は書かない。例: 点数は陣馬山のほうが高いのですが、大山を先に挙げます。[C…][Y…][Y…]大山には大山寺・大山阿夫利神社下社の紅葉の名所があります。[E…][Y…])。")
@@ -597,6 +598,22 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
     return final, doc, line
 
 
+def _star_far(star, far, c):
+    """星の何日先の文に入れる夜 → [(日付, 何日先)]。資料に入った星の地点の夜のうち、星の予報の時点の日から数えて
+    concierge.stars.lead_time_after_days(仮の値)より先の夜。山の何日先の文(far)に入った日は除く(同じ日を 2 回言わない)。"""
+    after = (c["concierge"]["stars"] or {}).get("lead_time_after_days")
+    dt = parse_iso(star.get("data_time"))
+    if after is None or dt is None:
+        return []
+    day0 = dt.astimezone(JST).date()
+    out = []
+    for ds in sorted({f["date"] for f in star["facts"]} - set(far)):
+        n = (date.fromisoformat(ds) - day0).days
+        if n > after:
+            out.append((ds, n))
+    return out
+
+
 def build(*, question, when, region=None, interest=None, origin=None, mountains=None, now, base, nature=None):
     """→ 資料の dict(id つき)。nature: イキモノビヨリの資料を読んだもの(concierge.nature の fetch / load_sample の戻り値)。
     None なら生きものを使わない(段階 3 までと 1 バイトも同じ資料)。生きものの興味の語が無ければ、渡しても使わない。"""
@@ -625,6 +642,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         gaps.append({"id": None, "kind": kind, "text": text, "say": list(say)})
 
     shelf_info = {"available": sh["ok"], "problem": sh["problem"]}
+    far, star_far = [], []                       # 山の何日先の文に入れた日 / 星の何日先の文に入れた夜(2026-12-01 返事 12 イ)
     named_specs = list(dict.fromkeys(mountains or []))
     region_specs = list(dict.fromkeys(region or []))
     if sh["ok"]:
@@ -809,11 +827,16 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
                 names = [f["name"] for f in alone]
                 gap("star_none_near", f"{t['label']}は、{'・'.join(names)}から直線 {c['combo']['near_km']}km 以内に、星を見るのに向いた場所が見つかっていません。",
                     [t["label"], f"{c['combo']['near_km']}km"] + names)
+        star_far = _star_far(star, far, c)                                    # 星の何日先の文(山の何日先の文に入った日は除く。2026-12-01 返事 12 イ)
+        if star_far:
+            lines["star_lead_time"] = "、".join(f"{md_label(date.fromisoformat(ds))}の夜は {n} 日先" for ds, n in star_far) + "の予報です。"
         for x in excluded:                                                    # 星の近くの山として資料に入れた山は、枠の外の名前から外す
             names = {f["name"] for f in add_m if f["date"] == x["date"]}
             x["outside_top_names"] = [n for n in x["outside_top_names"] if n not in names]
             x["counts"]["outside_top"] -= len(names)
 
+    if sh["ok"] and facts:                        # 視程と展望の違い(2026-12-01 返事 6 イ)。番号を変えないよう、足りないものの最後に置く
+        gap("visibility_not_view", VISIBILITY_GAP)
     # id を振る
     for i, f in enumerate(facts, 1):
         f["id"] = f"Y{i:03d}"
@@ -873,6 +896,9 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         if n_line:
             n += 1
             lines_out["nature_attribution"] = {"id": f"L{n}", "text": n_line}
+    if "star_lead_time" in lines:                 # 星の何日先の文(2026-12-01 返事 12 イ)。前からある文の番号を変えないよう、いちばんあと(生きものの出典の文のあと)。無い資料にはキーも入れない
+        n += 1
+        lines_out["star_lead_time"] = {"id": f"L{n}", "text": lines["star_lead_time"], "dates": [ds for ds, _ in star_far]}
     doc = {"schema": SCHEMA, "id": None, "question": question, "now": iso(now),
            "when": {"spec": W["spec"], "rule": W["rule"], "days": W["days"], "today": W["today"]} | ({"cutoff": W["cutoff"], "tonight": W["tonight"]} if W.get("tonight") else {}),
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
