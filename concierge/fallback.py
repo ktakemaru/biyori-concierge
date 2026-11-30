@@ -197,7 +197,7 @@ def _draft_named(brief, compact):
     stale = bool(brief["shelf"].get("stale"))
     data_time = [f"{L['data_time']['text']}[{L['data_time']['id']}]"] if L["data_time"] else []
     lead_gaps = N.gaps(brief) + [g for g in brief["gaps"] if g["kind"] == "day_not_in_forecast" and not N.facts(brief)]
-    gaps = [g for g in brief["gaps"] if g not in lead_gaps and g["kind"] != "no_mountain_above"]
+    gaps = [g for g in brief["gaps"] if g not in lead_gaps and g["kind"] not in ("no_mountain_above", "visibility_not_view")]      # 視程と展望の文は控えの文に入れない(2026-12-01 返事 6 イ)
     if compact:
         gaps = [g for g in gaps if g["kind"] in ("no_safety_info", "day_not_in_forecast", "star_not_examined")]
     out = (data_time if stale else []) + [f"{g['text']}[{g['id']}]" for g in lead_gaps]      # 予報の無い山のことを先に
@@ -337,6 +337,9 @@ def _window_end(brief, s):
 def _star_notes(brief, shown):
     """書いた星の地点の、確かさとリフトの決まった文。"""
     L, out = brief["lines"], []
+    sl = L.get("star_lead_time")                 # 星の何日先の文(2026-12-01 返事 12 イ)
+    if sl and any(s["date"] in sl["dates"] for s in shown):
+        out.append(_ln(sl))
     if L["star_regime"] and any(s["regime"] == "ECMWF" for s in shown):
         out.append(_ln(L["star_regime"]))
     ids = {s["id"] for s in shown}
@@ -467,7 +470,7 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
     if L.get("hazard_note") and any(h["text"] in x for h in L["hazards"] + (L.get("skips") or []) for x in out):
         out.append(_ln(L["hazard_note"]))
     alone = any(y and not s for _, y, s in pairs)
-    gaps = [g for g in brief["gaps"] if (g["kind"] != "star_none_near" or alone) and not compact or g["kind"] in ("no_safety_info", "shelf_unavailable", "day_not_in_forecast", "star_not_examined", "no_star_objects")]
+    gaps = [g for g in brief["gaps"] if g["kind"] != "visibility_not_view" and ((g["kind"] != "star_none_near" or alone) and not compact or g["kind"] in ("no_safety_info", "shelf_unavailable", "day_not_in_forecast", "star_not_examined", "no_star_objects"))]
     out += [_ln(g) for g in gaps]
     if not stale and L.get("data_runs"):                   # 調べた座数・モデルの回・モードは、答えの末尾の出典の前(2026-11-29)
         out += [""] + _tail(brief)
@@ -668,7 +671,7 @@ def _draft_core(brief, compact=False):
     L = brief["lines"]
     chosen = picks(brief)
     hz = {h["fact"]: h for h in L["hazards"]}
-    gaps = list(brief["gaps"])
+    gaps = [g for g in brief["gaps"] if g["kind"] != "visibility_not_view"]      # 視程と展望の文は控えの文に入れない(2026-12-01 返事 6 イ)
     out = []
     stale = bool(brief["shelf"].get("stale"))
     if stale:                                              # 予報が古いとき: 最初の文は時点(古さ)。言い切らない

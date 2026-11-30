@@ -246,6 +246,10 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
     ec = [x for i, x in list(I.facts.items()) + list(I.counts.items()) if i in used | set(picks) and x["regime"] == "ECMWF"]
     if ec and L["star_regime"] and L["star_regime"]["id"] not in present:
         mk(None, "line_missing", f"ECMWF の夜({ec[0]['label']})を書いているのに、確かさの文([{L['star_regime']['id']}])がない", f"[{L['star_regime']['id']}] の文をそのまま写す")
+    sl = L.get("star_lead_time")                 # 星の何日先の文(2026-12-01 返事 12 イ): その夜の星の地点・件数を書いたら必ず写す
+    far = [x for i, x in list(I.facts.items()) + list(I.counts.items()) if i in used | set(picks) and x["date"] in ((sl or {}).get("dates") or [])]
+    if far and sl["id"] not in present:
+        mk(None, "line_missing", f"{far[0]['label']}の星を書いているのに、何日先の予報かの文([{sl['id']}])がない", f"[{sl['id']}] の文をそのまま、案のあとに空行を入れて写す")
     for x in L["star_lifts"]:
         if x["fact"] in used | set(picks) and x["id"] not in present:
             mk(None, "line_missing", f"リフト要の地点を書いているのに、運行の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")

@@ -153,6 +153,7 @@
 | 強風の危険信号 | 日中ピークの風速から作る(`mountain_hazards(ridge_wind_ms=day_peak["wind_ms"], …)`)。`wind_penalty` は 8 m/s 未満 0、8〜12 m/s で 0〜40、12〜15 m/s で 40〜100、15 以上 100。`HAZARD_LEVELS` は 0 = なし・40 以下 = 注意・80 以下 = 警戒・それより上 = 危険 なので、**注意 = 8 を超え 12 m/s まで、警戒 = 12 を超え 14 m/s まで、危険 = 14 m/s を超える**(計算から。ヤマビヨリの文書には m/s の境目としては書かれていない) | `mountain_weather_mvp.py` 765 行、`mountain_weather_core.py` 509〜527 行・986〜991 行・1004〜1017 行 |
 | 稜線風速 `ridge_wind_ms`(表の列「稜線風速」) | **稜線帯の平均**。稜線帯は、日の出 − 1 時間 + `RIDGE_DWELL_TRIM_HOURS`(2 時間)〜 `MAIN_TIME_END_HOUR`(14 時)− 2 時間 = **日の出 + 1 時間ごろ 〜 12 時**(11 月末なら 7 時半ごろ〜12 時)。点数(風の減点)にはこちらを使う | `mountain_weather_mvp.py` 94〜122 行(定数と説明)・449 行 |
 
+- **訂正(2026-12-01。`docs/night-20261201-report.md` 決めてほしいこと 1・返事 ウ)**: 上の表の稜線風速の行の「点数(風の減点)にはこちらを使う」は誤り。ヤマビヨリの総合スコアに風は入らない(`mountain_weather_core.py` の `SCORE_WEIGHTS = {"cloud": 0.25, "visibility": 0.25, "precip": 0.50}`)。稜線風速は表示と体感温度(低体温症の危険信号のもと)に使い、同点のときの並び(危険信号の軽い順の次。`report_data.py` の `rank_key`)にも使う。表の行は書いた時点の記録として残す。
 - 古い言い方のまま残っている所(ヤマビヨリ側。変えていない): mvp.py 321 行の docstring「ridge_wind_ms above is an 8-11 average」・532 行・758 行の「8-11」、`skills/yamabiyori/SKILL.md` 137・149・476 行の「稜線帯(8-11時)」。定数(`MAIN_TIME_END_HOUR` など)は 2026-09 に日の出からの幅に変わっている。
 - コンシェルの答えでの言い方の案は「決めてほしいこと」に書いた。
 

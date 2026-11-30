@@ -122,6 +122,8 @@
         "star_mode": {"$ref": "#/$defs/line_or_null", "description": "どちらのモードの結果か。星の質問のときだけ。2026-11-25 に追加"},
         "star_regime": {"$ref": "#/$defs/line_or_null", "description": "ECMWF の夜があるときだけ。星の質問のときだけ。2026-11-25 に追加"},
         "star_attribution": {"$ref": "#/$defs/line_or_null", "description": "星の帰属。星の質問のときだけ。2026-11-25 に追加"},
+        "star_lead_time": {"description": "星の何日先の文(dates = 入れた夜)。資料に入った星の地点の夜が、星の予報の時点の日から concierge.stars.lead_time_after_days(仮の値)より先で、山の何日先の文に入っていないときだけ(無い資料にはキーも無い)。2026-12-01 に追加",
+                           "allOf": [{"$ref": "#/$defs/line"}, {"required": ["dates"], "properties": {"dates": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}}}}]},
         "star_lifts": {"type": "array", "description": "リフト要の地点の文(地点の事実ごと)。星の質問のときだけ。2026-11-25 に追加", "items": {"allOf": [{"$ref": "#/$defs/line"}, {"required": ["fact"]}]}},
         "star_skips": {"type": "array", "description": "星の見送りの文(夜ごと。月・条件を通った地点なし)。星の質問のときだけ。2026-11-25 に追加", "items": {"allOf": [{"$ref": "#/$defs/line"}, {"required": ["fact"]}]}},
         "skips": {

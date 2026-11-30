@@ -571,6 +571,49 @@ def _check_level_only(X, s, t, ids, errs):
                                  "印の事実の危険信号のいちばん重い段階を書く(種類を書くなら「強風警戒」のように書く)"))
 
 
+def _check_kind_signal(X, s, t, ids, errs):
+    """種類 + 「の危険信号」(「低体温症の危険信号は出ていません」。2026-12-01 返事 7 イ): 段階の語としては読まず、その種類の危険信号が
+    印の山の事実にあるかどうかと照らす。打ち消し(出ていません)なら、節の山のどれにもその種類が無いこと。「が出ています」なら、どれかにあること。
+    山の事実の印が無い文(件数の文など)は見ない(件数は種類を持たない)。"""
+    ys = [X.ids[i][1] for i in ids if X.ids[i][0] == "Y"]
+    if not ys:
+        return
+    W = X.R["words"]
+    kinds = "|".join(re.escape(k) for k in W["hazard_kinds"] if k != HZ)
+    tn = _marked_names(X, t)
+    for clause in _clauses(tn):
+        for m in re.finditer(rf"(?P<k>{kinds})の{re.escape(HZ)}", clause):
+            rest = clause[m.end():]
+            neg = bool(re.search(W["hazard_level_not_re"], rest))
+            if not neg and not re.match(r"\s*[がもは]?\s*出てい(?:ます|る)", rest):
+                continue
+            k = m.group("k")
+            has = [any(h["label"] == k for h in f["hazards"]) for f in _clause_facts(X, clause, tn, ys)]
+            if (neg and any(has)) or (not neg and not any(has)):
+                errs.append(_err("hazard_mismatch", s, f"「{k}の危険信号」が{'出ていない' if neg else '出ている'}と書いているが、印の事実と合わない",
+                                 "印の事実の危険信号の文を写す(出ている種類は「強風注意」のように書く)"))
+
+
+def _check_line_marks(X, body, mre, present, errs):
+    """決まった文の印 [L…] は、その決まった文そのものの終わりにだけ付ける(2026-12-01 返事 8 イ)。印の固まりの直前の文が、
+    その印の決まった文で終わっていなければ止める(ほかの所に同じ決まった文を写してあっても、自分の文に [L…] を付けると止まる)。
+    書き換えてある決まった文(present に無い)は line_altered で止まるので、ここでは見ない。"""
+    for m in re.finditer(rf"(?:[ \t　]*{mre.pattern})+", body):
+        before = body[:m.start()].rstrip(" \t　" + NL)
+        for mid in mre.findall(m.group(0)):
+            x = X.ids.get(mid)
+            if x is None and mid.startswith("L") and any(before.endswith(y["text"]) for y in X.lines):
+                pass                                 # 資料に無い [L…] を決まった文に付けた(決まった文だけの文は、ほかの検査で印を読まない)
+            elif not x or x[0] != "L" or mid not in present or before.endswith(x[1]["text"]):
+                continue
+            seg = re.findall(r"[^。！？!?\n]+[。！？!?]?$", mre.sub("", before))
+            if x and x[1] is X.b["lines"]["data_time"] and X.b["shelf"].get("stale") and seg and re.search(r"丸\d+日以上前", seg[-1]):
+                continue                             # 古い予報の「丸1日以上前の予報なので…[L1]」は、時点の文の印を根拠に付ける前からの形(2026-11-25。決めてほしいこと)
+            errs.append(_err("line_mark_misused", {"line": body.count(NL, 0, m.start()) + 1, "clean": (seg[-1] if seg else before[-40:]).strip()},
+                             f"[{mid}] の印が、その決まった文でない文に付いている",
+                             f"[{mid}] の印は、資料の [{mid}] の文をそのまま写した所にだけ付ける(自分の文には付けない。印の要る事実が無ければ、その文を書かない)"))
+
+
 def _count_re(X):
     return r"(\d+)\s*(?:" + "|".join(re.escape(u) for u in X.R["hazard_count"]["units"]) + ")"
 
@@ -746,6 +789,7 @@ def check(draft, brief):
     for mid in set(mre.findall(body)):
         if mid in X.ids and X.ids[mid][0] == "L" and mid not in present:
             errs.append(_err("line_altered", None, f"[{mid}] の決まった文が書き換えてある", f"資料の [{mid}] の文を一字一句そのまま写す"))
+    _check_line_marks(X, body, mre, present, errs)
     sents = sentences(masked, mre)
     mtn_names = set()                            # B(2026-11-30 夜): 文に出た山の名前(名所・星の地点の名前を置き換えたあと)
     exempt_re = re.compile("|".join(re.escape(w) for w in sorted(W["safety_exempt"], key=len, reverse=True)))
@@ -803,10 +847,11 @@ def check(draft, brief):
                 if kind == HZ:                       # 種類を書かずに段階だけを言う文は、下の _check_level_only で見る
                     continue
                 for lv in W["hazard_levels"]:
-                    if re.search(re.escape(kind) + r"\s*[のが:は]?\s*" + re.escape(lv), tm) and (kind, lv) not in a["hazards"]:
+                    if re.search(re.escape(kind) + r"\s*[のが:は]?\s*" + re.escape(lv) + r"(?!信号)", tm) and (kind, lv) not in a["hazards"]:      # 「低体温症の危険信号」は段階「危険」ではない(2026-12-01 返事 7 イ)
                         if not (lv == "警戒" and (kind, "警戒以上") in a["hazards"]):
                             errs.append(_err("hazard_mismatch", s, f"危険信号「{kind}{lv}」が印の事実と合わない", "印の事実の危険信号の語を書く"))
             _check_level_only(X, s, t, ids, errs)
+            _check_kind_signal(X, s, t, ids, errs)
             if tk["urls"]:
                 errs.append(_err("url_not_in_brief", s, "URL を書いている", "URL を書かない"))
         else:
@@ -1074,7 +1119,7 @@ def _check_plan_lines(X, body, errs):
     """D(利用者の決定 2026-11-30 夜): 何日先の文(lead_time)・ECMWF だけの夜の文(star_regime)を、案の番号の行の続き
     (番号の行から始まる段落の中)に置かない。山だけの答えにも当てはめる(返事の反映 2026-12-01 決定 2 イ)。"""
     L = X.b["lines"]
-    keys = [x for x in (L.get("lead_time"), L.get("star_regime")) if x]
+    keys = [x for x in (L.get("lead_time"), L.get("star_regime"), L.get("star_lead_time")) if x]
     for para in re.split(r"\n[ \t　]*\n", body):
         rows = para.split(NL)
         k = next((i for i, r in enumerate(rows) if NUMBER_HEAD.match(r)), None)
