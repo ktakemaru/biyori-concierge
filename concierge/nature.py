@@ -65,29 +65,59 @@ def _run(argv, cwd, timeout):
                           env=dict(os.environ, PYTHONUTF8="1"))
 
 
-def fetch(question, now_iso, c, run=_run):
+OLD_VERSION_RE = re.compile(r"unrecognized arguments:.*--origin")       # 引数 --origin を受けない古いイキモノビヨリ(argparse の終了コード 2)
+NOT_IN_TABLE = "は出発地の表にありません"                                  # イキモノビヨリの出発地の表に無い名前(終了コード 2。0.4.0 の予定の版から)
+
+
+def origin_arg(org, c):
+    """イキモノビヨリに --origin で渡す出発地の名前(2026-12-01。提案 I4)→ (名前 or None, 渡さない理由 or None)。
+    コンシェルの出発地がイキモノビヨリの既定(横浜)と同じなら渡さない(今までと同じ呼び方・同じ資料)。
+    座標で渡された出発地(「35.68,139.77」)は、イキモノビヨリが名前しか受けないので渡さない(理由 coords)。"""
+    if org is None or org["name"] == c["concierge"]["nature"]["ikimono_default_origin"]:
+        return None, None
+    if org.get("source") == "argument":
+        return None, "coords"
+    return org["name"], None
+
+
+def brief_argv(py, question, now_iso, origin=None):
+    """ask brief の呼び出しの引数(本番では --no-refresh を付けない。読み直しはイキモノビヨリ自身の動き)。"""
+    return [py, "-X", "utf8", "-m", "ikimonobiyori.ask", "brief", question, "--now", now_iso] + (["--origin", origin] if origin else [])
+
+
+def fetch(question, now_iso, c, run=_run, origin=None):
     """本番の入口: config(config.local.yaml を重ねたもの)の ikimonobiyori.path で ask brief を 1 回呼ぶ。
-    標準出力は 3 行(id・JSON のパス・Markdown のパス)なので、2 行目の JSON を読む。花暦は呼ばれたときに 1 回ずつ(同じ山・月は 1 回)。"""
+    標準出力は 3 行(id・JSON のパス・Markdown のパス)なので、2 行目の JSON を読む。花暦は呼ばれたときに 1 回ずつ(同じ山・月は 1 回)。
+    origin(コンシェルの出発地。2026-12-01): イキモノビヨリの既定と違えば --origin で渡す。古い版で引数を受けない・表に無い名前のときは、
+    今までの呼び方(質問の文のまま)でもう 1 回呼ぶ(座標のある候補だけ select が距離を計算し直す)。通った道は戻り値の origin_call
+    (既定の出発地のときは項目ごと無い)。"""
     nc = c["concierge"]["nature"]
+    name, why = origin_arg(origin, c)
+    call = None if name is None and why is None else {"origin": origin["name"], "path": "argument" if name else "question_only", "reason": why}
     path = Path(((c.get("ikimonobiyori") or {}).get("path")) or "C:/ikimonobiyori")
     cache = {}
 
     def none_wf(site, month):
         return None
     if not (path / "ikimonobiyori").is_dir():
-        return {"brief": None, "problem": "not_found", "wildflower": none_wf, "source": str(path)}
+        return _with_call({"brief": None, "problem": "not_found", "wildflower": none_wf, "source": str(path)}, call)
     if os.environ.get("BIYORI_UNDER_TEST") == "1":            # テストの中では子プロセスを呼ばない(見本の入口 load_sample を使う)
-        return {"brief": None, "problem": "under_test", "wildflower": none_wf, "source": str(path)}
+        return _with_call({"brief": None, "problem": "under_test", "wildflower": none_wf, "source": str(path)}, call)
     py = sys.executable
     try:
-        r = run([py, "-X", "utf8", "-m", "ikimonobiyori.ask", "brief", question, "--now", now_iso], path, nc["timeout_s"])
+        r = run(brief_argv(py, question, now_iso, name), path, nc["timeout_s"])
+        if name and r.returncode == 2:
+            back = "old_version" if OLD_VERSION_RE.search(r.stderr or "") else "not_in_table" if NOT_IN_TABLE in (r.stderr or "") else None
+            if back:                                       # 今までの動きに戻る(ほかの失敗は今までどおり失敗)
+                call = dict(call, path="question_only", reason=back)
+                r = run(brief_argv(py, question, now_iso), path, nc["timeout_s"])
     except subprocess.TimeoutExpired:
-        return {"brief": None, "problem": "timeout", "wildflower": none_wf, "source": str(path)}
+        return _with_call({"brief": None, "problem": "timeout", "wildflower": none_wf, "source": str(path)}, call)
     except OSError as e:
-        return {"brief": None, "problem": f"run_failed: {type(e).__name__}", "wildflower": none_wf, "source": str(path)}
+        return _with_call({"brief": None, "problem": f"run_failed: {type(e).__name__}", "wildflower": none_wf, "source": str(path)}, call)
     lines = (r.stdout or "").strip().splitlines()
     if r.returncode != 0 or len(lines) < 2:
-        return {"brief": None, "problem": f"exit_{r.returncode}", "wildflower": none_wf, "source": str(path)}
+        return _with_call({"brief": None, "problem": f"exit_{r.returncode}", "wildflower": none_wf, "source": str(path)}, call)
     doc, err = _read_json(lines[1].strip())
     err = err or _check(doc)
 
@@ -102,7 +132,14 @@ def fetch(question, now_iso, c, run=_run):
             except (subprocess.TimeoutExpired, OSError, ValueError):
                 pass
         return cache[(site, month)]
-    return {"brief": None if err else doc, "problem": err, "wildflower": wildflower, "source": str(path)}
+    return _with_call({"brief": None if err else doc, "problem": err, "wildflower": wildflower, "source": str(path)}, call)
+
+
+def _with_call(out, call):
+    """出発地をどう渡したか(既定の出発地のときは何も足さない)。"""
+    if call:
+        out["origin_call"] = call
+    return out
 
 
 # ---------------------------------------------------------------- 資料
@@ -286,7 +323,7 @@ def select(nat, keys, target_days, org, c, B):
     if ib is None:
         gaps.append(("nature_unavailable", UNAVAILABLE, []))
         return {"available": False, "problem": nat.get("problem") or "unavailable", "facts": [], "cards": [], "flowers": [],
-                "pool": [], "known_names": [], "days": []}, gaps
+                "pool": [], "known_names": [], "days": [], **({"origin_call": nat["origin_call"]} if nat.get("origin_call") else {})}, gaps
     want = list(dict.fromkeys(SUBJECT_OF[k] for k in keys if k in SUBJECT_OF))
     vocab = B._vocab()["interests"]
     nosub = [k for k in keys if k not in SUBJECT_OF]
@@ -387,6 +424,8 @@ def select(nat, keys, target_days, org, c, B):
     order = {s: i for i, s in enumerate(want)}
     pool.sort(key=lambda f: (order[f["subject"]], f["rank"] is None, f["rank"] or 0, f["distance_km"] is None, f["distance_km"] or 0, f["name"]))
     return {"available": True, "problem": None, "generator": ib.get("generator"), "source_brief": ib.get("id"), "now": ib.get("now"),
+            **({"origin_call": dict(nat["origin_call"], ikimono_origin=ib.get("origin"), ikimono_origin_source=ib.get("origin_source"))}
+               if nat.get("origin_call") else {}),
             "origin": ib.get("origin"), "periods": (ib.get("dates") or {}).get("periods"), "subjects": want,
             "refresh": {k: (ib.get("auto_refresh") or {}).get(k) for k in ("requests", "refused", "elapsed_s")} if ib.get("auto_refresh") else None,
             "missing": list(ib.get("missing") or []), "excluded": excluded, "pool": pool, "known_names": sorted(set(known), key=len, reverse=True),

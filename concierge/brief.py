@@ -518,7 +518,7 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
     山が起点の案: その山の名所(mountain_site_ref が同じ)か、山から直線 combo.near_km 以内の候補を 1 つ。星が起点の案: 星の地点から combo.near_km 以内。
     生きものが起点の案: 対象の日ごとに上位 nature.top_per_day 件(山・星の語もあれば、その日の山・星の案のあと)。並べる軸は時刻で、点数・順位は比べない。"""
     if not nd["available"]:
-        return plans, {"available": False, "problem": nd["problem"]}, None
+        return plans, {"available": False, "problem": nd["problem"], **({"origin_call": nd["origin_call"]} if nd.get("origin_call") else {})}, None
     byid = {f["id"]: f for f in facts} | {s["id"]: s for s in (star_doc or {}).get("facts", [])}
     days = set(nd["days"])
     used = []
