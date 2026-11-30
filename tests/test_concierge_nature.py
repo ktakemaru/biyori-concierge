@@ -3,6 +3,7 @@
 (データ置き場の写しを指し、通信を禁じて --now 2026-11-28T09:00 で作ったもの)、花暦 tests/fixtures/ikimono/wildflower/。"""
 import copy
 import json
+import re
 import shutil
 import unittest
 from pathlib import Path
@@ -264,7 +265,7 @@ class Verify(unittest.TestCase):
 
     def test_no_current_is_not_asserted(self):
         doc = build(self, "今週末、野鳥を見に行きたい", ["野鳥"], "birds")
-        e = next(f for f in doc["nature"]["facts"] if f["certainty"] in ("typical", "none") and f["outlook"] and "見頃" in f["outlook"])
+        e = next(f for f in doc["nature"]["facts"] if f["certainty"] in ("typical", "none"))      # 野鳥の見込みは外した(2026-11-30 夜 決定 A)
         text = F.draft(doc).replace("花・紅葉・野鳥では、次の名所があります。", f"花・紅葉・野鳥では、次の名所があります。\n{e['name']}は見頃です。[{e['id']}]")
         self.assertIn("nature_no_current_assert", {x["code"] for x in V.check(text, doc)["errors"]})
 
@@ -276,7 +277,8 @@ class Verify(unittest.TestCase):
 
     def test_attribution_is_required(self):
         na = self.doc["lines"]["nature_attribution"]
-        self.assertIn(na["text"], V.check(self.good, self.doc)["final"])
+        used = [m for m in dict.fromkeys(re.findall(r"\[([EWR]\d{3})\]", self.good))]      # 送る文では、答えで使った名所の発信元だけ(2026-11-30 夜 決定 C)
+        self.assertIn(NT.attribution(self.doc["nature"], used), V.check(self.good, self.doc)["final"])
         errs = V.check(self.good.replace(f"{na['text']}[{na['id']}]", ""), self.doc)["errors"]
         self.assertIn(("line_missing", na["id"]), {(e["code"], na["id"]) for e in errs if na["id"] in e["detail"]})
 

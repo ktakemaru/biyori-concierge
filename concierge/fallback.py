@@ -222,6 +222,8 @@ def _draft_named(brief, compact):
     if diffs:
         out += [""] + diffs
     if L["lead_time"] and any(not f["reliable"] for f in shown):
+        if len(shown) > 1 and (brief.get("stars") or brief.get("nature")) and out[-1] != "":
+            out.append("")                                 # D(2026-11-30 夜): 案の番号の行の続きに置かない(星・生きもののある資料)
         out.append(f"{L['lead_time']['text']}[{L['lead_time']['id']}]")
     if cut:
         out.append("対象の日が多いため、ほかの日は省いています。")
@@ -445,6 +447,8 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
                 hl_ids += ids
                 if hl:
                     hl_text.append(hl)
+    if len(pairs) > 1:
+        out.append("")                                     # D(2026-11-30 夜): 何日先の文・ECMWF だけの夜の文は、案の番号の行の続きに置かない
     if L["lead_time"] and any(y and not y["reliable"] for _, y, _ in pairs):
         out.append(_ln(L["lead_time"]))
     if hl_text:
@@ -495,8 +499,10 @@ def draft(brief, compact=False):
     text = _draft_core(brief, compact)
     if (brief.get("nature") or {}).get("available"):
         text = _with_nature(text, brief, compact)
-        if brief.get("stars") and not compact and not N.is_named(brief) and _too_long(brief, text):
+        if brief.get("stars") and not compact and not N.is_named(brief) and (_too_long(brief, text) or _final_too_long(brief, text)):
             text = _with_nature(_draft_day_hl(brief, compact, HL_PER_SLOT_SHORT, SHORT_PICKS), brief, compact)   # 生きものの行を足した長さで、案を 2 つまでに(2026-11-30)
+            if _final_too_long(brief, text):               # まだ長いときは、生きものの行を 2 つまでに(2026-11-30 夜。出典の文を答えで使った名所の発信元にしたため)
+                text = _with_nature(_draft_day_hl(brief, compact, HL_PER_SLOT_SHORT, SHORT_PICKS), brief, compact, 2)
     return text
 
 
@@ -504,9 +510,24 @@ def _too_long(brief, text):
     return len(re.sub(r"\[[A-Z]\d{1,3}\]", "", text)) > brief["limits"]["max_chars"]
 
 
+def _final_too_long(brief, text):
+    """送る文(verify が注記・モデルの回などを置き直したあと)の長さで見る(2026-11-30 夜。野鳥の記録の文・案のあとの空行で長くなったため)。"""
+    from .verify import check
+    return len(check(text, brief)["final"]) > brief["limits"]["max_chars"]
+
+
 def _nature_sentence(e):
     """生きものの名所の 1 文(確かさの段で言い分ける。対象の日の状態として言い切らない)。"""
     head = f"{e['name']}({e['distance_say']})" if e.get("distance_say") else e["name"]
+    if e.get("subject") == "birds":                        # A(2026-11-30 夜): 野鳥は観察の記録で(「見頃」の見込みを使わない)
+        r = (e.get("bird_records") or [None])[0]
+        if not r:
+            return f"{head}も候補です(今年の様子は確かめられていません)。[{e['id']}]"
+        when = f"{int(r['date'][5:7])}月{int(r['date'][8:10])}日時点の" + (f"{r['source']}の発表で、" if r.get("source") else "記録で、")
+        if r.get("count"):
+            names = f"({'・'.join(r['names'][:3])}など)" if r.get("names") else ""
+            return f"{head}では、{when}{r['count']}種の野鳥が確認されていました{names}。[{e['id']}]"
+        return f"{head}では、{when}「{r['text']}」と伝えられていました。[{e['id']}]"
     if e.get("flower_names"):                              # 3-3: 花は名前で
         x = e["flower_names"][0]
         return f"{head}では、{int(x['date'][5:7])}月{int(x['date'][8:10])}日時点で、{x['name']}が{x['state']}でした。[{e['id']}]"
@@ -533,12 +554,13 @@ def nature_only(brief):
                 and not brief.get("stars") and not N.is_named(brief))
 
 
-def nature_lines(brief, limit=3, starts_first=False, text=None):
+def nature_lines(brief, limit=3, starts_first=False, text=None, only=None):
     """案の順に、生きものの行を limit まで: 山の案に付いた名所・山の花 → 生きものが起点の案。同じ名所・同じ山の花は 1 回だけ。
     starts_first(3-6。生きものだけの質問): 生きものが起点の案を先に、山の案に付いた名所・山の花はそのあと。"""
     if starts_first:
         a = _start_lines(brief, limit)
-        rest = [x for x in nature_lines(brief, limit, text=text) if x not in a]
+        first = picks(brief)                               # 生きものの行が山より先に出るので、山の案からは 1 番目の山の案だけ(ほかの山の印が先に出ると、
+        rest = [x for x in nature_lines(brief, limit, text=text, only=first[0]["id"] if first else "") if x not in a]      # 1 番目の山の理由の検査に当たる。2026-11-30 夜)
         return (a + rest)[:limit]
     nd = brief["nature"]
     E = {f["id"]: f for f in nd["facts"]}
@@ -552,6 +574,8 @@ def nature_lines(brief, limit=3, starts_first=False, text=None):
         if p["main"]["kind"] == "nature" or (named and not (p["main"]["kind"] == "mountain" and Y[p["main"]["fact"]]["named"])):
             continue                                       # 山を名指しした質問では、名指しの山の案だけ
         if text is not None and p["main"]["kind"] == "mountain" and f"[{p['main']['fact']}]" not in text:
+            continue
+        if only is not None and p["main"]["fact"] != only:
             continue                                       # 控えの文に出ていない山の案からは拾わない(その山の危険信号の文などが増えるため。2026-11-30)
         for a in p["adds"]:
             if len(out) >= limit:
@@ -584,11 +608,11 @@ def _start_lines(brief, limit):
     return out
 
 
-def _with_nature(text, brief, compact):
+def _with_nature(text, brief, compact, limit=None):
     L = brief["lines"]
     rows = text.rstrip(NL).split(NL)
     first = nature_only(brief)
-    block = ["", "花・紅葉・野鳥では、次の名所があります。"] + nature_lines(brief, 2 if compact else 3, starts_first=first, text=text)
+    block = ["", "花・紅葉・野鳥では、次の名所があります。"] + nature_lines(brief, limit or (2 if compact else 3), starts_first=first, text=text)
     if len(block) == 2:
         return text
     na = L.get("nature_attribution")
@@ -607,9 +631,33 @@ def _with_nature(text, brief, compact):
         has_mountain = any(p["main"]["kind"] == "mountain" for p in brief["plans"])
         body = rows[top:] if has_mountain else [r for r in rows[top:] if not r.startswith("今回の対象の日には、条件のそろった山はありません。")]
         rows = rows[:top] + block[1:] + [""] + body
+        if not has_mountain:
+            rows = _drop_mountain_lines(rows, brief)
     else:
         rows = rows[:put] + block[1:] + [""] + rows[put:]  # 生きものの行は、新しくする方法の文・出典の段の前
     return NL.join(rows) + NL
+
+
+MOUNTAIN_MARK_RE = re.compile(r"\[(?:Y|C|N|K|W)\d{1,3}\]")
+
+
+def _drop_mountain_lines(rows, brief):
+    """B(2026-11-30 夜): 生きものだけの質問で資料の案に山が無いとき、山の印も山の予報から言う足りないものも無ければ、
+    山の決まった文(予報の時点・調べた座数・モデルの回・何日先・出典・新しくする方法・注記)を入れない(verify の mountain_free と同じ考え方)。"""
+    from .verify import MOUNTAIN_GAPS
+    L = brief["lines"]
+    mgaps = {f"[{g['id']}]" for g in brief["gaps"] if g["kind"] in MOUNTAIN_GAPS}
+    if any(MOUNTAIN_MARK_RE.search(r) or any(m in r for m in mgaps) for r in rows):
+        return rows
+    texts = [L[k]["text"] for k in ("data_time", "coverage", "data_runs", "lead_time", "attribution", "refresh", "hazard_note") if L.get(k)]
+    out = []
+    for r in rows:
+        if any(r.startswith(t) for t in texts) or (out and not r.strip() and not out[-1].strip()):
+            continue
+        out.append(r)
+    while out and not out[0].strip():
+        out.pop(0)
+    return out
 
 
 def _draft_core(brief, compact=False):
@@ -653,6 +701,8 @@ def _draft_core(brief, compact=False):
         if f["id"] in hz:
             out.append(f"{hz[f['id']]['text']}[{hz[f['id']]['id']}]")
     if L["lead_time"] and any(not f["reliable"] for f in chosen):
+        if len(chosen) > 1 and brief.get("nature"):
+            out.append("")                                 # D(2026-11-30 夜): 生きもののある資料では、案の番号の行の続きに置かない(山だけの答えは変えない)
         out.append(f"{L['lead_time']['text']}[{L['lead_time']['id']}]")
     skip = [f for f in brief["facts"] if not f["main_ok"] and f["named"]][:MAX_NAMED_SKIP]
     days = _skip_days(brief)[:MAX_SKIP_DAYS]
