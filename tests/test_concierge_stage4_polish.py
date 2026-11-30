@@ -236,5 +236,46 @@ class BirdsVoiceExample(unittest.TestCase):
         self.assertNotIn("見頃", r["final"])
 
 
+
+class StarOnlyAnswer(unittest.TestCase):
+    """B: 星だけを使う答え(山を書かない)。星の決まった文は今までどおり要る。星の時点の入った data_time は今までどおり要る。"""
+
+    @staticmethod
+    def _draft(doc, with_data_time=False, drop=None):
+        L = doc["lines"]
+        S = {s["id"]: s for s in doc["stars"]["facts"]}
+        p = next(p for p in doc["plans"] if p["main"]["kind"] == "stars" and not any(a.get("kind") == "mountain" for a in p["adds"]))
+        s = S[p["main"]["fact"]]
+        out = ([F._ln(L["data_time"])] if with_data_time else []) + [f"{s['label']}は、{s['name']}が星の候補です。[{s['id']}]", F._star_sentences(s)]
+        out += F._window_end(doc, s) + F._star_notes(doc, [s]) + [""]
+        out += [F._ln(L[k]) for k in ("star_data_time", "star_mode", "star_attribution") if L.get(k) and k != drop]
+        return "\n".join(out + ["", "[おすすめ] " + s["id"]]) + "\n"
+
+    def test_stale_shelf(self):
+        doc = build(self, "今週末のおすすめプランは?", ALL, "plan-1130")
+        self.assertTrue(doc["shelf"]["stale"])
+        r = V.check(self._draft(doc), doc)
+        self.assertTrue(r["ok"], r["errors"])
+        for key in ("data_time", "coverage", "attribution", "refresh"):
+            self.assertNotIn(doc["lines"][key]["text"], r["final"], key)
+        for key in ("star_data_time", "star_mode", "star_attribution"):
+            with self.subTest(key):
+                self.assertIn("line_missing", _codes(self._draft(doc, drop=key), doc))
+
+    def test_fresh_shelf_keeps_the_combined_time_line(self):
+        from test_concierge_polish import hl_doc
+        doc = hl_doc(self)
+        L = doc["lines"]
+        self.assertIn("星の予報", L["data_time"]["text"])
+        self.assertNotIn("星", L["data_runs"]["text"])
+        errs = V.check(self._draft(doc), doc)["errors"]
+        self.assertEqual([e["code"] for e in errs], ["line_missing"])
+        self.assertIn(L["data_time"]["id"], errs[0]["detail"])
+        r = V.check(self._draft(doc, with_data_time=True), doc)
+        self.assertTrue(r["ok"], r["errors"])
+        for key in ("coverage", "attribution", "data_runs"):
+            self.assertNotIn(L[key]["text"], r["final"], key)
+
+
 if __name__ == "__main__":
     unittest.main()
