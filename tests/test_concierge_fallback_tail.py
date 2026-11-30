@@ -9,7 +9,7 @@ from helpers import FIX, tmpdir
 from test_concierge_nature import ALL
 from test_concierge_nature import build as n_build
 from test_concierge_replies2 import STAR_Q, doc_of, same_runs
-from test_concierge_stage4_polish import StarOnlyAnswer
+import test_concierge_stage4_polish as S4P
 
 from concierge import fallback as F
 from concierge import verify as V
@@ -20,7 +20,7 @@ NL = "\n"
 def _star_only(test):
     """山と星のモデルの回が 1 行(「山と星の予報のもとにした…」)の資料と、山を書かない星だけの下書き(モデルの回の文を書かない)。"""
     doc = doc_of(test, **STAR_Q, manifest=same_runs)
-    return doc, StarOnlyAnswer._draft(doc, with_data_time=True)
+    return doc, S4P.StarOnlyAnswer._draft(doc, with_data_time=True)
 
 
 def _paragraph(final, text):
