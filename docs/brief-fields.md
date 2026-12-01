@@ -96,6 +96,18 @@
 
 種類(強風・低体温症・雷)ごとの数は持たない。
 
+`many`(2026-12-01 返事 5 イ): 警戒以上の山 `all.total` が、調べた座数(`ask_only.examined`)の `concierge.brief.ask_only.many_hazard_ratio`(`config.yaml`。仮の値 0.5)以上の日は `true`。見送りのまとめを書かない答えでも、山を書く答えなら、この日の件数の文だけは日付を付けて書く(山を書かない答えに `[N…]` を書くと、山の決まった文が要る答えとして `line_missing` で止まるため)。
+
+## 聞かれたときだけ出す決まった文(`ask_only`。2026-12-01 返事 5 イ)
+
+| 項目 | 中身 |
+|---|---|
+| `skip_asked` | 質問の文に `config.yaml` の `concierge.brief.ask_only.skip_words`(見送・危険など。仮の値)がある。`false` なら、見送りのまとめと件数の文を書かない(すすめた山に危険信号があるときと、`many` の日の件数の文は別) |
+| `safety_asked` | 質問の文に `safety_words`(初級・苦手・岩場・装備・日帰りなど。仮の値)がある。`false` なら、足りないもの「山の難しさ・必要な装備…判断できません」を書かない |
+| `many_hazard_ratio`・`examined` | `many` の境目と、調べた座数 |
+
+照合(`verify`)はこの項目を見ない(前から、見送りのまとめとその足りないものを書くことを求めていない)。控えの文はこの項目に従う(項目の無い前の形の資料では、今までどおり全部書く)。
+
 ## 主役にできない山
 
 - 点数が基準(70 点。`collect/yamabiyori.py` の `GO_THRESHOLD`、README「行ける」の目安)未満。
@@ -145,6 +157,7 @@
 |---|---|
 | `nature.available`・`problem` | 使えたか。使えなかった理由(`not_found`・`timeout`・`exit_N`・`read_failed: …`・`schema: …`・`under_test`)。使えなかったときは、この 2 つだけ |
 | `nature.generator`・`source_brief`・`now`・`origin`・`periods`・`subjects`・`refresh` | イキモノビヨリの資料の版(`generator` をそのまま)・id・基準の時刻・出発地・対象の期間・対象・読み直しの記録(`requests`・`refused`・`elapsed_s`) |
+| `nature.origin_call` | コンシェルの出発地がイキモノビヨリの既定(横浜。`config.yaml` の `concierge.nature.ikimono_default_origin`)と違うときだけ入る(2026-12-01。既定のときは項目ごと無い): `origin`(コンシェルの出発地)・`path`(`argument` = `ask brief --origin` で渡した / `question_only` = 今までどおり質問の文のまま呼んだ)・`reason`(`question_only` の理由: `coords` = 座標で渡された出発地で名前が無い(2026-12-01 夕方の返事 9 イのあとは使わない。座標も「緯度,経度」の名前で渡す) / `old_version` = 引数を受けない古いイキモノビヨリ / `not_in_table` = イキモノビヨリの出発地の表に無い名前。座標を受けない版のイキモノビヨリに座標を渡したときもこれ)・`ikimono_origin`・`ikimono_origin_source`(イキモノビヨリの資料の `origin`・`origin_source`。資料を読めたときだけ)。`question_only` のときは、今までどおり座標のある候補だけ距離を計算し直す |
 | `nature.facts[]`(印 `[E001]`〜) | 使った名所: `subject`・`subject_label`・`name`・`rank`(並べるだけ。答えに書かない)・`place_id`・`lat`/`lon`/`coord_precision`・`mountain_site_ref`・`prefecture`/`city`・`distance_km`/`distance_say`・`outlook`・`current_state`/`current_date`/`current_source`・`certainty`(`official_current`・`current`・`typical`・`none`)・`stale_days`(イキモノビヨリの古さの印)・`sources`・`evidence`(同じ場所の事実の写し)・`say`(書いてよい表記)・`say_more`(事実の文。照らすときにだけ使う)・`selected_by`(`top`・`near_mountain`・`near_stars`)・`dates` |
 | `nature.facts[]` に 2026-11-30 に足した項目 | `current_from`(`fact` = 候補の現況より新しい公式の今年の現況の事実を使った・`candidate` = 候補の現況・`null`)・`current_fact`(使った事実の id)・`current_before`(`{state, date, source}`。新しい発表を使ったときの候補の現況)・`old_current_date`(対象の日より 1 年以上前で、現況として数えなかった日付)・`flower_names`(花の名所の事実の文から取った `{name, state, date, fact, source}`)・`outlook_dropped`(新しい発表を使ったので外した見込み。そのとき `outlook` は `null`。返事 2 ア)。`current_from: fact` のとき `current_state` は事実の文の状態の部分(段で分かれた状態はまとめない)・`current_date` はその観察の日・`certainty` は `official_current` |
 | `nature.facts[]` に 2026-11-30 夜に足した項目 | `outlook_dropped_why`(`outlook_dropped` の理由。`newer` = 新しい発表を使った・`birds` = 野鳥には「見頃」の見込みを使わない(利用者の決定 A)。`null` は外していない)・`bird_records`(野鳥の観察の記録 `[{date, source, fact, count, names, text}]`。今年の日付つきの現況の事実で、「状態不明」「記載なし」(`verify.yaml` の `nature.not_bird_record`。仮置き)でないもの。`count` は「39種」の数、`names` は種の数のあとの括弧の中の片仮名の名前(途中で切れた最後の名前は入れない)、`text` は事実の文から名所の見出しと時点の括弧を外したもの。新しい順。野鳥でない名所は `[]`)。野鳥の候補は `outlook` が `null`(書いてよい表記にも入らない) |
@@ -152,7 +165,7 @@
 | `rank_notes[].nature` | その山の名所(`mountain_site_ref` が同じ)の、対象の日の生きものの事実 `[E…]`(理由に書ける生きもの)。生きものの資料で、あるときだけ |
 | `nature.flowers[]`(印 `[W001]`〜) | 山の花: `mountain_id`・`mountain`・`fact`(山の事実 `[Y…]`)・`date`・`month`・`area`・`flowers`(名前・花期・確からしさ・保護)・`more`・`publishers`・`caveats`。花暦が `ok` のときだけ |
 | `nature.cards[]`(印 `[R001]`〜) | イキモノビヨリの知識カードの写し(`title`・`facts`・`source`・`url`・`confidence`・`months`)。コンシェル自身のカード `[K…]` とは別 |
-| `nature.counts`・`missing`・`known_names` | 候補の数と外した理由ごとの数・イキモノビヨリの足りないもの(答えに写さない)・資料の名所の名前の全部(照合で、使っていない名所を見つけるため) |
+| `nature.counts`・`missing`・`known_names` | 候補の数と外した理由ごとの数・イキモノビヨリの足りないもの(答えに写さない)・資料の名所の名前の全部(照合で、使っていない名所を見つけるため。並びは長い順 → 名前の順で、実行ごとに変わらない。2026-12-01 返事 8 イ) |
 | `lines.nature_attribution` | 生きものの出典の決まった文(版と、使った名所・花暦の出典の名前 4 つまで)。番号は 2026-11-29 に足した文のあと。書き手はこの文を写し、送る文では `verify` が答えで使った名所・山の花の発信元だけに作り直す(2026-11-30 夜。`docs/answer-checks.md`「生きものの出典の文の置き直し」) |
 | `plans[]` | 生きものが入ると、案の全部に `frames` が付く(山だけの質問でも)。山・星が起点の案の `adds` に `{"kind": "nature", "fact": "E…", "distance_km", "by": "mountain_site_ref" か "near"}` と `{"kind": "flowers", "fact": "W…"}`。生きものが起点の案(`main.kind: nature`)は、対象の日ごとに `concierge.nature.top_per_day` 件(対象が 2 つ以上なら対象ごとに順に) |
 | `gaps` | `nature_unavailable`(「花・紅葉・野鳥の情報は今回使えませんでした。」)・`nature_no_subject`(ホタルなど、資料に対応する対象が無い語)・`nature_day_mismatch`(対象の日がイキモノビヨリの期間に無い。文は 2026-11-30 に「{日}の花・紅葉・野鳥の情報は、今回は手元にありません。」に変えた)。生きものの語があるときは、前の `no_creatures`・`no_stars_creatures`(「まだ使えません」)を出さない。2026-11-30 から、生きもの・星を聞かれていない質問でも出さない(生きものの語があるのにイキモノビヨリを読まなかったときだけ前のまま。決定 4 ウ) |

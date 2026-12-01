@@ -473,15 +473,16 @@ CLOUD_RULES = [
 ]
 
 RULES = [
-    "答えの形: 結論(1〜2文。いちばんのおすすめと理由)→ 予報の時点の 1 行(data_time の [L…] をそのまま。古さが入っている)→ おすすめ(行くなら)3 つまで(理由は数字で。注意)→ 見送る山(まとめの文と件数)→ 危険信号の注記 → 分からないこと → 調べた座数とモデルの回(coverage・data_runs の [L…]。書くときの決まりに data_time を最初に置くとあるときは、coverage は data_time のあとでよい)→ 出典([L…] をそのまま)。分からないこと・調べた座数・モデルの回・出典は、答えの末尾の 1 つの段落にまとめる(空行で分けない。決まった文は 1 行に 1 つ。2026-12-01)。見送りを聞かれたら、見送る山を先に、「行くなら」をあとに書く。",
+    "答えの形: 結論(1〜2文。いちばんのおすすめと理由)→ 予報の時点の 1 行(data_time の [L…] をそのまま。古さが入っている)→ おすすめ(行くなら)3 つまで(理由は数字で。注意)→ 見送る山(まとめの文と件数。見送り・危険を聞かれたときと、すすめた山に危険信号があるときだけ)→ 危険信号の注記 → 分からないこと → 調べた座数とモデルの回(coverage・data_runs の [L…]。書くときの決まりに data_time を最初に置くとあるときは、coverage は data_time のあとでよい)→ 出典([L…] をそのまま)。分からないこと・調べた座数・モデルの回・出典は、答えの末尾の 1 つの段落にまとめる(空行で分けない。決まった文は 1 行に 1 つ。2026-12-01)。見送りを聞かれたら、見送る山を先に、「行くなら」をあとに書く。",
     "数字・日付・曜日・山の名前・危険信号を書いた文の終わりに、根拠の事実の印 [Y…] を付ける。書いてよい表記は事実の「書いてよい表記」だけ(自分で丸めない)。",
     "決まった文 [L…] は一字一句そのまま写し、終わりに印を付ける。[L…] の印は、その決まった文を写した所にだけ付ける(自分の文に付けない。2026-12-01)。",
     "天気の語(晴れ・雲・風・雨・雪・霧・見通し など)を書く文には、必ず事実の印を付ける。",
-    "山の難しさ・装備・積雪や凍結・ルート・所要時間は書かない。聞かれたら「足りないもの」[G…] を使って、「この予報からは判断できません」の形で書く([G…] の印だけでは通らない)。",
+    "山の難しさ・装備・積雪や凍結・ルート・所要時間は書かない。聞かれたら「足りないもの」[G…] を使って、「この予報からは判断できません」の形で書く([G…] の印だけでは通らない)。資料の「聞かれたこと」で難しさ・装備が「なし」の質問では、その足りないもの(「山の難しさ・必要な装備…は、この予報からは判断できません。」)を写さない(2026-12-01 返事 5 イ)。",
+    "本文で同じことを書いた足りないもの(「日曜は基準の70点に届く山がありません」と書いたあとの「…基準の 70 点以上の山がありませんでした。」)は、末尾で繰り返さない(2026-12-01 返事 5 イ)。",
     "「いちばん」「最も」などで風・距離・点数を比べる文は、比べた結果 [C…] か、順位が 1 位の事実だけで書く。[C…] は「候補の中で」と書き、その山の事実の印 [Y…] も付ける。ほかの比べ方はしない(数字だけを書く)。",
     "「どれも」「全部」「すべて」「どの山も」と危険信号を 1 文に書かない(山の名前を並べて「A・B・C は、どれも強風危険」と書くのは、並べた山の全部に印を付け、全部に本当に当てはまるときだけよい)。日ごとの件数は、危険信号の件数 [N…] の「書いてよい言い方」で書く(資料に載っている山は枠の中だけなので、全部のことは件数でしか言えない)。",
     "「ほとんど」「大半」「半分以上」「多くの山」「ほかの山も」「高い山ほど」などの割合・ぼかした言い方と危険信号を 1 文に書かない。件数の文を写す。",
-    "見送る山の危険信号は、日ごとの「見送りのまとめ」の決まった文を写して書く(続けて、件数の文)。山ごとの危険信号の文は、風速・体感の数字を書きたい山だけ。おすすめにした山の危険信号の文は、まとめの文があっても必ず要る。",
+    "見送る山の危険信号は、日ごとの「見送りのまとめ」の決まった文を写して書く(続けて、件数の文)。山ごとの危険信号の文は、風速・体感の数字を書きたい山だけ。おすすめにした山の危険信号の文は、まとめの文があっても必ず要る。見送りのまとめと件数の文を書くのは、資料の「聞かれたこと」で見送り・危険が「あり」の質問と、すすめた山に危険信号があるときだけ(2026-12-01 返事 5 イ)。それ以外の答えでも、山を書く答えで、危険信号の件数に「警戒以上の山が多い日」とある日は、まとめの文は書かずに、その日の件数の文だけを日付を付けて書く(例「12月5日(土)は、危険信号が警戒以上の山は 41 座です。[N1]」)。",
     "危険信号の注記の決まった文は、verify が正しい位置(最後の危険信号の文・件数の文のあと。足りないものの文の前)に 1 回だけ置く。下書きに書かなくてよい(書いても 1 回に直る)。",
     "名指しの山どうしの差(資料の「名指しの山どうしの差」[C…])に「差はわずか」とあるときは、危険信号の有無が分かれていても「差はわずかです」と書ける(その [C…] と両方の山の [Y…] の印を付ける)。「差はわずか」は、この印があるときだけ書く。",
     "2 座以上を名指しで比べる答えでは、番号を付けるなら並べる山の全部に付ける(1 座だけに「1.」「①」を付けない)。",
@@ -518,7 +519,7 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
     山が起点の案: その山の名所(mountain_site_ref が同じ)か、山から直線 combo.near_km 以内の候補を 1 つ。星が起点の案: 星の地点から combo.near_km 以内。
     生きものが起点の案: 対象の日ごとに上位 nature.top_per_day 件(山・星の語もあれば、その日の山・星の案のあと)。並べる軸は時刻で、点数・順位は比べない。"""
     if not nd["available"]:
-        return plans, {"available": False, "problem": nd["problem"]}, None
+        return plans, {"available": False, "problem": nd["problem"], **({"origin_call": nd["origin_call"]} if nd.get("origin_call") else {})}, None
     byid = {f["id"]: f for f in facts} | {s["id"]: s for s in (star_doc or {}).get("facts", [])}
     days = set(nd["days"])
     used = []
@@ -636,6 +637,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     if when_notice(W):
         lines["when_notice"] = when_notice(W)
     excluded, counts_ = [], []
+    examined = None                       # 調べた座数(警戒以上の山が多い日の境目に使う。2026-12-01 返事 5 イ)
     max_km = c["origin"]["max_straight_line_km"]
 
     def gap(kind, text, say=()):
@@ -677,6 +679,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         if e.get("status") == "kept_previous":
             lines["data_time"] += "最新の取得がうまくいかなかったため、前の回の予報を使っています。"
         total, pool, fetched = coverage_counts(e)
+        examined = fetched if fetched is not None else total
         if e.get("status") == "incomplete" or (pool is not None and fetched is not None and fetched < pool):
             lines["coverage"] = f"山は、ヤマビヨリの {total} 座のうち {fetched} 座だけを調べた予報です(調べられなかった山があります)。"
         elif fetched is not None and fetched == total and len({s for s in named_specs}) >= 2:      # 山を名指しで比べる質問で、全部そろっているとき(短く)
@@ -842,8 +845,12 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         f["id"] = f"Y{i:03d}"
     for i, g in enumerate(gaps, 1):
         g["id"] = f"G{i}"
+    ao = c["concierge"]["brief"]["ask_only"]
     for i, n in enumerate(counts_, 1):
         n["id"] = f"N{i}"
+        n["many"] = bool(examined) and n["all"]["total"] >= ao["many_hazard_ratio"] * examined      # 警戒以上の山が多い日(仮の値。返事 5 イ)
+    ask_only = {"skip_asked": any(w in question for w in ao["skip_words"]), "safety_asked": any(w in question for w in ao["safety_words"]),
+                "many_hazard_ratio": ao["many_hazard_ratio"], "examined": examined}
     cards = _load_cards({f["mountain_id"] for f in facts})
     for i, k in enumerate(cards, 1):
         k["id"] = f"K{i:03d}"
@@ -903,7 +910,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
            "when": {"spec": W["spec"], "rule": W["rule"], "days": W["days"], "today": W["today"]} | ({"cutoff": W["cutoff"], "tonight": W["tonight"]} if W.get("tonight") else {}),
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
            "filters": {"region": region_specs, "interest": list(interest or []), "interest_resolved": ints, "mountains": named_specs},
-           "shelf": shelf_info, "facts": facts, "comparisons": comparisons, "named_gaps": named_gaps, "rank_notes": rank_notes, "hazard_counts": counts_, "candidates": excluded, "lines": lines_out, "plans": plans,
+           "shelf": shelf_info, "facts": facts, "comparisons": comparisons, "named_gaps": named_gaps, "rank_notes": rank_notes, "hazard_counts": counts_, "ask_only": ask_only, "candidates": excluded, "lines": lines_out, "plans": plans,
            "cards": cards, "gaps": gaps, "rules": ([WHEN_NOTICE_RULE] if lines_out.get("when_notice") else []) + _rules(bool(sh["ok"] and named_specs)) + (CLOUD_RULES if any(f["cloud_clear"] for f in facts) else []) + (STALE_RULES if shelf_info.get("stale") else []) + ([OUTSIDE_PLANS_RULE] if star else []) + (ST.rules(star_doc, bool(lines_out.get("star_attribution_plain"))) if star else []),
            "mountain_index": [{"id": m["id"], "name": m["name"]} for m in (sh["mountains"] or {}).get("mountains", [])] if sh["ok"] else [],
            "limits": {"max_chars": c["answer"]["max_chars"], "reliable_up_to_days": RELIABLE_UP_TO_DAYS,
@@ -957,6 +964,10 @@ def render_md(b):
            f"- 今: {b['now']} / 対象の日: {'・'.join(d['label'] for d in b['when']['days'])}({b['when']['spec']})"
            + (f"。{b['when']['cutoff']} を過ぎたので今日は外した(星は今夜 {b['when']['tonight']['label']}の夜も見る)" if b["when"].get("tonight") else ""),
            f"- 出発地: {b['origin']['name']}(直線距離の基準)"]
+    if b.get("ask_only"):
+        ao = b["ask_only"]
+        out.append(f"- 聞かれたこと(決まった文の出し方): 見送り・危険 {'あり' if ao['skip_asked'] else 'なし'} / 山の難しさ・装備 {'あり' if ao['safety_asked'] else 'なし'}"
+                   "(なしなら、見送りのまとめ・件数の文と「山の難しさ…判断できません」を書かない。すすめた山に危険信号があるときと、警戒以上の山が多い日の件数の文は別)")
     if b["filters"]["region"] or b["filters"]["interest"] or b["filters"]["mountains"]:
         out.append(f"- 絞り込み: 地域 {b['filters']['region'] or 'なし'} / 興味 {b['filters']['interest'] or 'なし'} / 名指しの山 {b['filters']['mountains'] or 'なし'}")
     out += ["", "## 決まった文(一字一句そのまま写し、印を付ける)", ""]
@@ -1026,6 +1037,8 @@ def render_md(b):
             out.append(f"- [{x['id']}] {x['label']}: 基準点以上 {x['above']} 座のうち、警戒以上 {a['total']} 座(警戒 {a['warning']}・危険 {a['danger']})。"
                        f"見送りの枠の外 {o['total']} 座(警戒 {o['warning']}・危険 {o['danger']}。書き手が見るだけ)")
             out.append(f"  - 書いてよい言い方: {' / '.join(x['say'])}")
+            if x.get("many"):
+                out.append(f"  - 警戒以上の山が多い日(調べた座数の {num(b['ask_only']['many_hazard_ratio'] * 100)}% 以上。仮の値): 見送りのまとめを書かない答えでも、山を書く答えなら、この日の件数の文だけは日付を付けて書く(山を書かない星・生きものだけの答えには書かない)")
         out.append("")
     if b["comparisons"]:
         out += ["### 比べた結果(主役の枠の山の中)", ""]

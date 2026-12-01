@@ -16,7 +16,8 @@ def _nature_input(a, now):
         return None
     if a.ikimono_brief:
         return nature.load_sample(a.ikimono_brief, a.ikimono_wildflower_dir)
-    return nature.fetch(a.question, iso(now), c)
+    org, _ = brief.resolve_origin(a.origin, c)
+    return nature.fetch(a.question, iso(now), c, origin=org)      # 出発地が既定と違えば --origin で渡す(2026-12-01。提案 I4)
 
 
 def main(argv=None):

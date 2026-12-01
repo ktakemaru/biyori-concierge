@@ -285,7 +285,7 @@ class NotePlaced(Base):
         t = self.final(*self.items())
         self.assertEqual(self.pos(t), (f"2. {self.b['name']}は89点で、危険信号は出ていません。", self.doc["lines"]["attribution"]["text"]))
         t = self.final(*self.items(), "", "横浜から行くなら、この2つです。")
-        self.assertEqual(self.pos(t)[1], "横浜から行くなら、この2つです。")
+        self.assertEqual(self.pos(t), ("横浜から行くなら、この2つです。", self.doc["lines"]["attribution"]["text"]))      # 答えの途中に入れず、末尾の段落の先頭(2026-12-01 夜の返事 5)
 
     def test_the_gap_before_the_hazards_is_not_the_place(self):
         """問い 8 の形: 結論のすぐあとに、足りないものの文がある。"""

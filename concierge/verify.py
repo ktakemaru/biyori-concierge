@@ -1028,19 +1028,22 @@ def _check_rank_note(X, sents, picks, errs):
 
 def place_runs(body, X, want=True):
     """モデルの回の決まった文(lines.data_runs。2026-11-29)が下書きに無ければ、coverage の行のすぐあとに 1 行で置く(無ければ出典の前、それも無ければ最後)。
-    書いてあれば、そのまま(位置も変えない)。want が偽(山を使わない答え。B 2026-11-30 夜)なら足さない。"""
+    書いてあれば、そのまま(位置も変えない)。want が偽(山を使わない答え。B 2026-11-30 夜)なら足さない。
+    山の文が取り除かれた星だけの答え(山の coverage・出典の文が無い)では、星のモードの文のすぐあと、それも無ければ星の出典の文のすぐ前に、
+    空行を入れずに置く(答えの末尾の 1 つの段落に入るように。2026-12-01 決定 B イ)。"""
     L = X.b["lines"]
     r = L.get("data_runs")
     if not r or not want or r["text"] in body:
         return body
     add = f"{r['text']}[{r['id']}]"
     rows = body.split(NL)
-    for key, after in (("coverage", True), ("attribution", False)):
+    for key, after, gap in (("coverage", True, False), ("attribution", False, True),
+                            ("star_mode", True, False), ("star_attribution", False, False), ("star_attribution_plain", False, False)):
         x = L.get(key)
         k = next((i for i, row in enumerate(rows) if x and x["text"] in row), None)
         if k is not None:
             rows[k + 1:k + 1] = [add] if after else []
-            rows[k:k] = [] if after else [add, ""]
+            rows[k:k] = [] if after else ([add, ""] if gap else [add])
             return NL.join(rows)
     return NL.join(rows + ["", add])
 
@@ -1170,10 +1173,17 @@ def _check_line_layout(X, body, mre, errs):
                              "決まった文はそのまま 1 行に写し、ほかの文(案・名所・星など)は行を改めて書く(別の日の提案は番号の付いた案にする)"))
 
 
+# 末尾の段落(根拠と注意の段)の決まった文。足りないものの文が 1 つも無い答えでは、注記をこの中でいちばん前の文の行の前に置く(2026-12-01 夜の返事 5)
+TAIL_NOTE_KEYS = ("coverage", "data_runs", "star_data_time", "star_mode", "refresh", "attribution", "star_attribution", "star_attribution_plain",
+                  "nature_attribution")
+
+
 def place_note(body, X, mre, exempt_re):
     """危険信号の注記(lines.hazard_note)を正しい位置に 1 回だけ置き直した本文(印つき)を返す。ほかの文の順番・中身は変えない。
-    位置: 最後の危険信号の決まった文(山ごと・見送りのまとめ)・件数の文([N…])のあと。そのあとに足りないものの文があれば、その前
-    (なければ、その段落の終わり。出典の文があればその前)。前後を空行で分けて 1 つの段落にする。危険信号の決まった文がなければ、注記を出さない。"""
+    位置: 最後の危険信号の決まった文(山ごと・見送りのまとめ)・件数の文([N…])のあと。そのあとに足りないものの文があれば、その前。
+    足りないものの文が無ければ、そのあとの末尾の段落の決まった文(座数・モデルの回・モード・新しくする方法・出典)のうち、いちばん前の文の行の前
+    (答えの途中には入れない。2026-12-01 夜の返事 5)。それも無ければ、その段落の終わり(出典の文があればその前)。
+    前後を空行で分けて 1 つの段落にする。危険信号の決まった文がなければ、注記を出さない。"""
     L, note = X.b["lines"], X.b["lines"].get("hazard_note")
     if not note:
         return body
@@ -1197,9 +1207,14 @@ def place_note(body, X, mre, exempt_re):
         head = out.rfind(NL, 0, gap) + 1
         pos = max(anchor, gap if LIST_HEAD.sub("", out[head:gap]) else head)      # 行の途中の文なら、そこで段落を分ける
     else:
-        pos = re.compile(r"\n[ \t　]*\n|\Z").search(out, anchor).start()
-        src = out.find(L["attribution"]["text"], anchor) if L["attribution"] else -1
-        pos = src if 0 <= src < pos else pos
+        tail = [out.find(x["text"], anchor) for x in (L.get(k) for k in TAIL_NOTE_KEYS) if isinstance(x, dict) and x.get("text")]
+        tail = [t for t in tail if t >= 0]
+        if tail:                                               # 足りないものの文が無い答え: 末尾の段落(根拠と注意の段)の先頭の行の前(2026-12-01 夜の返事 5)
+            pos = out.rfind(NL, 0, min(tail)) + 1
+        else:
+            pos = re.compile(r"\n[ \t　]*\n|\Z").search(out, anchor).start()
+            src = out.find(L["attribution"]["text"], anchor) if L["attribution"] else -1
+            pos = src if 0 <= src < pos else pos
     before, after = out[:pos].rstrip(), out[pos:].lstrip(" \t　" + NL)
     return before + NL + NL + f"{note['text']}[{note['id']}]" + (NL + NL + after if after else "")
 

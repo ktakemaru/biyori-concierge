@@ -1,7 +1,9 @@
 """控えの文: 照合に 3 回通らなかったときに出す、資料だけから作る事実の文(飾らない)。
 印つきの下書きとして組み立て、verify と同じ検査に通してから出す(テストで必ず通ることを確かめる)。
 並びは指示書 6.5 の答えの形: 結論 → いつ時点(data_time・coverage)→ おすすめ 3 つまで(日ごとの上位。主役にできる山だけ)と事実
-→ 注意(危険信号・先の予報)→ 見送り(名指しの山と、見送りの枠のまとめの文・件数)→ 危険信号の注記 → 足りないもの → 出典(attribution)。"""
+→ 注意(危険信号・先の予報)→ 見送り(名指しの山と、見送りの枠のまとめの文・件数)→ 危険信号の注記 → 足りないもの → 出典(attribution)。
+見送りのまとめと件数の文は、見送り・危険を聞かれた質問か、すすめた山に危険信号があるときだけ(警戒以上の山が多い日は件数の文だけ)。
+「山の難しさ…判断できません」は難しさ・装備を聞かれた質問だけ(資料の ask_only。2026-12-01 返事 5 イ)。"""
 import re
 from datetime import date
 
@@ -105,6 +107,33 @@ def _count_sentence(n):
     return f"この日は、危険信号が警戒以上の山は {a['total']} 座{tail}です。[{n['id']}]"
 
 
+def _ask_only(brief):
+    """聞かれたときだけ出す決まった文の印(2026-12-01 返事 5 イ)。前の形の資料(印が無い)は今までどおり全部出す。"""
+    return brief.get("ask_only") or {"skip_asked": True, "safety_asked": True}
+
+
+def _asked_gaps(brief, gaps):
+    """「山の難しさ・必要な装備…判断できません」(no_safety_info)は、難しさ・装備を聞かれた質問だけ。"""
+    return [g for g in gaps if g["kind"] != "no_safety_info" or _ask_only(brief)["safety_asked"]]
+
+
+def _skips_shown(brief, picked_ids):
+    """見送りのまとめと件数の文を書くか: 見送り・危険を聞かれた質問か、すすめた山に危険信号があるとき。"""
+    hz = {h["fact"] for h in brief["lines"]["hazards"]}
+    return _ask_only(brief)["skip_asked"] or any(i in hz for i in picked_ids)
+
+
+def _many_counts(brief):
+    """見送りのまとめを書かない答えでも書く、警戒以上の山が多い日の件数の文(日付つき)。"""
+    out = []
+    for n in brief["hazard_counts"]:
+        if n.get("many"):
+            a = n["all"]
+            tail = f"で、このうち危険は {a['danger']} 座" if a["danger"] else ""
+            out.append(f"{n['label']}は、危険信号が警戒以上の山は {a['total']} 座{tail}です。[{n['id']}]")
+    return out
+
+
 def _joined(fs):
     return f"{fs[0]['name']}と{fs[1]['name']}" if len(fs) == 2 else "・".join(f["name"] for f in fs)
 
@@ -200,6 +229,7 @@ def _draft_named(brief, compact):
     gaps = [g for g in brief["gaps"] if g not in lead_gaps and g["kind"] not in ("no_mountain_above", "visibility_not_view")]      # 視程と展望の文は控えの文に入れない(2026-12-01 返事 6 イ)
     if compact:
         gaps = [g for g in gaps if g["kind"] in ("no_safety_info", "day_not_in_forecast", "star_not_examined")]
+    gaps = _asked_gaps(brief, gaps)
     out = (data_time if stale else []) + [f"{g['text']}[{g['id']}]" for g in lead_gaps]      # 予報の無い山のことを先に
     days, cut = _named_days(brief, compact)
     by_day = [(d, N.facts(brief, d)) for d in days]
@@ -236,12 +266,12 @@ def _draft_named(brief, compact):
     if L.get("hazard_note") and any(h["text"] in x for h in L["hazards"] for x in out):
         out.append(f"{L['hazard_note']['text']}[{L['hazard_note']['id']}]")
     out += [f"{g['text']}[{g['id']}]" for g in gaps]
-    if tail:
-        out += [""] + _tail(brief)
+    if tail:                                               # 足りないもの〜出典は、答えの末尾の 1 つの段落(空行で分けない。2026-12-01 決定 C イ。手本 1 章)
+        out += _tail(brief)
     if L.get("refresh"):
-        out += ["", f"{L['refresh']['text']}[{L['refresh']['id']}]"]
+        out.append(f"{L['refresh']['text']}[{L['refresh']['id']}]")
     if L["attribution"]:
-        out += ["", f"{L['attribution']['text']}[{L['attribution']['id']}]"]
+        out.append(f"{L['attribution']['text']}[{L['attribution']['id']}]")
     if brief.get("stars"):
         out.append(_ln(_star_attr(brief, star_used)))
     out += ["", "[おすすめ] " + (", ".join(f["id"] for f in picks_ + star_used) or "なし")]
@@ -458,25 +488,27 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
         out += [""] + hl_text
     out += _hl_lines(brief, hl_ids)
     out += _star_notes(brief, [s for _, _, s in pairs if s])
-    days = [] if compact or not any(y for _, y, _ in pairs) else _skip_days(brief)[:1]
-    if skips or days:
+    shown_skips = _skips_shown(brief, [y["id"] for _, y, _ in pairs if y])      # 2026-12-01 返事 5 イ
+    days = [] if compact or not any(y for _, y, _ in pairs) or not shown_skips else _skip_days(brief)[:1]
+    many = [] if shown_skips or not any(y for _, y, _ in pairs) else _many_counts(brief)[:1]
+    if skips or days or many:
         out.append("")
     out += skips
     if days:
         out.append("次の山は、今回は見送りとしています。")
     for x, n in days:
         out.append(_ln(x) + (_count_sentence(n) if n else ""))
+    out += many
     out.append("")
     if L.get("hazard_note") and any(h["text"] in x for h in L["hazards"] + (L.get("skips") or []) for x in out):
         out.append(_ln(L["hazard_note"]))
     alone = any(y and not s for _, y, s in pairs)
     gaps = [g for g in brief["gaps"] if g["kind"] != "visibility_not_view" and ((g["kind"] != "star_none_near" or alone) and not compact or g["kind"] in ("no_safety_info", "shelf_unavailable", "day_not_in_forecast", "star_not_examined", "no_star_objects"))]
-    out += [_ln(g) for g in gaps]
+    out += [_ln(g) for g in _asked_gaps(brief, gaps)]
     if not stale and L.get("data_runs"):                   # 調べた座数・モデルの回・モードは、答えの末尾の出典の前(2026-11-29)
-        out += [""] + _tail(brief)
+        out += _tail(brief)                                # 足りないもの〜出典は 1 つの段落(2026-12-01 決定 C イ)
     if L.get("refresh"):
-        out += ["", _ln(L["refresh"])]
-    out.append("")
+        out.append(_ln(L["refresh"]))
     out += [_ln(x) for x in (L["attribution"], _star_attr(brief, [s for _, _, s in pairs if s])) if x]
     ids = [f["id"] for _, y, s in pairs for f in (y, s) if f]
     out += ["", "[おすすめ] " + (", ".join(dict.fromkeys(ids)) or "なし")]
@@ -628,6 +660,8 @@ def _with_nature(text, brief, compact, limit=None):
         pk = next(i for i, r in enumerate(rows) if r.startswith("[おすすめ]"))
         rows = rows[:pk] + tail + [""] + rows[pk:]
     put = ref if ref is not None else (at if at is not None else next(i for i, r in enumerate(rows) if r.startswith(tail[0] if tail else "[おすすめ]")))
+    while put > 0 and rows[put - 1].strip() and not rows[put - 1].startswith("[おすすめ]"):
+        put -= 1                                           # 末尾の 1 つの段落(足りないもの〜出典)を分けないよう、その段落の頭の前に(2026-12-01 決定 C イ)
     if first:                                              # 3-6: 生きものの行から始める(予報が古いときは、その決まった文を最初に置く決まりのまま)
         dt = L.get("data_time")
         top = 1 if brief["shelf"].get("stale") and dt and rows and rows[0].startswith(dt["text"]) else 0
@@ -708,11 +742,14 @@ def _draft_core(brief, compact=False):
             out.append("")                                 # D(2026-11-30 夜): 案の番号の行の続きに置かない(山だけの答えも。返事の反映 2026-12-01)
         out.append(f"{L['lead_time']['text']}[{L['lead_time']['id']}]")
     skip = [f for f in brief["facts"] if not f["main_ok"] and f["named"]][:MAX_NAMED_SKIP]
-    days = _skip_days(brief)[:MAX_SKIP_DAYS]
+    shown_skips = _skips_shown(brief, [f["id"] for f in chosen])      # 見送りのまとめは、聞かれたとき・すすめた山に危険信号があるときだけ(2026-12-01 返事 5 イ)
+    days = _skip_days(brief)[:MAX_SKIP_DAYS] if shown_skips else []
+    many = [] if shown_skips else _many_counts(brief)[:MAX_SKIP_DAYS]      # 警戒以上の山が多い日は、件数の文だけ
     if compact:
-        skip, days = skip[:1], [] if skip else [(x, None) for x, _ in days[:1]]
+        skip, days, many = skip[:1], [] if skip else [(x, None) for x, _ in days[:1]], many[:1]
         gaps = [g for g in gaps if g["kind"] in ("no_safety_info", "shelf_unavailable", "day_not_in_forecast")]
-    if skip or days:
+    gaps = _asked_gaps(brief, gaps)
+    if skip or days or many:
         out.append("")
     said = {i for x, _ in days for i in x["facts"]}      # まとめの文で言う山は、山ごとの危険信号の文を並べない
     for f in skip:
@@ -724,16 +761,17 @@ def _draft_core(brief, compact=False):
         out.append("次の山は、今回は見送りとしています。")
     for x, n in days:
         out.append(f"{x['text']}[{x['id']}]" + (_count_sentence(n) if n else ""))
+    out += many
     out.append("")
     if L.get("hazard_note") and any(h["text"] in x for h in L["hazards"] + (L.get("skips") or []) for x in out):      # 危険信号の注記(位置は verify も置き直す)
         out.append(f"{L['hazard_note']['text']}[{L['hazard_note']['id']}]")
     for g in gaps:
         out.append(f"{g['text']}[{g['id']}]")
-    if tail:
-        out += [""] + _tail(brief)
+    if tail:                                               # 足りないもの〜出典は、答えの末尾の 1 つの段落(空行で分けない。2026-12-01 決定 C イ。手本 1 章)
+        out += _tail(brief)
     if L.get("refresh"):
-        out += ["", f"{L['refresh']['text']}[{L['refresh']['id']}]"]
+        out.append(f"{L['refresh']['text']}[{L['refresh']['id']}]")
     if L["attribution"]:
-        out += ["", f"{L['attribution']['text']}[{L['attribution']['id']}]"]
+        out.append(f"{L['attribution']['text']}[{L['attribution']['id']}]")
     out += ["", "[おすすめ] " + (", ".join(f["id"] for f in chosen) or "なし")]
     return NL.join(out) + NL

@@ -84,7 +84,7 @@ class Frames(unittest.TestCase):
         def both(d):
             synthetic([("m027", 100.0, {"wind": "警戒"}, 12.0), ("m029", 99.0, {"wind": "警戒"}, 12.0)])(d)
             synthetic([("m001", 80.0, {"wind": "危険"}, 20.0)], day="2026-10-18")(d)
-        doc = build(base_with_shelf(self, edit=both))
+        doc = build(base_with_shelf(self, edit=both), question="今週末は見送ったほうがいい山はある?")      # 見送りのまとめは、見送りを聞かれたときだけ(2026-12-01 返事 5 イ)
         r = V.check(F.draft(doc), doc)
         self.assertTrue(r["ok"], r["errors"])
         t = r["final"]

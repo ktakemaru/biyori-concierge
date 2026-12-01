@@ -168,7 +168,13 @@ class NotePosition(Base):
             self.assertEqual(lines.count(note), 1)
             i = lines.index(note)
             self.assertEqual((lines[i - 1], lines[i + 1]), ("", ""))            # 前後が空行(段落 1 つ。段階 3 の前の準備 3.1)
-            self.assertIn(lines[i + 2], [g["text"] for g in self.doc["gaps"]])
+            L = self.doc["lines"]
+            from concierge.verify import TAIL_NOTE_KEYS
+            tail = [g["text"] for g in self.doc["gaps"]] + [L[k]["text"] for k in TAIL_NOTE_KEYS if isinstance(L.get(k), dict)]
+            rest = [x for x in lines[i + 1:] if x.strip()]
+            self.assertTrue(rest)
+            self.assertEqual([x for x in rest if x not in tail], [])     # 注記のあとは末尾の段落(足りないもの・座数・モデルの回・出典)だけ。答えの途中に入れない(2026-12-01 夜の返事 5)
+            self.assertIn(lines[i + 2], tail)
             self.assertTrue(all(lines.index(h["text"]) < i for h in self.doc["lines"]["hazards"] if h["text"] in lines))
 
     def test_last_pick_has_no_hazard_and_no_skip(self):              # 利用者の試しの形(高尾山の下に注記が付いた)
@@ -180,7 +186,7 @@ class NotePosition(Base):
         self.check_position()
 
     def test_only_skip(self):
-        self.build(sat_rows()[:6])
+        self.build(sat_rows()[:6], question="今週末は見送ったほうがいい山はある?")      # 見送りのまとめは、見送りを聞かれたときだけ(2026-12-01 返事 5 イ)
         self.check_position()
 
 
