@@ -96,7 +96,7 @@
 
 種類(強風・低体温症・雷)ごとの数は持たない。
 
-`many`(2026-12-01 返事 5 イ): 警戒以上の山 `all.total` が、調べた座数(`ask_only.examined`)の `concierge.brief.ask_only.many_hazard_ratio`(`config.yaml`。仮の値 0.5)以上の日は `true`。見送りのまとめを書かない答えでも、この日の件数の文だけは日付を付けて書く。
+`many`(2026-12-01 返事 5 イ): 警戒以上の山 `all.total` が、調べた座数(`ask_only.examined`)の `concierge.brief.ask_only.many_hazard_ratio`(`config.yaml`。仮の値 0.5)以上の日は `true`。見送りのまとめを書かない答えでも、山を書く答えなら、この日の件数の文だけは日付を付けて書く(山を書かない答えに `[N…]` を書くと、山の決まった文が要る答えとして `line_missing` で止まるため)。
 
 ## 聞かれたときだけ出す決まった文(`ask_only`。2026-12-01 返事 5 イ)
 
