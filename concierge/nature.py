@@ -72,11 +72,10 @@ NOT_IN_TABLE = "は出発地の表にありません"                           
 def origin_arg(org, c):
     """イキモノビヨリに --origin で渡す出発地の名前(2026-12-01。提案 I4)→ (名前 or None, 渡さない理由 or None)。
     コンシェルの出発地がイキモノビヨリの既定(横浜)と同じなら渡さない(今までと同じ呼び方・同じ資料)。
-    座標で渡された出発地(「35.68,139.77」)は、イキモノビヨリが名前しか受けないので渡さない(理由 coords)。"""
+    座標で渡された出発地(「35.68,139.77」)も、その名前(緯度,経度)のまま渡す(2026-12-01 返事 9 イ。イキモノビヨリが「緯度,経度」を受ける)。
+    座標を受けない版のイキモノビヨリは「表にありません」で終了コード 2 を返すので、fetch が今までの呼び方に戻す(理由 not_in_table)。"""
     if org is None or org["name"] == c["concierge"]["nature"]["ikimono_default_origin"]:
         return None, None
-    if org.get("source") == "argument":
-        return None, "coords"
     return org["name"], None
 
 
@@ -428,7 +427,7 @@ def select(nat, keys, target_days, org, c, B):
                if nat.get("origin_call") else {}),
             "origin": ib.get("origin"), "periods": (ib.get("dates") or {}).get("periods"), "subjects": want,
             "refresh": {k: (ib.get("auto_refresh") or {}).get(k) for k in ("requests", "refused", "elapsed_s")} if ib.get("auto_refresh") else None,
-            "missing": list(ib.get("missing") or []), "excluded": excluded, "pool": pool, "known_names": sorted(set(known), key=len, reverse=True),
+            "missing": list(ib.get("missing") or []), "excluded": excluded, "pool": pool, "known_names": sorted(set(known), key=lambda n: (-len(n), n)),      # 長い順 → 名前の順(実行ごとに並びが変わらない。2026-12-01 返事 8 イ)
             "facts": [], "cards": [], "flowers": [], "days": [d.isoformat() for d in days], "_cards": ib.get("cards") or [],
             "_nc": nc}, gaps
 

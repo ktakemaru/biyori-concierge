@@ -88,11 +88,18 @@ class Fetch(unittest.TestCase):
         self.assertEqual((r["brief"], r["problem"]), (None, "exit_2"))
         self.assertEqual(r["origin_call"]["path"], "argument")
 
-    def test_coordinates_are_not_passed(self):
+    def test_coordinates_are_passed(self):                                          # 2026-12-01 返事 9 イ(前は渡さず reason: coords)
         run = _Run()
         r = self.fetch(run, "35.68,139.77")
-        self.assertNotIn("--origin", run.calls[0])
-        self.assertEqual(r["origin_call"], {"origin": "35.68,139.77", "path": "question_only", "reason": "coords"})
+        self.assertEqual(run.calls[0][-2:], ["--origin", "35.68,139.77"])
+        self.assertEqual(r["origin_call"], {"origin": "35.68,139.77", "path": "argument", "reason": None})
+
+    def test_coordinates_with_an_old_version_fall_back(self):                       # 座標を受けない版は「表にありません」→ 今までの呼び方
+        run = _Run((2, "出発地「35.68,139.77」は出発地の表にありません(横浜・東京・…)\n"), (0, ""))
+        r = self.fetch(run, "35.68,139.77")
+        briefs = [a for a in run.calls if "brief" in a]
+        self.assertEqual((len(briefs), "--origin" in briefs[1]), (2, False))
+        self.assertEqual(r["origin_call"], {"origin": "35.68,139.77", "path": "question_only", "reason": "not_in_table"})
 
     def test_no_refresh_is_never_added(self):
         for org in (None, {"name": "東京", "lat": 35.681, "lon": 139.767, "source": "config"}):

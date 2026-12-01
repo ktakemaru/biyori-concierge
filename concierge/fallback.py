@@ -105,6 +105,33 @@ def _count_sentence(n):
     return f"この日は、危険信号が警戒以上の山は {a['total']} 座{tail}です。[{n['id']}]"
 
 
+def _ask_only(brief):
+    """聞かれたときだけ出す決まった文の印(2026-12-01 返事 5 イ)。前の形の資料(印が無い)は今までどおり全部出す。"""
+    return brief.get("ask_only") or {"skip_asked": True, "safety_asked": True}
+
+
+def _asked_gaps(brief, gaps):
+    """「山の難しさ・必要な装備…判断できません」(no_safety_info)は、難しさ・装備を聞かれた質問だけ。"""
+    return [g for g in gaps if g["kind"] != "no_safety_info" or _ask_only(brief)["safety_asked"]]
+
+
+def _skips_shown(brief, picked_ids):
+    """見送りのまとめと件数の文を書くか: 見送り・危険を聞かれた質問か、すすめた山に危険信号があるとき。"""
+    hz = {h["fact"] for h in brief["lines"]["hazards"]}
+    return _ask_only(brief)["skip_asked"] or any(i in hz for i in picked_ids)
+
+
+def _many_counts(brief):
+    """見送りのまとめを書かない答えでも書く、警戒以上の山が多い日の件数の文(日付つき)。"""
+    out = []
+    for n in brief["hazard_counts"]:
+        if n.get("many"):
+            a = n["all"]
+            tail = f"で、このうち危険は {a['danger']} 座" if a["danger"] else ""
+            out.append(f"{n['label']}は、危険信号が警戒以上の山は {a['total']} 座{tail}です。[{n['id']}]")
+    return out
+
+
 def _joined(fs):
     return f"{fs[0]['name']}と{fs[1]['name']}" if len(fs) == 2 else "・".join(f["name"] for f in fs)
 
@@ -200,6 +227,7 @@ def _draft_named(brief, compact):
     gaps = [g for g in brief["gaps"] if g not in lead_gaps and g["kind"] not in ("no_mountain_above", "visibility_not_view")]      # 視程と展望の文は控えの文に入れない(2026-12-01 返事 6 イ)
     if compact:
         gaps = [g for g in gaps if g["kind"] in ("no_safety_info", "day_not_in_forecast", "star_not_examined")]
+    gaps = _asked_gaps(brief, gaps)
     out = (data_time if stale else []) + [f"{g['text']}[{g['id']}]" for g in lead_gaps]      # 予報の無い山のことを先に
     days, cut = _named_days(brief, compact)
     by_day = [(d, N.facts(brief, d)) for d in days]
@@ -458,20 +486,23 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
         out += [""] + hl_text
     out += _hl_lines(brief, hl_ids)
     out += _star_notes(brief, [s for _, _, s in pairs if s])
-    days = [] if compact or not any(y for _, y, _ in pairs) else _skip_days(brief)[:1]
-    if skips or days:
+    shown_skips = _skips_shown(brief, [y["id"] for _, y, _ in pairs if y])      # 2026-12-01 返事 5 イ
+    days = [] if compact or not any(y for _, y, _ in pairs) or not shown_skips else _skip_days(brief)[:1]
+    many = [] if shown_skips or not any(y for _, y, _ in pairs) else _many_counts(brief)[:1]
+    if skips or days or many:
         out.append("")
     out += skips
     if days:
         out.append("次の山は、今回は見送りとしています。")
     for x, n in days:
         out.append(_ln(x) + (_count_sentence(n) if n else ""))
+    out += many
     out.append("")
     if L.get("hazard_note") and any(h["text"] in x for h in L["hazards"] + (L.get("skips") or []) for x in out):
         out.append(_ln(L["hazard_note"]))
     alone = any(y and not s for _, y, s in pairs)
     gaps = [g for g in brief["gaps"] if g["kind"] != "visibility_not_view" and ((g["kind"] != "star_none_near" or alone) and not compact or g["kind"] in ("no_safety_info", "shelf_unavailable", "day_not_in_forecast", "star_not_examined", "no_star_objects"))]
-    out += [_ln(g) for g in gaps]
+    out += [_ln(g) for g in _asked_gaps(brief, gaps)]
     if not stale and L.get("data_runs"):                   # 調べた座数・モデルの回・モードは、答えの末尾の出典の前(2026-11-29)
         out += _tail(brief)                                # 足りないもの〜出典は 1 つの段落(2026-12-01 決定 C イ)
     if L.get("refresh"):
@@ -709,11 +740,14 @@ def _draft_core(brief, compact=False):
             out.append("")                                 # D(2026-11-30 夜): 案の番号の行の続きに置かない(山だけの答えも。返事の反映 2026-12-01)
         out.append(f"{L['lead_time']['text']}[{L['lead_time']['id']}]")
     skip = [f for f in brief["facts"] if not f["main_ok"] and f["named"]][:MAX_NAMED_SKIP]
-    days = _skip_days(brief)[:MAX_SKIP_DAYS]
+    shown_skips = _skips_shown(brief, [f["id"] for f in chosen])      # 見送りのまとめは、聞かれたとき・すすめた山に危険信号があるときだけ(2026-12-01 返事 5 イ)
+    days = _skip_days(brief)[:MAX_SKIP_DAYS] if shown_skips else []
+    many = [] if shown_skips else _many_counts(brief)[:MAX_SKIP_DAYS]      # 警戒以上の山が多い日は、件数の文だけ
     if compact:
-        skip, days = skip[:1], [] if skip else [(x, None) for x, _ in days[:1]]
+        skip, days, many = skip[:1], [] if skip else [(x, None) for x, _ in days[:1]], many[:1]
         gaps = [g for g in gaps if g["kind"] in ("no_safety_info", "shelf_unavailable", "day_not_in_forecast")]
-    if skip or days:
+    gaps = _asked_gaps(brief, gaps)
+    if skip or days or many:
         out.append("")
     said = {i for x, _ in days for i in x["facts"]}      # まとめの文で言う山は、山ごとの危険信号の文を並べない
     for f in skip:
@@ -725,6 +759,7 @@ def _draft_core(brief, compact=False):
         out.append("次の山は、今回は見送りとしています。")
     for x, n in days:
         out.append(f"{x['text']}[{x['id']}]" + (_count_sentence(n) if n else ""))
+    out += many
     out.append("")
     if L.get("hazard_note") and any(h["text"] in x for h in L["hazards"] + (L.get("skips") or []) for x in out):      # 危険信号の注記(位置は verify も置き直す)
         out.append(f"{L['hazard_note']['text']}[{L['hazard_note']['id']}]")

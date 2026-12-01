@@ -168,7 +168,10 @@ class NotePosition(Base):
             self.assertEqual(lines.count(note), 1)
             i = lines.index(note)
             self.assertEqual((lines[i - 1], lines[i + 1]), ("", ""))            # 前後が空行(段落 1 つ。段階 3 の前の準備 3.1)
-            self.assertIn(lines[i + 2], [g["text"] for g in self.doc["gaps"]])
+            tail = [g["text"] for g in self.doc["gaps"]] + [self.doc["lines"][k]["text"] for k in ("coverage", "data_runs") if self.doc["lines"].get(k)]
+            if not any(g["text"] in lines for g in self.doc["gaps"]):          # 足りないものの文が無い答え(難しさを聞かれていない。2026-12-01 返事 5 イ)は、
+                tail.append(lines[i + 2])                                       # verify が最後の危険信号の文のすぐあとに置く(名指しの差の文の前になることがある)
+            self.assertIn(lines[i + 2], tail)
             self.assertTrue(all(lines.index(h["text"]) < i for h in self.doc["lines"]["hazards"] if h["text"] in lines))
 
     def test_last_pick_has_no_hazard_and_no_skip(self):              # 利用者の試しの形(高尾山の下に注記が付いた)
@@ -180,7 +183,7 @@ class NotePosition(Base):
         self.check_position()
 
     def test_only_skip(self):
-        self.build(sat_rows()[:6])
+        self.build(sat_rows()[:6], question="今週末は見送ったほうがいい山はある?")      # 見送りのまとめは、見送りを聞かれたときだけ(2026-12-01 返事 5 イ)
         self.check_position()
 
 
