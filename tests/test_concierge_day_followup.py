@@ -91,6 +91,26 @@ class FallbackAskOnly(unittest.TestCase):
         self.assertIn(doc["lines"]["skips"][0]["text"], final)
         self.assertIn(doc["lines"]["hazard_note"]["text"], final)
 
+    def test_note_heads_the_tail_paragraph_without_gaps(self):
+        """2026-12-01 夜の返事 5: 足りないものの文が 1 つも無い答えでは、注記は末尾の段落(座数・モデルの回・出典)の先頭。答えの途中に入れない。"""
+        from concierge.verify import TAIL_NOTE_KEYS
+        doc = build(base_with_shelf(self, edit=_hazards("m002", "m003")), question=SKIP_Q)
+        L = doc["lines"]
+        y = next(f for f in doc["facts"] if f["main_ok"])
+        draft = "\n".join([f"あります。土曜の八ヶ岳(赤岳)と横岳は、見送るのがよさそうです。[{L['skips'][0]['facts'][0]}][{L['skips'][0]['facts'][1]}]",
+                           F._ln(L["data_time"]), "", F._ln(L["skips"][0]), "",
+                           f"行くなら、{y['label']}の{y['name']}が候補です。[{y['id']}]", "",
+                           F._ln(L["coverage"]), F._ln(L["attribution"]), "", f"[おすすめ] {y['id']}"]) + "\n"
+        r = V.check(draft, doc)
+        self.assertTrue(r["ok"], r["errors"])
+        rows = r["final"].split("\n")
+        i = rows.index(L["hazard_note"]["text"])
+        tail = [L[k]["text"] for k in TAIL_NOTE_KEYS if isinstance(L.get(k), dict)]
+        self.assertLess(r["final"].index("行くなら"), r["final"].index(L["hazard_note"]["text"]))      # 「行くなら」の前に入れない
+        self.assertEqual((rows[i - 1], rows[i + 1]), ("", ""))
+        self.assertEqual([x for x in rows[i + 1:] if x.strip() and x not in tail], [])
+        self.assertEqual(rows[i + 2], L["coverage"]["text"])
+
     def test_recommended_mountain_with_a_hazard_keeps_the_summary(self):
         doc = build(base_with_shelf(self, edit=_hazards("m002", "m003")))
         hz = {h["fact"] for h in doc["lines"]["hazards"]}

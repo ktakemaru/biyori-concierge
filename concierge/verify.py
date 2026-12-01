@@ -1173,10 +1173,17 @@ def _check_line_layout(X, body, mre, errs):
                              "決まった文はそのまま 1 行に写し、ほかの文(案・名所・星など)は行を改めて書く(別の日の提案は番号の付いた案にする)"))
 
 
+# 末尾の段落(根拠と注意の段)の決まった文。足りないものの文が 1 つも無い答えでは、注記をこの中でいちばん前の文の行の前に置く(2026-12-01 夜の返事 5)
+TAIL_NOTE_KEYS = ("coverage", "data_runs", "star_data_time", "star_mode", "refresh", "attribution", "star_attribution", "star_attribution_plain",
+                  "nature_attribution")
+
+
 def place_note(body, X, mre, exempt_re):
     """危険信号の注記(lines.hazard_note)を正しい位置に 1 回だけ置き直した本文(印つき)を返す。ほかの文の順番・中身は変えない。
-    位置: 最後の危険信号の決まった文(山ごと・見送りのまとめ)・件数の文([N…])のあと。そのあとに足りないものの文があれば、その前
-    (なければ、その段落の終わり。出典の文があればその前)。前後を空行で分けて 1 つの段落にする。危険信号の決まった文がなければ、注記を出さない。"""
+    位置: 最後の危険信号の決まった文(山ごと・見送りのまとめ)・件数の文([N…])のあと。そのあとに足りないものの文があれば、その前。
+    足りないものの文が無ければ、そのあとの末尾の段落の決まった文(座数・モデルの回・モード・新しくする方法・出典)のうち、いちばん前の文の行の前
+    (答えの途中には入れない。2026-12-01 夜の返事 5)。それも無ければ、その段落の終わり(出典の文があればその前)。
+    前後を空行で分けて 1 つの段落にする。危険信号の決まった文がなければ、注記を出さない。"""
     L, note = X.b["lines"], X.b["lines"].get("hazard_note")
     if not note:
         return body
@@ -1200,9 +1207,14 @@ def place_note(body, X, mre, exempt_re):
         head = out.rfind(NL, 0, gap) + 1
         pos = max(anchor, gap if LIST_HEAD.sub("", out[head:gap]) else head)      # 行の途中の文なら、そこで段落を分ける
     else:
-        pos = re.compile(r"\n[ \t　]*\n|\Z").search(out, anchor).start()
-        src = out.find(L["attribution"]["text"], anchor) if L["attribution"] else -1
-        pos = src if 0 <= src < pos else pos
+        tail = [out.find(x["text"], anchor) for x in (L.get(k) for k in TAIL_NOTE_KEYS) if isinstance(x, dict) and x.get("text")]
+        tail = [t for t in tail if t >= 0]
+        if tail:                                               # 足りないものの文が無い答え: 末尾の段落(根拠と注意の段)の先頭の行の前(2026-12-01 夜の返事 5)
+            pos = out.rfind(NL, 0, min(tail)) + 1
+        else:
+            pos = re.compile(r"\n[ \t　]*\n|\Z").search(out, anchor).start()
+            src = out.find(L["attribution"]["text"], anchor) if L["attribution"] else -1
+            pos = src if 0 <= src < pos else pos
     before, after = out[:pos].rstrip(), out[pos:].lstrip(" \t　" + NL)
     return before + NL + NL + f"{note['text']}[{note['id']}]" + (NL + NL + after if after else "")
 
