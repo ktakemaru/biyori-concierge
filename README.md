@@ -42,6 +42,7 @@ python -X utf8 -m concierge verify <下書きのファイル> --brief <資料の
 - Claude Code では、`verify` を通さない答え・`verify` の文に足し引きした答えを Stop フックで止めます(`docs/stop-hook.md`。切るときは環境変数 `BIYORI_CONCIERGE_STOP_HOOK=off`)。
 - 長い作業の前の予告の決まり(4 つのビヨリ共通の正本)は `docs/wait-notice.md`、コンシェルの実測の表は `AGENTS.md` §6。
 - 資料の形は `schemas/biyori-brief.schema.json`、予報の値の名前と出典は `docs/brief-fields.md`、検査の一覧は `docs/answer-checks.md`、書き方の手本は `docs/answer-voice.md`、日付の規則は `docs/dates.md`、試験問題は `docs/qa.md`。
+- 4 つのビヨリに共通の開発方針(利用者が決めた 6 つ)は `docs/series-principles.md`。
 
 棚の形式は `schemas/biyori-shelf.schema.json`(manifest)ほか。対応表は `docs/yamabiyori-mapping.md`。
 
