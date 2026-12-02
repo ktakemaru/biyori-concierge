@@ -7,7 +7,7 @@
   "required": ["schema", "slot", "trigger", "started_at", "finished_at", "concierge_commit", "model_runs", "agents"],
   "properties": {
     "schema": {"const": "biyori-shelf/1"},
-    "slot": {"enum": ["morning", "evening"], "description": "実行を始めた日本時間が午前なら morning、午後なら evening"},
+    "slot": {"enum": ["morning", "evening"], "description": "定期実行の回は、どの予定の回か(cron の時刻を日本時間にして午前なら morning、午後なら evening。遅れて動いても予定の回のまま)。手動の回は、実行を始めた日本時間が午前なら morning、午後なら evening"},
     "trigger": {"enum": ["schedule", "workflow_dispatch"]},
     "started_at": {"$ref": "#/$defs/dt"},
     "finished_at": {"$ref": "#/$defs/dt"},
