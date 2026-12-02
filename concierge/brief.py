@@ -931,6 +931,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         doc["rules"].append(OUTSIDE_PLANS_RULE)
     h = hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]
     doc["id"] = f"b{now.astimezone(JST).strftime('%Y%m%d-%H%M%S')}-{h}"
+    doc["generator"] = generator_info(now)                                    # 2026-12-03: 資料を作った版。id の計算には入れない(いちばんあと)
     errs = brief_schema_errors(doc)
     if errs:
         raise RuntimeError("資料がスキーマに合わない(コードの不具合): " + "; ".join(errs[:5]))
@@ -959,11 +960,63 @@ def load(bid, base):
 
 
 # ---- 人が読む Markdown ----
+def _test_clock():
+    """テストの中か(BIYORI_UNDER_TEST=1、またはテストの共通部品 tests/helpers.py だけが立てる BIYORI_CONCIERGE_TEST_CLOCK=1)。
+    このときの generator は git を呼ばず、generated_at を now にする(同じ質問・同じ now の資料が同じになる)。"""
+    import os
+    return os.environ.get("BIYORI_UNDER_TEST") == "1" or os.environ.get("BIYORI_CONCIERGE_TEST_CLOCK") == "1"
+
+
+def _git_state(run=None):
+    """→ (commit 40 桁 か None, 追跡中のファイルに未 commit の変更があるか か None)。このリポジトリ(.git があり、その直下にこのパッケージがあるとき)だけを見る。
+    git の無い置き場・読めないときは落ちずに (None, None)。テストの中(_test_clock)では run を渡したときだけ git を呼ぶ。"""
+    import os
+    import re
+    import subprocess
+    if run is None:
+        if _test_clock():
+            return None, None
+        run = subprocess.run
+    pkg = Path(__file__).resolve().parent
+    timeout = config()["concierge"]["brief"].get("generator_git_timeout_s") or 5
+
+    def git(*args):
+        try:
+            p = run(["git", "-C", str(pkg), "--no-optional-locks", *args], capture_output=True, text=True, encoding="utf-8", timeout=timeout)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+        return p.stdout if getattr(p, "returncode", 1) == 0 and isinstance(p.stdout, str) else None
+    top = (git("rev-parse", "--show-toplevel") or "").strip()
+    try:
+        own = bool(top) and (Path(top).resolve() / pkg.name) == pkg
+    except (OSError, ValueError):
+        own = False
+    if not own:
+        return None, None
+    head = (git("rev-parse", "HEAD") or "").strip()
+    commit = head if re.fullmatch(r"[0-9a-f]{40}", head) else None
+    st = git("status", "--porcelain", "--untracked-files=no")
+    return commit, (None if st is None else bool(st.strip()))
+
+
+def generator_info(now, run=None):
+    """資料を作った版(2026-12-03): {name, version, commit, dirty, generated_at}。形はイキモノビヨリの資料の generator と同じ。
+    generated_at は実際に作った時刻(パソコンの時計)。テストの中(_test_clock)では now(同じ質問・同じ now の資料が同じになるように)。"""
+    from datetime import datetime as _dt
+    from . import __version__
+    commit, dirty = _git_state(run)
+    t = now if _test_clock() else _dt.now(JST)
+    return {"name": "biyori-concierge", "version": __version__, "commit": commit, "dirty": dirty, "generated_at": iso(t)}
+
+
 def render_md(b):
     out = [f"# 資料 {b['id']}", "", "## 質問", "", f"> {b['question']}", "",
            f"- 今: {b['now']} / 対象の日: {'・'.join(d['label'] for d in b['when']['days'])}({b['when']['spec']})"
            + (f"。{b['when']['cutoff']} を過ぎたので今日は外した(星は今夜 {b['when']['tonight']['label']}の夜も見る)" if b["when"].get("tonight") else ""),
            f"- 出発地: {b['origin']['name']}(直線距離の基準)"]
+    if b.get("generator"):                     # 2026-12-03: 作った版(記録だけ。答えに書かない)
+        g = b["generator"]
+        out.append(f"- 作った版(答えに書かない): {g['name']} {g['version']}(commit {(g.get('commit') or '不明')[:7]}{'・未 commit の変更あり' if g.get('dirty') else ''}・{g['generated_at']})")
     if b.get("ask_only"):
         ao = b["ask_only"]
         out.append(f"- 聞かれたこと(決まった文の出し方): 見送り・危険 {'あり' if ao['skip_asked'] else 'なし'} / 山の難しさ・装備 {'あり' if ao['safety_asked'] else 'なし'}"

@@ -170,7 +170,20 @@
       }
     },
     "rules": {"type": "array", "items": {"type": "string"}},
-    "limits": {"type": "object", "required": ["max_chars", "reliable_up_to_days"]}
+    "limits": {"type": "object", "required": ["max_chars", "reliable_up_to_days"]},
+    "generator": {
+      "description": "資料を作った版(2026-12-03 に追加。項目の追加なので版は /1 のまま)。形はイキモノビヨリの資料の generator と同じ。資料の id の計算には入れない。照合(verify)は見ない(答えに書かない)",
+      "type": "object",
+      "required": ["name", "version", "commit", "dirty", "generated_at"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"const": "biyori-concierge"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+"},
+        "commit": {"description": "このリポジトリの commit(40 桁)。git が無い・読めない・テストの中は null", "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+        "dirty": {"description": "追跡中のファイルに未 commit の変更があるか。分からなければ null", "type": ["boolean", "null"]},
+        "generated_at": {"description": "実際に作った時刻(パソコンの時計)。now とは別(テストの中は now)", "$ref": "#/$defs/datetime_offset"}
+      }
+    }
   },
   "$defs": {
     "datetime_offset": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})$"},
