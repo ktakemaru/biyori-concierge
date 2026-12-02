@@ -61,6 +61,8 @@ concierge:
       coarse_step_km: 5
     # 山の予報で答える興味の語(schemas/biyori-vocabulary.yaml の note が yamabiyori の語)。ほかの語は「足りないもの」に入る。
     mountain_interests: [hiking, mountains, clear_sky_summit, landscape_photo]
+    # 資料の generator(2026-12-03): commit を読む git の待ち時間の上限(秒)。仮の値(出典はない。イキモノビヨリの concierge_fields.git.timeout_s と同じ考え)
+    generator_git_timeout_s: 5
   stars:
     # 夜ごとに資料へ入れる、条件を通った星の地点の数(この枠と別に、主役にできる山の近くの地点も入る)。仮置き。
     # 並びは 主軸の地点を先 → ホシビヨリの順位(候補の夜だけにある rank)→ その夜の中の順位(night_rank。新しい出力だけ。rank の無い地点に効く)

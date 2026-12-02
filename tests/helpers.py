@@ -10,6 +10,8 @@ from pathlib import Path
 
 import nonet  # noqa: F401  (ソケット禁止)
 
+os.environ["BIYORI_CONCIERGE_TEST_CLOCK"] = "1"     # 2026-12-03: 資料の generator を、git を呼ばず generated_at = now にする(concierge/brief.py の _test_clock)
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))

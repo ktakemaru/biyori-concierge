@@ -188,3 +188,16 @@
 | 星の見どころ(答えですすめる地点。返事の反映2 2026-11-29) | 資料の時刻は上のまま(資料の全部の地点の幅)。答えでは、すすめる星の地点の晴れ間の中だけを書く。資料の Markdown の見どころに、その夜の地点ごとに時刻が変わるとき「すすめる星の地点が [S…] のとき: 夜半の [H…] 土星は 22:00〜22:46 …」(変わり方が同じ地点はまとめる。晴れ間の外になる対象は「書かない(晴れ間の外)」)を出す。照らすのは `verify`(`docs/answer-checks.md`)。JSON は変えていない |
 | 星の地点の短い名前(Markdown だけ。返事の反映2 2026-11-29) | 地点の事実に「2 回目からの短い名前: 丹沢湖」(市町村を外した名前)。名前が出力の地点の中で 1 つだけ・`verify.yaml` の `stars.bare_name_min` 以上・`bare_name_ok` でない・山の名前の形と重ならない地点だけ(`concierge/stars.py` の `short_names()`)。JSON は変えていない |
 | 資料の Markdown の行き方 | 棚の `access` が「ロープウェイ/ゴンドラ」の山は「ケーブルカー・ロープウェイ等あり」と出す(ヤマビヨリの表示と同じ。棚の値・`facts[].access` は変えない) |
+
+## 資料を作った版(`generator`。2026-12-03)
+
+| 項目 | 中身 |
+|---|---|
+| `generator.name` | `biyori-concierge` |
+| `generator.version` | コンシェルの版(`concierge/__init__.py` の `__version__`) |
+| `generator.commit`・`generator.dirty` | このリポジトリの commit(40 桁)と、追跡中のファイルに未 commit の変更があるか。git の無い置き場・読めないとき・テストの中は `null` |
+| `generator.generated_at` | 実際に作った時刻(パソコンの時計。`now` とは別。テストの中は `now`) |
+
+- 形はイキモノビヨリの資料の `generator`(`ikimonobiyori/schemas/guide-brief.schema.json`)と同じ(ホシビヨリの出力は同じ 4 つの値 `version`・`commit`・`dirty`・`generated_at` を最上位に持つ)。
+- 資料のいちばんあとに置き、資料の id の計算には入れない(同じ質問・同じ `now`・同じ棚なら同じ id)。項目を足すだけなので、資料の版は `biyori-brief/1` のまま(スキーマの互換性規則)。
+- 資料の Markdown の先頭に「作った版(答えに書かない)」の 1 行。照合(`verify`)は見ない。答えに版を書かない。
