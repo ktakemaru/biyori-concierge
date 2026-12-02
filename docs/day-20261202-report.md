@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | ikimonobiyori | main | `dc06efd` Merge pull request #85 from ktakemaru/release/0.4.0 | なし | `dc06efd` |
 | biyori-concierge | main | `9734f77` Merge pull request #18 from ktakemaru/fix/day-followup | なし | `9734f77` |
-| hoshibiyori | **feature/fumotoppara-sky-guide**(指示書の前提に無いブランチ) | `cc1b139`(件名は省いた)| なし | `89f673d` |
+| hoshibiyori | **(手元の作業用のブランチ)**(指示書の前提に無いブランチ) | `cc1b139`(件名は省いた)| なし | `89f673d` |
 | yamabiyori | experiment/panorama-adhoc-point(前提どおり) | `f02eefb`(件名は省いた)| なし | `6d374e1` |
 | yamabiyori-backtest | (fetch だけ) | — | — | `59ef388..a9a3324`(`a9a3324` data: collect 2026-12-01T05:55Z) |
 
@@ -476,7 +476,7 @@
 - `git status --porcelain --untracked-files=no` は 4 つのリポジトリとも空。
 - 第0部で記録したブランチに戻した:
   - イキモノビヨリ `main`(`dc06efd`)
-  - ホシビヨリ `feature/fumotoppara-sky-guide`(`cc1b139`)
+  - ホシビヨリ `(手元の作業用のブランチ)`(`cc1b139`)
   - ヤマビヨリ `experiment/panorama-adhoc-point`(`f02eefb`。`lab/experiment/panorama-adhoc-point` も `f02eefb` のまま)
   - コンシェル: この報告の commit のあとに `main`(`9734f77`)へ戻す
 - 手元の main は 4 つとも変わっていない(origin/main と同じ。`dc06efd`・`9734f77`・`89f673d`・`6d374e1`)。main の reflog に今日の行は無い。push は 1 回もしていない(`origin`・`lab` は変えていない)。
