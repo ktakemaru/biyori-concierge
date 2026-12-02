@@ -148,6 +148,9 @@ class Status(unittest.TestCase):
         self.assertIn("3.0 時間前", text)
         self.assertIn("76 座のうち 3 座", text)
         self.assertIn("ヤマビヨリ 1.9.0", text)
+        from concierge import __version__
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
+        self.assertIn(f"- ビヨリコンシェル {__version__}", text)       # 版を見られる入口(2026-12-02)
         self.assertIn("星: まだありません(段階 3 から)", text)
         self.assertIn("24 時間以上前の古い予報", ST.render(base_with_shelf(self), parse_now("2026-10-16T08:00:00+09:00")))
 
