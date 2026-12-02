@@ -136,6 +136,7 @@ jobs:
         id: run
         env:
           EVENT_NAME: ${{ github.event_name }}
+          BIYORI_SCHEDULE_CRON: ${{ github.event.schedule }}   # 定期実行の回の cron(遅れて動いても予定の回で朝・夕を決める。手動の回は空)
         run: |
           python -X utf8 -m collect run --agents "$AGENTS" --out _out \
             --yamabiyori-checkout _agents/yamabiyori --yamabiyori-python "$PWD/_venvs/yamabiyori/bin/python" \

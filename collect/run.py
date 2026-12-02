@@ -16,6 +16,7 @@
 それ以外は rate_limited で、取り直しの回を始めない(指示書 5.2・D11。2026-11-22)。
 ヤマビヨリが対象の山を全部は取れなかった回(explore.json の fetched < pool_size)は status: incomplete(ok にしない)。
 """
+import os
 import re
 import shutil
 import sys
@@ -39,6 +40,21 @@ REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$")
 def slot_of(t):
     """日本時間の午前 = morning、午後 = evening。"""
     return "morning" if t.astimezone(t.tzinfo).hour < 12 else "evening"
+
+
+# 定期実行の回の cron の文字列(GitHub Actions の github.event.schedule。UTC)。collect.yml が環境変数で渡す(2026-12-03)
+SCHEDULE_ENV = "BIYORI_SCHEDULE_CRON"
+_CRON_RE = re.compile(r"^\s*(\d{1,2})\s+(\d{1,2})\s+\*\s+\*\s+\*\s*$")
+
+
+def slot_of_run(started, trigger, cron=None):
+    """回の印。定期実行の回は、起動した時刻ではなく「どの予定の回か」(cron の時刻を日本時間にした時)で決める
+    (予定 4:27 の朝の回が遅れて 14:02 に動いても morning)。手動の回・cron が無い・知らない形のときは今までどおり起動した時刻(slot_of)。"""
+    if trigger == "schedule" and cron:
+        m = _CRON_RE.match(cron)
+        if m and int(m.group(1)) < 60 and int(m.group(2)) < 24:
+            return "morning" if (int(m.group(2)) + 9) % 24 < 12 else "evening"
+    return slot_of(started)
 
 
 def _fail(reason, **kw):
@@ -338,7 +354,7 @@ def collect(*, agents, out_dir, checkouts, pythons, yama_limit=None, yamabiyori_
                        for a, r in results.items()},
             "metadata": summarize([x for m in meta_results for x in m.records])}
     write_json(out_dir / "logs" / "requests.json", logs)
-    run = {"schema": RUN_SCHEMA, "slot": slot_of(started), "trigger": "schedule" if trigger == "schedule" else "workflow_dispatch",
+    run = {"schema": RUN_SCHEMA, "slot": slot_of_run(started, trigger, os.environ.get(SCHEDULE_ENV)), "trigger": "schedule" if trigger == "schedule" else "workflow_dispatch",
            "started_at": iso(started), "finished_at": iso(finished), "concierge_commit": concierge_commit,
            "model_runs": {m: {k: v for k, v in r.items() if k != "init_before"} for m, r in model_runs.items()},
            "requested_agents": [a for a in AGENTS if a in agents], "yama_limit": yama_limit,
