@@ -2,7 +2,7 @@
 # 実通信が起きるのは次の 2 つだけ:
 #   手動実行(workflow_dispatch): confirm に yes-run-live と入れたとき。
 #   定期実行(schedule)        : 日本時間 4:27 と 16:47(UTC の 19:27 と 7:47)。リポジトリの変数 BIYORI_COLLECT_SCHEDULE が on のときだけ(停止スイッチ)。
-#                                 段階 5 までは on にしない。未設定・他の値なら collect は skipped、publish も動かない。
+#                                 山と星の定期取得は on にしている(利用者の決定 2026-11-25・2026-11-28。取るビヨリは変数 BIYORI_COLLECT_AGENTS)。未設定・他の値なら collect は skipped、publish も動かない。
 # Open-Meteo への通信は、collect ジョブの中で、計測フック(collect/measure/sitecustomize.py)を付けた子プロセスだけが行う。
 #
 # 2 つのジョブに分ける(権限の分離。biyori-hub の fetch-autumn.yml と同じ考え方):

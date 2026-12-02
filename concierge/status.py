@@ -1,4 +1,5 @@
 """status: 棚の写しが「いつ時点か・どの回か・何時間前か・何座のうち何座か・ヤマビヨリの版」を出す。止まらない。"""
+from . import __version__
 from . import shelf as S
 from .common import config
 from .texts import SLOT_JA, coverage_counts, data_time_label, runs_text
@@ -29,6 +30,7 @@ def _stars(base, m, now):
 def render(base, now):
     sh = S.load(base)
     lines = ["# 棚の写しの状態", ""]
+    lines.append(f"- ビヨリコンシェル {__version__}")
     e, m = sh["entry"], sh["manifest"]
     if sh["problem"] in ("no_shelf", "broken_manifest"):
         lines.append(f"- 山: {PROBLEM_JA[sh['problem']]}")
