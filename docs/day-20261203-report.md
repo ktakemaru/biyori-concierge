@@ -273,8 +273,8 @@ main で 12/2 のあとに足した検査は、`ask verify`(照合)の中の `re
 - ブランチ: イキモノビヨリ **main**・コンシェル **main**(第0部で記録したブランチに戻した)。
 - 手元の main: イキモノビヨリ `1af0335`・コンシェル `8e76cb3`(作業の前と同じ)。`origin/main` も同じ(`1af0335`・`8e76cb3`)。push していない。
 - `C:/yamabiyori-backtest`: `git fetch origin` だけ(`origin/main` `5b0cccc`)。手元の main・作業ツリーは変えていない(`git status` 空)。
-- `C:/yamabiyori`・`C:/hoshibiyori`: 書いていない(`git status` は作業前と同じ。ヤマビヨリは空、ホシビヨリは作業前からある追跡外の 3 ファイル〔11/4〜11/15 の日付〕だけ。fetch もしていない)。
-- 本物のデータ置き場: イキモノビヨリ(`%LOCALAPPDATA%\ikimonobiyori`)は、いちばん新しいファイルが 12/3 0:55(作業の前)で、変わっていない。コンシェル(`%LOCALAPPDATA%\biyori-concierge`)は `sync` の取り込み(`shelf/` と `sync.json`)だけ。
+- `C:/yamabiyori`・`C:/hoshibiyori`: 書いていない(`git status` は作業前と同じ。ヤマビヨリは空、ホシビヨリは作業前からある追跡外のファイル 7 つだけ。3 つのリポジトリの作業ツリー〔`.git` の外〕に、作業の開始〔07:30〕より新しいファイルは 0。fetch もしていない)。
+- 本物のデータ置き場: イキモノビヨリ(`%LOCALAPPDATA%\ikimonobiyori`)は、いちばん新しいファイルが 12/3 0:55(作業の前)で、変わっていない。コンシェル(`%LOCALAPPDATA%\biyori-concierge`)は `sync` の取り込み(`shelf/` と `sync.json`)だけ。最後の `sync`(08:38)のあとに変わったファイルは 0(コンシェルの全テストのあとにも確かめた)。
 - 作業の置き場に残した大きなファイル:
 
 | 場所 | 大きさ | 中身 |
