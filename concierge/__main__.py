@@ -1,4 +1,5 @@
-"""python -X utf8 -m concierge <sync|status|brief|verify>(指示書 6.1)。どれも通信しない(sync の git だけ)。"""
+"""python -X utf8 -m concierge <sync|status|brief|verify|point-notice>(指示書 6.1)。どれも通信しない(sync の git だけ。
+brief --point の取り直しだけは、ヤマビヨリの診断モードを 1 回呼ぶ。Open-Meteo への通信はヤマビヨリのもの。2026-12-04)。"""
 import argparse
 import sys
 from pathlib import Path
@@ -20,6 +21,33 @@ def _nature_input(a, now):
     return nature.fetch(a.question, iso(now), c, origin=org)      # 出発地が既定と違えば --origin で渡す(2026-12-01。提案 I4)
 
 
+def _point_args(p):
+    """登録外の場所(2026-12-04。docs/brief-fields.md「登録外の場所」)。座標は質問・会話の値か、答える AI が調べた値を出典つきで渡す(コードは推測しない)。"""
+    p.add_argument("--point", help="登録外の場所「名前,緯度,経度[,標高m]」")
+    p.add_argument("--point-source", help="緯度・経度の出典(URL など)。無ければ「会話で示された値」")
+    p.add_argument("--point-elevation-source", help="標高の出典。無ければ緯度・経度の出典と同じ")
+
+
+def _point_decision(a, base, now):
+    """→ (場所, 何をするか, 読めない理由)。通信しない。"""
+    import json
+    from . import brief, livepoint as LP
+    from .common import config
+    from .shelf import shelf_dir
+    c = config()
+    pt, why = LP.parse_point(a.point, a.point_source, a.point_elevation_source, c)
+    if why:
+        return None, None, why
+    org, _ = brief.resolve_origin(a.origin, c)
+    m = json.loads((shelf_dir(base) / "yamabiyori" / "mountains.json").read_text(encoding="utf-8")) if (shelf_dir(base) / "yamabiyori" / "mountains.json").is_file() else {}
+    ints, other, _ = brief.resolve_interests(a.interest, c)
+    stars_only = not ints and any(k in brief.ST.INTERESTS for k in other)          # 夜空だけを聞かれた: 今回は取り直さない
+    mlist = (m or {}).get("mountains") or []
+    names = LP.star_site_names(base)
+    return pt, {"c": c, "org": org, "mountains": mlist, "stars": names, "stars_only": stars_only,
+                "decision": LP.decide(pt, base, now, c, org, mlist, names, stars_only)}, None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -X utf8 -m concierge")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -37,6 +65,12 @@ def main(argv=None):
     # 生きもの(段階 4): イキモノビヨリを呼ばずに、見本の資料(ask brief の JSON)と花暦の置き場(mNNN-M.json)を読む(テスト・試し用)
     p.add_argument("--ikimono-brief")
     p.add_argument("--ikimono-wildflower-dir")
+    _point_args(p)
+    p = sub.add_parser("point-notice", help="登録外の場所を取り直すときの予告の 1 行を出す(取り直さないときは何も出さない。通信しない)")
+    _point_args(p)
+    p.add_argument("--interest", action="append")
+    p.add_argument("--origin")
+    p.add_argument("--now")
     p = sub.add_parser("verify", help="下書きを資料と照らす")
     p.add_argument("draft")
     p.add_argument("--brief", required=True)
@@ -56,13 +90,40 @@ def main(argv=None):
         from . import status
         sys.stdout.write(status.render(base, parse_now(a.now)))
         return 0
+    if a.cmd == "point-notice":
+        from . import livepoint as LP
+        now = parse_now(a.now)
+        pt, x, why = _point_decision(a, base, now)
+        if why:
+            print(f"場所を読めませんでした: {why}", file=sys.stderr)
+            return 2
+        line = LP.notice(x["decision"], pt, x["c"])
+        if line:
+            print(line)
+        return 0
     if a.cmd == "brief":
         from . import brief
         try:
             now = parse_now(a.now)
-            nature = _nature_input(a, now)
+            point, mountains = None, a.mountain
+            if a.point:
+                from . import livepoint as LP
+                pt, x, why = _point_decision(a, base, now)
+                if why:
+                    raise ValueError(why)
+                act = x["decision"]["action"]
+                if act == "shelf_mountain":                  # 76 座にある山: 取り直さず、今までどおり名指しの山として答える
+                    mountains = list(mountains or []) + [pt["name"]]
+                elif act == "shelf_stars":                   # 星の地点: 取り直さない(今までどおりの資料)
+                    print(f"{pt['name']}は星の地点にあるため、取り直していません。", file=sys.stderr)
+                else:
+                    point = LP.prepare(pt, base, now, x["c"], x["org"], x["mountains"], x["stars"], x["stars_only"])
+                    r = point["result"] or {}
+                    if r.get("elapsed_s") is not None and not r.get("reused"):
+                        print(f"取り直し: {r['elapsed_s']} 秒({r.get('problem') or '成功'})", file=sys.stderr)
+            nature = _nature_input(a, now) if point is None else None
             doc = brief.build(question=a.question, when=a.when, region=a.region, interest=a.interest, origin=a.origin,
-                              mountains=a.mountain, now=now, base=base, nature=nature)
+                              mountains=mountains, now=now, base=base, nature=nature, point=point)
         except ValueError as e:
             print(f"資料を作れませんでした: {e}", file=sys.stderr)
             return 2

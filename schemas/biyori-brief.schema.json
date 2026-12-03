@@ -50,7 +50,7 @@
           "id": {"type": "string", "pattern": "^C\\d+$"},
           "kind": {"enum": ["ridge_wind_min", "nearest"]},
           "fact": {"type": "string", "pattern": "^Y\\d{3}$"},
-          "mountain_id": {"type": "string", "pattern": "^m\\d{3}$"},
+          "mountain_id": {"type": "string", "pattern": "^(m|p)\\d{3}$", "description": "m001〜 はヤマビヨリの 76 座。p001 は登録外の場所(資料に point があるときだけ。2026-12-04)"},
           "among": {"type": "array", "minItems": 2, "items": {"type": "string"}},
           "say": {"type": "array", "minItems": 1, "items": {"type": "string"}}
         }
@@ -173,6 +173,13 @@
     },
     "rules": {"type": "array", "items": {"type": "string"}},
     "limits": {"type": "object", "required": ["max_chars", "reliable_up_to_days"]},
+    "point": {"type": "object", "description": "登録外の場所(棚の 76 座・星の地点に無い場所)をヤマビヨリの診断モードで取り直した記録(brief --point のときだけ。答えに出さない。2026-12-04。docs/brief-fields.md「登録外の場所」)",
+              "required": ["id", "name", "lat", "lon", "elevation_m", "source", "elevation_source", "distance_km", "action", "fetched_at", "reused", "elapsed_s", "problem", "yamabiyori_version", "generated"],
+              "properties": {"id": {"const": "p001"}, "name": {"type": "string", "minLength": 1}, "lat": {"type": "number"}, "lon": {"type": "number"},
+                             "elevation_m": {"type": ["number", "null"]}, "source": {"type": "string", "minLength": 1}, "elevation_source": {"type": ["string", "null"]},
+                             "distance_km": {"type": "number"}, "action": {"enum": ["fetch", "cached", "no_elevation", "out_of_range", "stars_only"]},
+                             "fetched_at": {"type": ["string", "null"]}, "reused": {"type": "boolean"}, "elapsed_s": {"type": ["number", "null"]},
+                             "problem": {"type": ["string", "null"]}, "yamabiyori_version": {"type": ["string", "null"]}, "generated": {"type": ["string", "null"]}}},
     "digest": {"type": "object", "description": "開いた質問(山の語・星の語・config の digest.open_nature_keys の生きものの語があり、名指しの山が無い)のダイジェストの答えに使う事実の id。その質問のときだけ入る。項目は docs/brief-fields.md「ダイジェスト」。2026-12-04 に追加",
       "required": ["best_max", "combo_max", "numbers_per_line", "pick_rule", "heads", "mountains", "stars", "combos", "nature"],
       "properties": {"best_max": {"type": "integer", "minimum": 1}, "combo_max": {"type": "integer", "minimum": 1}, "numbers_per_line": {"type": "integer", "minimum": 0},
@@ -225,7 +232,7 @@
       "properties": {
         "id": {"type": "string", "pattern": "^Y\\d{3}$"},
         "kind": {"const": "mountain_day"},
-        "mountain_id": {"type": "string", "pattern": "^m\\d{3}$"},
+        "mountain_id": {"type": "string", "pattern": "^(m|p)\\d{3}$", "description": "m001〜 はヤマビヨリの 76 座。p001 は登録外の場所(資料に point があるときだけ。2026-12-04)"},
         "score": {"type": "number"},
         "rank": {"type": ["integer", "null"], "minimum": 1, "description": "その日の順位(同点は同じ順位。100 点が 5 座なら 5 座とも 1 位、次は 6 位)。2026-11-24 に意味を変えた(それまでは並び順の番号で、その日の順位は day_rank だった。day_rank はやめた)。並び順は facts の順"},
         "rank_ties": {"type": ["integer", "null"], "minimum": 1, "description": "その順位の山の数(1 なら同点なし)。2026-11-24 に day_rank_ties から改名"},

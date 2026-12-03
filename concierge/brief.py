@@ -25,6 +25,7 @@ from . import dates as D
 from . import shelf as S
 from . import stars as ST
 from . import nature as NT
+from . import livepoint as LP
 from .common import DATA, JST, WEEKDAY_JA, brief_schema_errors, config, dump_json, iso, md_label, parse_iso, read_json, write_text
 from .texts import age_say, coverage_counts, data_time_label, runs_line, runs_text, time_with_age
 
@@ -693,9 +694,11 @@ def _star_far(star, far, c):
     return out
 
 
-def build(*, question, when, region=None, interest=None, origin=None, mountains=None, now, base, nature=None):
+def build(*, question, when, region=None, interest=None, origin=None, mountains=None, now, base, nature=None, point=None):
     """→ 資料の dict(id つき)。nature: イキモノビヨリの資料を読んだもの(concierge.nature の fetch / load_sample の戻り値)。
-    None なら生きものを使わない(段階 3 までと 1 バイトも同じ資料)。生きものの興味の語が無ければ、渡しても使わない。"""
+    None なら生きものを使わない(段階 3 までと 1 バイトも同じ資料)。生きものの興味の語が無ければ、渡しても使わない。
+    point: 登録外の場所(concierge.livepoint.prepare の戻り値。2026-12-04)。渡すと、棚の代わりにその場所だけの「1 座の棚」で、
+    その場所を名指しした答えの資料を作る(星・生きものは使わない)。None なら今までと 1 バイトも同じ資料。"""
     c = config()
     bc = c["concierge"]["brief"]
     W = D.apply_today_cutoff(D.resolve(when, now.astimezone(JST).date()), now, (c["concierge"].get("dates") or {}).get("today_cutoff"))
@@ -704,12 +707,12 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     org, origin_unknown = resolve_origin(origin, c)
     ints, other_ints, unknown_ints = resolve_interests(interest, c)
     asked_nature = NT.keys_of(other_ints)                                     # 聞かれた生きものの語(開いた質問かを決める。2026-12-04)
-    sh = S.load(base)
+    sh = S.load(base) if point is None else LP.virtual_shelf(point, now)            # 登録外の場所: 1 座だけの棚(2026-12-04)
     star_keys = [k for k in other_ints if k in ST.INTERESTS]                  # 星の興味の語(あるときだけ星の棚を読む)
     other_ints = [k for k in other_ints if k not in ST.INTERESTS]
     nat_keys = NT.keys_of(other_ints) if nature is not None else []          # 生きものの興味の語(段階 4。イキモノビヨリを読んだときだけ)
     other_ints = [k for k in other_ints if k not in nat_keys]
-    ssh = S.load_stars(base) if star_keys else None
+    ssh = S.load_stars(base) if star_keys and point is None else None          # 登録外の場所の夜空は、今回は取り直さない
     star = ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys) if ssh and ssh["ok"] else None
     all_by_day, coords = {}, {}                                               # 日ごとの、その日の山の事実の全部(星の近くの山を探す)
     gaps, lines, facts = [], {}, []
@@ -724,7 +727,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
 
     shelf_info = {"available": sh["ok"], "problem": sh["problem"]}
     far, star_far = [], []                       # 山の何日先の文に入れた日 / 星の何日先の文に入れた夜(2026-12-01 返事 12 イ)
-    named_specs = list(dict.fromkeys(mountains or []))
+    named_specs = list(dict.fromkeys(mountains or [])) if point is None else [point["point"]["name"]]
     region_specs = list(dict.fromkeys(region or []))
     if sh["ok"]:
         e, m = sh["entry"], sh["manifest"]
@@ -919,6 +922,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
 
     if sh["ok"] and facts:                        # 視程と展望の違い(2026-12-01 返事 6 イ)。番号を変えないよう、足りないものの最後に置く
         gap("visibility_not_view", VISIBILITY_GAP)
+    if point is not None:                         # 登録外の場所: 決まった文(時点・座標の出典・出典)と足りないものを合わせる
+        LP.adjust(point, lines, gaps, star_keys, org, now, c, gap)
     # id を振る
     for i, f in enumerate(facts, 1):
         f["id"] = f"Y{i:03d}"
@@ -1017,6 +1022,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         doc["rules"] += PLAN_LAYOUT_RULES
     if not star:                                                              # D: 案の外の文の決まり(星の資料は星の決まりの前に入れた)。山だけの資料にも入れる(返事の反映 2026-12-01 決定 2 イ)
         doc["rules"].append(OUTSIDE_PLANS_RULE)
+    if point is not None:
+        doc["point"] = LP.section(point)
     if digest is not None:                                                    # 開いた質問: 答えの形をダイジェストの形に替える(ほかの決まりはそのまま。2026-12-04)
         doc["digest"] = digest
         rr = [r for r in doc["rules"] if not r.startswith(("答えの形:", "星の答えの形:"))]
