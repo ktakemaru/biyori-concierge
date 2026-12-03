@@ -264,6 +264,24 @@ class NotLoosened(unittest.TestCase):
         rows[i], rows[j] = head + rows[j], rows[i][3:]
         self.assertIn("flow_order", codes(V.check(NL.join(rows), self.doc)))
 
+    def test_window_end_line_still_required_in_best(self):
+        """星空のベストの地点の、晴れ間が終わる理由の決まった文は、今までどおり要る。"""
+        dg = self.doc["digest"]
+        rows = self.text.split(NL)
+        sec = rows.index(dg["heads"]["stars"])
+        k = next(n for n in range(sec + 1, len(rows)) if not rows[n].startswith("・") and rows[n].endswith("]") and "[L" in rows[n])
+        del rows[k]
+        self.assertIn("line_missing", codes(V.check(NL.join(rows), self.doc)))
+
+    def test_flow_order_within_one_line_in_best(self):
+        """1 行の中で星を山より先に書く文は、ベストの段でも今までどおり止まる。"""
+        dg = self.doc["digest"]
+        rows = self.text.split(NL)
+        i = next(n for n, r in enumerate(rows) if r.startswith("・") and f"[{dg['mountains'][1]}]" in r)      # 1 件目の行は結論の行とみなされる(今までの決まり)
+        j = next(n for n, r in enumerate(rows) if r.startswith("・") and f"[{dg['stars'][0]}]" in r)
+        rows[i] = rows[j] + rows[i][1:]
+        self.assertIn("flow_order", codes(V.check(NL.join(rows), self.doc)))
+
     def test_rank_note_sentence_may_name_the_rank_one_mountain(self):
         """点数が 1 位の山との違いの文は、1 位の山の印も要る(rank_reason_missing の決まり)。その印はダイジェストの一覧の外でも止めない。"""
         doc = copy.deepcopy(self.doc)
