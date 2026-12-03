@@ -285,6 +285,9 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
         if ys and st and min(st) < min(ys):
             mk(lines[n][min(st)], "flow_order", "夜の星を、朝〜日中の山より先に書いている", "時刻の順(朝〜日中の山 → 夜の星)に書く")
     marks = [(n, i) for n in nos for s in lines[n] for i in s["ids"]]
+    start = getattr(X, "digest_combo_line", None)      # ダイジェスト(2026-12-04): 組の順は「合わせるなら」の段の中だけで照らす(ベストの段は山と星を別々に並べるため)
+    if start is not None:
+        marks = [(n, i) for n, i in marks if n > start]
     pairs = {}                                   # すすめた星 → 案で組になる、すすめた山
     for p in X.b["plans"]:
         fr = {x["kind"]: x["fact"] for x in p["frames"]}

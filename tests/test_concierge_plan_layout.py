@@ -5,6 +5,7 @@ import copy
 import unittest
 
 from test_concierge_nature import ALL, build
+from concierge_helpers import plan_form
 
 from concierge import brief as B
 from concierge import fallback as F
@@ -58,6 +59,7 @@ class PlanLinesPerFrame(unittest.TestCase):
     """P1: 一日の流れの案は、番号の行に続けて、枠ごとに 1 行ずつ書く。番号の 1 行に 2 つ以上の枠を続けたら止める。"""
 
     def setUp(self):
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         self.doc = build(self, PLAN_Q, ALL, "plan-1130")
 
     def test_example_form_passes(self):
@@ -101,6 +103,7 @@ class FixedLineNotFollowed(unittest.TestCase):
     """P2: 決まった文 [L…]・足りないものの文 [G…] の行に、ほかの印の文を続けたら止める。別の日の提案は番号の案にする。"""
 
     def setUp(self):
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         self.doc = build(self, PLAN_Q, ALL, "plan-1130")
 
     def test_place_after_gap_line_stops(self):
@@ -154,6 +157,7 @@ class AttributionNamesMerged(unittest.TestCase):
     """P3: 生きものの出典の名前で、片方がもう片方を含むとき(公益財団法人三溪園保勝会・三溪園)は長いほうだけ。上限 4 つはまとめたあとの数。"""
 
     def setUp(self):
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         self.doc = build(self, PLAN_Q, ALL, "plan-1130")
         self.nd = self.doc["nature"]
         self.sk = next(f for f in self.nd["facts"] if f["name"] == "三溪園")
@@ -199,6 +203,7 @@ class PlanVoiceExample(unittest.TestCase):
         from helpers import ROOT
         text = (ROOT / "docs" / "answer-voice.md").read_text(encoding="utf-8")
         ex = text.split("### 山・生きもの・星の一日の流れの手本", 1)[1].split("```", 2)[1].strip("\n") + "\n"
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         doc = build(self, PLAN_Q, ALL, "plan-1130")
         r = V.check(ex, doc)
         self.assertTrue(r["ok"], r["errors"])

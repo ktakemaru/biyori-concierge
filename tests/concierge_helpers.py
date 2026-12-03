@@ -69,3 +69,13 @@ def named_line(doc):
 
 def line_for(doc, fid):
     return next(h for h in doc["lines"]["hazards"] if h["fact"] == fid)
+
+
+def plan_form(test):
+    """開いた質問でも、今までの一日の流れの案の形で資料を作る(ダイジェストを入れない。config の concierge.digest.enabled: false と同じ)。
+    一日の流れの案の形の決まり(山 → 生きもの → 星の案・番号の行・案の外の文など)を見るテストが使う。開いた質問(5 つの語)の見本で
+    その形を見るため(2026-12-04 にダイジェストを足したとき。ダイジェストの形は test_concierge_digest.py)。"""
+    from concierge import brief as B
+    p = mock.patch.object(B, "digest_wanted", return_value=False)
+    p.start()
+    test.addCleanup(p.stop)

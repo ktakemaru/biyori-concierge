@@ -5,6 +5,7 @@ import copy
 import unittest
 
 from test_concierge_nature import ALL, build
+from concierge_helpers import plan_form
 
 from concierge import brief as B
 from concierge import fallback as F
@@ -137,6 +138,7 @@ class AttributionOfUsedPlaces(unittest.TestCase):
     """C: 生きものの出典の文の発信元は、送る文に出た名所 [E…]・山の花 [W…] の発信元だけ(verify が送る文を作るときに直す)。"""
 
     def test_oyama_only_answer_has_no_sankeien(self):
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         doc = build(self, "今週末のおすすめプランは?", ALL, "plan-1130")
         na = doc["lines"]["nature_attribution"]
         self.assertIn("三溪園", na["text"])                               # 資料の文は今までどおり(全部の名所から)
@@ -329,6 +331,7 @@ class StarOnlyAnswer(unittest.TestCase):
         return "\n".join(out + ["", "[おすすめ] " + s["id"]]) + "\n"
 
     def test_stale_shelf(self):
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         doc = build(self, "今週末のおすすめプランは?", ALL, "plan-1130")
         self.assertTrue(doc["shelf"]["stale"])
         r = V.check(self._draft(doc), doc)

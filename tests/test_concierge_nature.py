@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from concierge_helpers import base_with_shelf
+from concierge_helpers import plan_form
 from helpers import FIX, tmpdir
 
 from concierge import brief as B
@@ -86,6 +87,7 @@ class Plans(unittest.TestCase):
     """受け入れ条件 2・4: 何も言わない質問の案(山・星・生きもの)。同じ入力なら同じ資料。"""
 
     def test_plan_question_has_all_three_kinds(self):
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         doc = build(self, "今週末のおすすめプランは?", ALL, "plan")
         kinds = {p["main"]["kind"] for p in doc["plans"]}
         self.assertEqual(kinds, {"mountain", "stars", "nature"})
