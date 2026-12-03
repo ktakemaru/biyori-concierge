@@ -1,0 +1,9336 @@
+{
+ "schema": "biyori-brief/1",
+ "id": "b20261203-080500-a92938d2",
+ "question": "今週末のおすすめプランは?",
+ "now": "2026-12-03T08:05:00+09:00",
+ "when": {
+  "spec": "今週末",
+  "rule": "weekend",
+  "days": [
+   {
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)"
+   },
+   {
+    "date": "2026-12-06",
+    "weekday": "日",
+    "label": "12月6日(日)"
+   }
+  ],
+  "today": {
+   "date": "2026-12-03",
+   "weekday": "木"
+  }
+ },
+ "origin": {
+  "name": "横浜",
+  "lat": 35.466,
+  "lon": 139.622,
+  "source": "config"
+ },
+ "filters": {
+  "region": [],
+  "interest": [
+   "登山・ハイキング",
+   "星空"
+  ],
+  "interest_resolved": [
+   "hiking"
+  ],
+  "mountains": []
+ },
+ "shelf": {
+  "available": true,
+  "problem": null,
+  "data_time": "2026-12-03T00:46:48+09:00",
+  "status": "ok",
+  "version": "1.11.2",
+  "coverage": {
+   "pool_size": 76,
+   "fetched": 76,
+   "missing": 0,
+   "total_mountains": 76
+  },
+  "model_runs": {
+   "jma_msm": {
+    "init": "2026-12-01T15:00:00Z",
+    "available": "2026-12-01T18:30:59Z",
+    "same_before_after": true
+   },
+   "ecmwf_ifs025": {
+    "init": "2026-12-02T06:00:00Z",
+    "available": "2026-12-02T13:02:53Z",
+    "same_before_after": true
+   }
+  },
+  "age_hours": 7.3,
+  "stale": false
+ },
+ "facts": [
+  {
+   "id": "Y001",
+   "kind": "mountain_day",
+   "mountain_id": "m013",
+   "name": "天上山(カチカチ山)",
+   "elevation_m": 1140,
+   "region": "関東甲信",
+   "access": "ロープウェイ/ゴンドラ",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [],
+   "hazard_level": null,
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 76.3,
+   "distance_say": "直線で約75km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "top",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 0.8,
+     "unit": "m/s",
+     "say": [
+      "0.8 m/s",
+      "約1 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 1.6,
+     "unit": "m/s",
+     "say": [
+      "1.6 m/s",
+      "約2 m/s",
+      "17時"
+     ],
+     "hour": 17
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 72495,
+     "unit": "m",
+     "say": [
+      "72495 m",
+      "約72 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 12.6,
+     "unit": "℃",
+     "say": [
+      "12.6 ℃",
+      "約13 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "天上山(カチカチ山)",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高1140m",
+    "1140m",
+    "直線で約75km",
+    "約75km",
+    "約99点",
+    "天上山",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "0.8 m/s",
+    "約1 m/s",
+    "1.6 m/s",
+    "約2 m/s",
+    "17時",
+    "雲はほとんど無い予報",
+    "72495 m",
+    "約72 km",
+    "0 %",
+    "0 mm",
+    "12.6 ℃",
+    "約13 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y002",
+   "kind": "mountain_day",
+   "mountain_id": "m031",
+   "name": "御岳山",
+   "elevation_m": 929,
+   "region": "関東甲信",
+   "access": "ロープウェイ/ゴンドラ",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [],
+   "hazard_level": null,
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 55.4,
+   "distance_say": "直線で約55km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "top",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 1.0,
+     "unit": "m/s",
+     "say": [
+      "1 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 2.0,
+     "unit": "m/s",
+     "say": [
+      "2 m/s",
+      "13時"
+     ],
+     "hour": 13
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 66200,
+     "unit": "m",
+     "say": [
+      "66200 m",
+      "約66 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 12.2,
+     "unit": "℃",
+     "say": [
+      "12.2 ℃",
+      "約12 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "御岳山",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高929m",
+    "929m",
+    "直線で約55km",
+    "約55km",
+    "約99点",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "1 m/s",
+    "2 m/s",
+    "13時",
+    "雲はほとんど無い予報",
+    "66200 m",
+    "約66 km",
+    "0 %",
+    "0 mm",
+    "12.2 ℃",
+    "約12 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y003",
+   "kind": "mountain_day",
+   "mountain_id": "m032",
+   "name": "棒ノ折山(棒ノ嶺)",
+   "elevation_m": 969,
+   "region": "関東甲信",
+   "access": "登山",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [],
+   "hazard_level": null,
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 60.7,
+   "distance_say": "直線で約60km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "top",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 1.1,
+     "unit": "m/s",
+     "say": [
+      "1.1 m/s",
+      "約1 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 2.1,
+     "unit": "m/s",
+     "say": [
+      "2.1 m/s",
+      "約2 m/s",
+      "13時"
+     ],
+     "hour": 13
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 66200,
+     "unit": "m",
+     "say": [
+      "66200 m",
+      "約66 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 12.1,
+     "unit": "℃",
+     "say": [
+      "12.1 ℃",
+      "約12 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "棒ノ折山(棒ノ嶺)",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高969m",
+    "969m",
+    "直線で約60km",
+    "約60km",
+    "約99点",
+    "棒ノ折山",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "1.1 m/s",
+    "約1 m/s",
+    "2.1 m/s",
+    "約2 m/s",
+    "13時",
+    "雲はほとんど無い予報",
+    "66200 m",
+    "約66 km",
+    "0 %",
+    "0 mm",
+    "12.1 ℃",
+    "約12 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y004",
+   "kind": "mountain_day",
+   "mountain_id": "m019",
+   "name": "竜ヶ岳(本栖湖)",
+   "elevation_m": 1485,
+   "region": "関東甲信",
+   "access": "登山",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [],
+   "hazard_level": null,
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 94.1,
+   "distance_say": "直線で約95km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "top",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 1.2,
+     "unit": "m/s",
+     "say": [
+      "1.2 m/s",
+      "約1 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 2.5,
+     "unit": "m/s",
+     "say": [
+      "2.5 m/s",
+      "約3 m/s",
+      "6時",
+      "06時"
+     ],
+     "hour": 6
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 77640,
+     "unit": "m",
+     "say": [
+      "77640 m",
+      "約78 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 11.5,
+     "unit": "℃",
+     "say": [
+      "11.5 ℃",
+      "約12 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "竜ヶ岳(本栖湖)",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高1485m",
+    "1485m",
+    "直線で約95km",
+    "約95km",
+    "約99点",
+    "竜ヶ岳",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "1.2 m/s",
+    "約1 m/s",
+    "2.5 m/s",
+    "約3 m/s",
+    "6時",
+    "06時",
+    "雲はほとんど無い予報",
+    "77640 m",
+    "約78 km",
+    "0 %",
+    "0 mm",
+    "11.5 ℃",
+    "約12 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y005",
+   "kind": "mountain_day",
+   "mountain_id": "m018",
+   "name": "杓子山",
+   "elevation_m": 1598,
+   "region": "関東甲信",
+   "access": "登山",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [],
+   "hazard_level": null,
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 68.5,
+   "distance_say": "直線で約70km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "top",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 2.2,
+     "unit": "m/s",
+     "say": [
+      "2.2 m/s",
+      "約2 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 3.9,
+     "unit": "m/s",
+     "say": [
+      "3.9 m/s",
+      "約4 m/s",
+      "6時",
+      "06時"
+     ],
+     "hour": 6
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 75950,
+     "unit": "m",
+     "say": [
+      "75950 m",
+      "約76 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 10.9,
+     "unit": "℃",
+     "say": [
+      "10.9 ℃",
+      "約11 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "杓子山",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高1598m",
+    "1598m",
+    "直線で約70km",
+    "約70km",
+    "約99点",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "2.2 m/s",
+    "約2 m/s",
+    "3.9 m/s",
+    "約4 m/s",
+    "6時",
+    "06時",
+    "雲はほとんど無い予報",
+    "75950 m",
+    "約76 km",
+    "0 %",
+    "0 mm",
+    "10.9 ℃",
+    "約11 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y006",
+   "kind": "mountain_day",
+   "mountain_id": "m017",
+   "name": "鉄砲木ノ頭(明神山)",
+   "elevation_m": 1291,
+   "region": "関東甲信",
+   "access": "登山",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [],
+   "hazard_level": null,
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 64.1,
+   "distance_say": "直線で約65km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "top",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 2.3,
+     "unit": "m/s",
+     "say": [
+      "2.3 m/s",
+      "約2 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 3.5,
+     "unit": "m/s",
+     "say": [
+      "3.5 m/s",
+      "約4 m/s",
+      "6時",
+      "06時"
+     ],
+     "hour": 6
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 74100,
+     "unit": "m",
+     "say": [
+      "74100 m",
+      "約74 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 11.8,
+     "unit": "℃",
+     "say": [
+      "11.8 ℃",
+      "約12 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "鉄砲木ノ頭(明神山)",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高1291m",
+    "1291m",
+    "直線で約65km",
+    "約65km",
+    "約99点",
+    "鉄砲木ノ頭",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "2.3 m/s",
+    "約2 m/s",
+    "3.5 m/s",
+    "約4 m/s",
+    "6時",
+    "06時",
+    "雲はほとんど無い予報",
+    "74100 m",
+    "約74 km",
+    "0 %",
+    "0 mm",
+    "11.8 ℃",
+    "約12 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y007",
+   "kind": "mountain_day",
+   "mountain_id": "m016",
+   "name": "石割山",
+   "elevation_m": 1413,
+   "region": "関東甲信",
+   "access": "登山",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [],
+   "hazard_level": null,
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 65.3,
+   "distance_say": "直線で約65km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "top",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 2.7,
+     "unit": "m/s",
+     "say": [
+      "2.7 m/s",
+      "約3 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 3.8,
+     "unit": "m/s",
+     "say": [
+      "3.8 m/s",
+      "約4 m/s",
+      "6時",
+      "06時"
+     ],
+     "hour": 6
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 75950,
+     "unit": "m",
+     "say": [
+      "75950 m",
+      "約76 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 11.7,
+     "unit": "℃",
+     "say": [
+      "11.7 ℃",
+      "約12 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "石割山",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高1413m",
+    "1413m",
+    "直線で約65km",
+    "約65km",
+    "約99点",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "2.7 m/s",
+    "約3 m/s",
+    "3.8 m/s",
+    "約4 m/s",
+    "6時",
+    "06時",
+    "雲はほとんど無い予報",
+    "75950 m",
+    "約76 km",
+    "0 %",
+    "0 mm",
+    "11.7 ℃",
+    "約12 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y008",
+   "kind": "mountain_day",
+   "mountain_id": "m021",
+   "name": "越前岳",
+   "elevation_m": 1504,
+   "region": "関東甲信",
+   "access": "登山",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [],
+   "hazard_level": null,
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 79.3,
+   "distance_say": "直線で約80km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "top",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 2.8,
+     "unit": "m/s",
+     "say": [
+      "2.8 m/s",
+      "約3 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 6.2,
+     "unit": "m/s",
+     "say": [
+      "6.2 m/s",
+      "約6 m/s",
+      "17時"
+     ],
+     "hour": 17
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 70045,
+     "unit": "m",
+     "say": [
+      "70045 m",
+      "約70 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 12.2,
+     "unit": "℃",
+     "say": [
+      "12.2 ℃",
+      "約12 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "越前岳",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高1504m",
+    "1504m",
+    "直線で約80km",
+    "約80km",
+    "約99点",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "2.8 m/s",
+    "約3 m/s",
+    "6.2 m/s",
+    "約6 m/s",
+    "17時",
+    "雲はほとんど無い予報",
+    "70045 m",
+    "約70 km",
+    "0 %",
+    "0 mm",
+    "12.2 ℃",
+    "約12 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y009",
+   "kind": "mountain_day",
+   "mountain_id": "m012",
+   "name": "富士山(剣ヶ峰)",
+   "elevation_m": 3776,
+   "region": "関東甲信",
+   "access": "バス/車",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [
+    {
+     "kind": "wind",
+     "label": "強風",
+     "level": "危険"
+    },
+    {
+     "kind": "cold",
+     "label": "低体温症",
+     "level": "警戒"
+    }
+   ],
+   "hazard_level": "危険",
+   "main_ok": false,
+   "main_ng": [
+    "hazard_hard"
+   ],
+   "distance_km": 81.9,
+   "distance_say": "直線で約80km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "skip",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 23.4,
+     "unit": "m/s",
+     "say": [
+      "23.4 m/s",
+      "約23 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 26.3,
+     "unit": "m/s",
+     "say": [
+      "26.3 m/s",
+      "約26 m/s",
+      "6時",
+      "06時"
+     ],
+     "hour": 6
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 79780,
+     "unit": "m",
+     "say": [
+      "79780 m",
+      "約80 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": -12.9,
+     "unit": "℃",
+     "say": [
+      "-12.9 ℃",
+      "約-13 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "富士山(剣ヶ峰)",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高3776m",
+    "3776m",
+    "直線で約80km",
+    "約80km",
+    "約99点",
+    "富士山",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "強風危険",
+    "強風:危険",
+    "強風の危険",
+    "低体温症警戒",
+    "低体温症:警戒",
+    "低体温症の警戒",
+    "23.4 m/s",
+    "約23 m/s",
+    "26.3 m/s",
+    "約26 m/s",
+    "6時",
+    "06時",
+    "雲はほとんど無い予報",
+    "79780 m",
+    "約80 km",
+    "0 %",
+    "0 mm",
+    "-12.9 ℃",
+    "約-13 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y010",
+   "kind": "mountain_day",
+   "mountain_id": "m064",
+   "name": "天城山(万三郎岳)",
+   "elevation_m": 1406,
+   "region": "伊豆",
+   "access": "登山",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [
+    {
+     "kind": "wind",
+     "label": "強風",
+     "level": "危険"
+    }
+   ],
+   "hazard_level": "危険",
+   "main_ok": false,
+   "main_ng": [
+    "hazard_hard"
+   ],
+   "distance_km": 87.6,
+   "distance_say": "直線で約90km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "skip",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 15.0,
+     "unit": "m/s",
+     "say": [
+      "15 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 19.1,
+     "unit": "m/s",
+     "say": [
+      "19.1 m/s",
+      "約19 m/s",
+      "6時",
+      "06時"
+     ],
+     "hour": 6
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 33185,
+     "unit": "m",
+     "say": [
+      "33185 m",
+      "約33 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 12.9,
+     "unit": "℃",
+     "say": [
+      "12.9 ℃",
+      "約13 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "天城山(万三郎岳)",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高1406m",
+    "1406m",
+    "直線で約90km",
+    "約90km",
+    "約99点",
+    "天城山",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "強風危険",
+    "強風:危険",
+    "強風の危険",
+    "15 m/s",
+    "19.1 m/s",
+    "約19 m/s",
+    "6時",
+    "06時",
+    "雲はほとんど無い予報",
+    "33185 m",
+    "約33 km",
+    "0 %",
+    "0 mm",
+    "12.9 ℃",
+    "約13 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y011",
+   "kind": "mountain_day",
+   "mountain_id": "m062",
+   "name": "甲武信ヶ岳",
+   "elevation_m": 2475,
+   "region": "関東甲信",
+   "access": "登山",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [
+    {
+     "kind": "wind",
+     "label": "強風",
+     "level": "危険"
+    },
+    {
+     "kind": "cold",
+     "label": "低体温症",
+     "level": "注意"
+    }
+   ],
+   "hazard_level": "危険",
+   "main_ok": false,
+   "main_ng": [
+    "hazard_hard"
+   ],
+   "distance_km": 94.5,
+   "distance_say": "直線で約95km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "skip",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 15.2,
+     "unit": "m/s",
+     "say": [
+      "15.2 m/s",
+      "約15 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 17.8,
+     "unit": "m/s",
+     "say": [
+      "17.8 m/s",
+      "約18 m/s",
+      "6時",
+      "06時"
+     ],
+     "hour": 6
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 82845,
+     "unit": "m",
+     "say": [
+      "82845 m",
+      "約83 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": -2.0,
+     "unit": "℃",
+     "say": [
+      "-2 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "甲武信ヶ岳",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高2475m",
+    "2475m",
+    "直線で約95km",
+    "約95km",
+    "約99点",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "強風危険",
+    "強風:危険",
+    "強風の危険",
+    "低体温症注意",
+    "低体温症:注意",
+    "低体温症の注意",
+    "15.2 m/s",
+    "約15 m/s",
+    "17.8 m/s",
+    "約18 m/s",
+    "6時",
+    "06時",
+    "雲はほとんど無い予報",
+    "82845 m",
+    "約83 km",
+    "0 %",
+    "0 mm",
+    "-2 ℃",
+    "1位(同点 63 座)"
+   ]
+  },
+  {
+   "id": "Y012",
+   "kind": "mountain_day",
+   "mountain_id": "m043",
+   "name": "霧ヶ峰(車山)",
+   "elevation_m": 1925,
+   "region": "関東甲信",
+   "access": "バス/車",
+   "date": "2026-12-05",
+   "weekday": "土",
+   "label": "12月5日(土)",
+   "score": 98.6,
+   "threshold": 70.0,
+   "rank": 1,
+   "rank_ties": 63,
+   "detail_level": "full",
+   "hazards": [
+    {
+     "kind": "wind",
+     "label": "強風",
+     "level": "注意"
+    },
+    {
+     "kind": "cold",
+     "label": "低体温症",
+     "level": "注意"
+    }
+   ],
+   "hazard_level": "注意",
+   "main_ok": true,
+   "main_ng": [],
+   "distance_km": 146.8,
+   "distance_say": "直線で約145km",
+   "lead_days": 2,
+   "reliable": true,
+   "named": false,
+   "selected_by": "star",
+   "cloud_clear": true,
+   "values": [
+    {
+     "key": "ridge_wind_ms",
+     "name": "稜線風速",
+     "value": 7.5,
+     "unit": "m/s",
+     "say": [
+      "7.5 m/s",
+      "約8 m/s"
+     ]
+    },
+    {
+     "key": "day_peak_wind_ms",
+     "name": "行動時間帯のピークの風速",
+     "value": 9.1,
+     "unit": "m/s",
+     "say": [
+      "9.1 m/s",
+      "約9 m/s",
+      "6時",
+      "06時"
+     ],
+     "hour": 6
+    },
+    {
+     "key": "cloud_pct",
+     "name": "雲量",
+     "value": 5.4,
+     "unit": "%",
+     "say": [
+      "雲はほとんど無い予報"
+     ]
+    },
+    {
+     "key": "ridge_visibility",
+     "name": "視程(稜線)",
+     "value": 79975,
+     "unit": "m",
+     "say": [
+      "79975 m",
+      "約80 km"
+     ]
+    },
+    {
+     "key": "precip_wet_pct",
+     "name": "雨天割合(活動時間)",
+     "value": 0.0,
+     "unit": "%",
+     "say": [
+      "0 %"
+     ]
+    },
+    {
+     "key": "day_total_precip_mm",
+     "name": "降水量(全日)",
+     "value": 0.0,
+     "unit": "mm",
+     "say": [
+      "0 mm"
+     ]
+    },
+    {
+     "key": "chill",
+     "name": "体感温度(稜線)",
+     "value": 2.8,
+     "unit": "℃",
+     "say": [
+      "2.8 ℃",
+      "約3 ℃"
+     ]
+    }
+   ],
+   "say": [
+    "霧ヶ峰(車山)",
+    "98.6点",
+    "基準の70点",
+    "70点",
+    "標高1925m",
+    "1925m",
+    "直線で約145km",
+    "約145km",
+    "約99点",
+    "霧ヶ峰",
+    "2日先",
+    "12月5日(土)",
+    "12月5日",
+    "12/5",
+    "土曜",
+    "土曜日",
+    "(土)",
+    "強風注意",
+    "強風:注意",
+    "強風の注意",
+    "低体温症注意",
+    "低体温症:注意",
+    "低体温症の注意",
+    "7.5 m/s",
+    "約8 m/s",
+    "9.1 m/s",
+    "約9 m/s",
+    "6時",
+    "06時",
+    "雲はほとんど無い予報",
+    "79975 m",
+    "約80 km",
+    "0 %",
+    "0 mm",
+    "2.8 ℃",
+    "約3 ℃",
+    "1位(同点 63 座)"
+   ]
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "C1",
+   "kind": "ridge_wind_min",
+   "date": "2026-12-05",
+   "label": "12月5日(土)",
+   "fact": "Y001",
+   "mountain_id": "m013",
+   "name": "天上山(カチカチ山)",
+   "among": [
+    "Y001",
+    "Y002",
+    "Y003",
+    "Y004",
+    "Y005",
+    "Y006",
+    "Y007",
+    "Y008"
+   ],
+   "say": [
+    "おすすめの候補の中で稜線の風がいちばん弱い"
+   ]
+  },
+  {
+   "id": "C2",
+   "kind": "nearest",
+   "date": "2026-12-05",
+   "label": "12月5日(土)",
+   "fact": "Y002",
+   "mountain_id": "m031",
+   "name": "御岳山",
+   "among": [
+    "Y001",
+    "Y002",
+    "Y003",
+    "Y004",
+    "Y005",
+    "Y006",
+    "Y007",
+    "Y008"
+   ],
+   "say": [
+    "おすすめの候補の中で横浜からいちばん近い",
+    "おすすめの候補の中で出発地からいちばん近い"
+   ]
+  }
+ ],
+ "named_gaps": [],
+ "rank_notes": [],
+ "hazard_counts": [
+  {
+   "id": "N1",
+   "kind": "hazard_count",
+   "date": "2026-12-05",
+   "label": "12月5日(土)",
+   "weekday": "土",
+   "above": 68,
+   "all": {
+    "total": 37,
+    "warning": 0,
+    "danger": 37
+   },
+   "outside": {
+    "total": 34,
+    "warning": 0,
+    "danger": 34
+   },
+   "say": [
+    "危険信号が警戒以上の山は 37 座",
+    "このうち危険は 37 座",
+    "危険信号が危険の山は 37 座",
+    "危険信号が警戒の山は 0 座",
+    "基準の70点以上の山は 68 座"
+   ],
+   "many": false
+  }
+ ],
+ "ask_only": {
+  "skip_asked": false,
+  "safety_asked": false,
+  "many_hazard_ratio": 0.5,
+  "examined": 76
+ },
+ "candidates": [
+  {
+   "date": "2026-12-05",
+   "counts": {
+    "out_of_range": 3,
+    "region": 0,
+    "no_forecast": 0,
+    "below_threshold": 5,
+    "score_only": 0,
+    "outside_top": 22,
+    "outside_skip": 34
+   },
+   "outside_top_names": [
+    "妙義山(相馬岳)",
+    "高尾山",
+    "大山(伊勢原)",
+    "鍋割山",
+    "塔ノ岳",
+    "榛名山(掃部ヶ岳)",
+    "檜洞丸",
+    "丹沢山",
+    "陣馬山",
+    "三ツ峠山(開運山)",
+    "黒岳(御坂山地)",
+    "蛭ヶ岳",
+    "両神山",
+    "筑波山(女体山)",
+    "毛無山(天子山地)",
+    "笠取山",
+    "入笠山",
+    "乾徳山",
+    "大菩薩嶺",
+    "雲取山",
+    "美ヶ原(王ヶ頭)",
+    "赤城山(黒檜山)"
+   ],
+   "outside_skip_names": [
+    "金峰山",
+    "瑞牆山",
+    "権現岳",
+    "八ヶ岳(赤岳)",
+    "横岳",
+    "編笠山",
+    "北岳",
+    "硫黄岳",
+    "甲斐駒ヶ岳",
+    "東天狗岳",
+    "北横岳",
+    "仙丈ヶ岳",
+    "蓼科山",
+    "浅間山(前掛山)",
+    "男体山",
+    "谷川岳",
+    "空木岳",
+    "宝剣岳",
+    "木曽駒ヶ岳",
+    "三ノ沢岳",
+    "苗場山",
+    "常念岳",
+    "木曽御嶽山",
+    "乗鞍岳(剣ヶ峰)",
+    "西穂高岳",
+    "燕岳",
+    "槍ヶ岳",
+    "唐松岳",
+    "立山(雄山)",
+    "白馬岳",
+    "日光白根山",
+    "那須岳(茶臼岳)",
+    "妙高山",
+    "火打山"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "counts": {
+    "out_of_range": 3,
+    "region": 0,
+    "no_forecast": 0,
+    "below_threshold": 73,
+    "score_only": 0,
+    "outside_top": 0,
+    "outside_skip": 0
+   },
+   "outside_top_names": [],
+   "outside_skip_names": []
+  }
+ ],
+ "lines": {
+  "data_time": {
+   "id": "L1",
+   "text": "山と星の予報は、12月3日(木) 0:46・0:51 時点(約7時間前)のものです。"
+  },
+  "coverage": {
+   "id": "L2",
+   "text": "山は、ヤマビヨリの全76座を調べた予報です。"
+  },
+  "lead_time": null,
+  "attribution": {
+   "id": "L3",
+   "text": "気象データ: Weather data by Open-Meteo.com(CC BY 4.0)。元の予報は気象庁 MSM と ECMWF IFS で、ヤマビヨリ 1.11.2 が山頂の標高に合わせて計算した値です。"
+  },
+  "hazard_note": {
+   "id": "L4",
+   "text": "危険信号は、点数とは別に出る警告です。"
+  },
+  "refresh": null,
+  "hazards": [
+   {
+    "id": "L5",
+    "text": "12月5日(土)の富士山(剣ヶ峰)は、危険信号が出ています: 強風危険(6時に26.3 m/s)・低体温症警戒(体感 -12.9℃)。",
+    "fact": "Y009"
+   },
+   {
+    "id": "L6",
+    "text": "12月5日(土)の天城山(万三郎岳)は、危険信号が出ています: 強風危険(6時に19.1 m/s)。",
+    "fact": "Y010"
+   },
+   {
+    "id": "L7",
+    "text": "12月5日(土)の甲武信ヶ岳は、危険信号が出ています: 強風危険(6時に17.8 m/s)・低体温症注意(体感 -2℃)。",
+    "fact": "Y011"
+   },
+   {
+    "id": "L8",
+    "text": "12月5日(土)の霧ヶ峰(車山)は、危険信号が出ています: 強風注意(6時に9.1 m/s)・低体温症注意(体感 2.8℃)。",
+    "fact": "Y012"
+   }
+  ],
+  "skips": [
+   {
+    "id": "L9",
+    "text": "12月5日(土)は、富士山(剣ヶ峰)に強風危険・低体温症警戒、天城山(万三郎岳)に強風危険、甲武信ヶ岳に強風危険・低体温症注意の危険信号が出ています。",
+    "date": "2026-12-05",
+    "facts": [
+     "Y009",
+     "Y010",
+     "Y011"
+    ]
+   }
+  ],
+  "star_data_time": null,
+  "star_mode": {
+   "id": "L10",
+   "text": "星は、星空・星座モード(銀河中心の高度・地形を条件にしない)で調べた結果です。"
+  },
+  "star_regime": {
+   "id": "L11",
+   "text": "12月5日(土)の夜・12月6日(日)の夜は、ECMWF の予報だけの夜で、雲量は目安です。"
+  },
+  "star_attribution": {
+   "id": "L12",
+   "text": "星の気象データ: Weather data by Open-Meteo.com(CC BY 4.0)。雲量はホシビヨリ 1.3.0 が加工した値です。地形は国土地理院 地理院タイル(標高タイル)を加工して作成、光害は NASA Black Marble VNP46A4、地点は © OpenStreetMap contributors(ODbL)、天体位置は JPL DE421 暦(Skyfield経由)です。"
+  },
+  "star_lifts": [
+   {
+    "id": "L14",
+    "text": "12月5日(土)の夜の上高地（河童橋）(松本市)はリフト要の地点で、運行は確かめていません。",
+    "fact": "S005"
+   }
+  ],
+  "star_skips": [
+   {
+    "id": "L15",
+    "text": "12月6日(日)の夜は、調べた 897 地点の中に条件を通った地点がありません(通らなかった理由は、重なりありで 雲 628 地点・光害 349 地点)。",
+    "fact": "T2"
+   }
+  ],
+  "star_window_ends": [
+   {
+    "id": "L16",
+    "text": "5日(土)の夜の三浦湾展望台(神津島村)は、翌0:00 ごろから雲が広がる見込みです。",
+    "fact": "S001"
+   },
+   {
+    "id": "L17",
+    "text": "5日(土)の夜の石廊崎(南伊豆町)は、23:00 ごろから雲が広がる見込みです。",
+    "fact": "S002"
+   },
+   {
+    "id": "L18",
+    "text": "5日(土)の夜の乗鞍高原(松本市)は、20:00 ごろから雲が広がる見込みです。",
+    "fact": "S003"
+   },
+   {
+    "id": "L19",
+    "text": "5日(土)の夜の弓ヶ浜(南伊豆町)は、翌1:00 ごろから雲が広がる見込みです。",
+    "fact": "S004"
+   },
+   {
+    "id": "L20",
+    "text": "5日(土)の夜の上高地（河童橋）(松本市)は、20:00 ごろから雲が広がる見込みです。",
+    "fact": "S005"
+   },
+   {
+    "id": "L21",
+    "text": "5日(土)の夜の白駒の池(佐久穂町・小海町)は、21:00 ごろから雲が広がる見込みです。",
+    "fact": "S006"
+   },
+   {
+    "id": "L22",
+    "text": "5日(土)の夜の美ヶ原高原(松本市・上田市・長和町)は、21:00 ごろから雲が広がる見込みです。",
+    "fact": "S007"
+   },
+   {
+    "id": "L23",
+    "text": "5日(土)の夜の白樺湖(茅野市・立科町)は、21:00 ごろから雲が広がる見込みです。",
+    "fact": "S008"
+   },
+   {
+    "id": "L24",
+    "text": "5日(土)の夜の朝霧高原(富士宮市)は、22:00 ごろから雲が広がる見込みです。",
+    "fact": "S009"
+   },
+   {
+    "id": "L25",
+    "text": "5日(土)の夜の本栖湖(身延町・富士河口湖町)は、22:00 ごろから雲が広がる見込みです。",
+    "fact": "S010"
+   },
+   {
+    "id": "L26",
+    "text": "5日(土)の夜の西湖（根場浜）(富士河口湖町)は、23:00 ごろから雲が広がる見込みです。",
+    "fact": "S011"
+   },
+   {
+    "id": "L27",
+    "text": "5日(土)の夜の富士山五合目（富士スバルライン）(富士宮市)は、23:00 ごろから雲が広がる見込みです。",
+    "fact": "S012"
+   },
+   {
+    "id": "L28",
+    "text": "5日(土)の夜の日原鍾乳洞(奥多摩町)は、23:00 ごろから雲が広がる見込みです。",
+    "fact": "S013"
+   }
+  ],
+  "star_basis": {
+   "id": "L13",
+   "text": "見られる星や惑星と時刻は、基準の地点・平らな地平線の目安(地形・雲は見ていない)です。"
+  },
+  "data_runs": {
+   "id": "L29",
+   "text": "山と星の予報のもとにしたモデルの回は、気象庁 MSM は 12月2日(水) 0時の回、ECMWF は 12月2日(水) 15時の回です。"
+  },
+  "when_notice": null
+ },
+ "plans": [
+  {
+   "id": "P1",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "mountain",
+    "fact": "Y001"
+   },
+   "adds": [
+    {
+     "kind": "stars",
+     "fact": "S010",
+     "distance_km": 18.2,
+     "others": 50
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y001"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S010",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "mountain",
+    "fact": "Y002"
+   },
+   "adds": [
+    {
+     "kind": "stars",
+     "fact": "S013",
+     "distance_km": 12.5,
+     "others": 6
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y002"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S013",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "mountain",
+    "fact": "Y003"
+   },
+   "adds": [
+    {
+     "kind": "stars",
+     "fact": "S013",
+     "distance_km": 10.3,
+     "others": 13
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y003"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S013",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "mountain",
+    "fact": "Y004"
+   },
+   "adds": [
+    {
+     "kind": "stars",
+     "fact": "S009",
+     "distance_km": 6.9,
+     "others": 35
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y004"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S009",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "mountain",
+    "fact": "Y005"
+   },
+   "adds": [
+    {
+     "kind": "stars",
+     "fact": "S011",
+     "distance_km": 18.3,
+     "others": 42
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y005"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S011",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P6",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "mountain",
+    "fact": "Y006"
+   },
+   "adds": [
+    {
+     "kind": "stars",
+     "fact": "S012",
+     "distance_km": 17.9,
+     "others": 37
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y006"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S012",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P7",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "mountain",
+    "fact": "Y007"
+   },
+   "adds": [
+    {
+     "kind": "stars",
+     "fact": "S012",
+     "distance_km": 18.5,
+     "others": 42
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y007"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S012",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P8",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "mountain",
+    "fact": "Y008"
+   },
+   "adds": [
+    {
+     "kind": "stars",
+     "fact": "S012",
+     "distance_km": 14.8,
+     "others": 39
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y008"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S012",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P9",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "stars",
+    "fact": "S001"
+   },
+   "adds": [],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": null
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S001",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P10",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "stars",
+    "fact": "S002"
+   },
+   "adds": [],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": null
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S002",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P11",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "stars",
+    "fact": "S003"
+   },
+   "adds": [],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": null
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S003",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P12",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "stars",
+    "fact": "S004"
+   },
+   "adds": [],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": null
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S004",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P13",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "stars",
+    "fact": "S005"
+   },
+   "adds": [],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": null
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S005",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P14",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "stars",
+    "fact": "S006"
+   },
+   "adds": [
+    {
+     "kind": "mountain",
+     "fact": "Y012",
+     "distance_km": 15.9,
+     "others": 0
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y012"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S006",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P15",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "stars",
+    "fact": "S007"
+   },
+   "adds": [
+    {
+     "kind": "mountain",
+     "fact": "Y012",
+     "distance_km": 15.1,
+     "others": 1
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y012"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S007",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  },
+  {
+   "id": "P16",
+   "date": "2026-12-05",
+   "main": {
+    "kind": "stars",
+    "fact": "S008"
+   },
+   "adds": [
+    {
+     "kind": "mountain",
+     "fact": "Y012",
+     "distance_km": 3.7,
+     "others": 1
+    }
+   ],
+   "frames": [
+    {
+     "slot": "day_mountain",
+     "label": "朝〜日中(山)",
+     "kind": "mountain",
+     "fact": "Y012"
+    },
+    {
+     "slot": "day_nature",
+     "label": "日中(生き物)",
+     "kind": "nature",
+     "fact": null
+    },
+    {
+     "slot": "night_stars",
+     "label": "夜(星)",
+     "kind": "stars",
+     "fact": "S008",
+     "highlights": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+     ],
+     "showers": []
+    }
+   ]
+  }
+ ],
+ "cards": [],
+ "gaps": [
+  {
+   "id": "G1",
+   "kind": "no_mountain_above",
+   "text": "12月6日(日)は、基準の 70 点以上の山がありませんでした。",
+   "say": [
+    "12月6日(日)",
+    "70点"
+   ]
+  },
+  {
+   "id": "G2",
+   "kind": "no_safety_info",
+   "text": "山の難しさ・必要な装備・積雪や凍結・ルートの状態・所要時間は、この予報からは判断できません。",
+   "say": []
+  },
+  {
+   "id": "G3",
+   "kind": "visibility_not_view",
+   "text": "視程は空気の見通しの予報で、山頂から何が見えるか(展望)は、この予報からは判断できません。",
+   "say": []
+  }
+ ],
+ "rules": [
+  "答えの形: 結論(1〜2文。いちばんのおすすめと理由)→ 予報の時点の 1 行(data_time の [L…] をそのまま。古さが入っている)→ おすすめ(行くなら)3 つまで(理由は数字で。注意)→ 見送る山(まとめの文と件数。見送り・危険を聞かれたときと、すすめた山に危険信号があるときだけ)→ 危険信号の注記 → 分からないこと → 調べた座数とモデルの回(coverage・data_runs の [L…]。書くときの決まりに data_time を最初に置くとあるときは、coverage は data_time のあとでよい)→ 出典([L…] をそのまま)。分からないこと・調べた座数・モデルの回・出典は、答えの末尾の 1 つの段落にまとめる(空行で分けない。決まった文は 1 行に 1 つ。2026-12-01)。見送りを聞かれたら、見送る山を先に、「行くなら」をあとに書く。",
+  "数字・日付・曜日・山の名前・危険信号を書いた文の終わりに、根拠の事実の印 [Y…] を付ける。書いてよい表記は事実の「書いてよい表記」だけ(自分で丸めない)。",
+  "決まった文 [L…] は一字一句そのまま写し、終わりに印を付ける。[L…] の印は、その決まった文を写した所にだけ付ける(自分の文に付けない。2026-12-01)。",
+  "天気の語(晴れ・雲・風・雨・雪・霧・見通し など)を書く文には、必ず事実の印を付ける。",
+  "山の難しさ・装備・積雪や凍結・ルート・所要時間は書かない。聞かれたら「足りないもの」[G…] を使って、「この予報からは判断できません」の形で書く([G…] の印だけでは通らない)。資料の「聞かれたこと」で難しさ・装備が「なし」の質問では、その足りないもの(「山の難しさ・必要な装備…は、この予報からは判断できません。」)を写さない(2026-12-01 返事 5 イ)。",
+  "本文で同じことを書いた足りないもの(「日曜は基準の70点に届く山がありません」と書いたあとの「…基準の 70 点以上の山がありませんでした。」)は、末尾で繰り返さない(2026-12-01 返事 5 イ)。",
+  "「いちばん」「最も」などで風・距離・点数を比べる文は、比べた結果 [C…] か、順位が 1 位の事実だけで書く。[C…] は「候補の中で」と書き、その山の事実の印 [Y…] も付ける。ほかの比べ方はしない(数字だけを書く)。",
+  "「どれも」「全部」「すべて」「どの山も」と危険信号を 1 文に書かない(山の名前を並べて「A・B・C は、どれも強風危険」と書くのは、並べた山の全部に印を付け、全部に本当に当てはまるときだけよい)。日ごとの件数は、危険信号の件数 [N…] の「書いてよい言い方」で書く(資料に載っている山は枠の中だけなので、全部のことは件数でしか言えない)。",
+  "「ほとんど」「大半」「半分以上」「多くの山」「ほかの山も」「高い山ほど」などの割合・ぼかした言い方と危険信号を 1 文に書かない。件数の文を写す。",
+  "見送る山の危険信号は、日ごとの「見送りのまとめ」の決まった文を写して書く(続けて、件数の文)。山ごとの危険信号の文は、風速・体感の数字を書きたい山だけ。おすすめにした山の危険信号の文は、まとめの文があっても必ず要る。見送りのまとめと件数の文を書くのは、資料の「聞かれたこと」で見送り・危険が「あり」の質問と、すすめた山に危険信号があるときだけ(2026-12-01 返事 5 イ)。それ以外の答えでも、山を書く答えで、危険信号の件数に「警戒以上の山が多い日」とある日は、まとめの文は書かずに、その日の件数の文だけを日付を付けて書く(例「12月5日(土)は、危険信号が警戒以上の山は 41 座です。[N1]」)。",
+  "危険信号の注記の決まった文は、verify が正しい位置(最後の危険信号の文・件数の文のあと。足りないものの文の前)に 1 回だけ置く。下書きに書かなくてよい(書いても 1 回に直る)。",
+  "名指しの山どうしの差(資料の「名指しの山どうしの差」[C…])に「差はわずか」とあるときは、危険信号の有無が分かれていても「差はわずかです」と書ける(その [C…] と両方の山の [Y…] の印を付ける)。「差はわずか」は、この印があるときだけ書く。",
+  "2 座以上を名指しで比べる答えでは、番号を付けるなら並べる山の全部に付ける(1 座だけに「1.」「①」を付けない)。",
+  "同点のある順位は「1位(同点 5 座)」のように、同点があると分かる形で書く。同点が多い日は点数を理由にせず、点数では差がつかないことを言ってから、危険信号・稜線風速・体感温度の数字で選ぶ(差が小さければ小さいと言う。2026-12-01)。",
+  "おすすめは事実の「主役にできる」山だけ。危険信号のある山をすすめるときは、その危険信号の決まった文を必ず入れる。",
+  "最後の行に [おすすめ] と、すすめた事実の id(なければ「なし」)を書く。",
+  "質問・提案(「〜しますか」「〜しましょうか」「?」)、内部の言葉、作業の説明、英語のメモを書かない。宿や山小屋の名前を書かない。",
+  "同じ山の名前は、2 回目から短い名前(書いてよい表記にある、かっこの無い形。「天上山(カチカチ山)」→「天上山」)で書く。決まった文 [L…] の中の名前はそのまま写す。",
+  "点数が 1 位の山を 1 番目の案にしないときは、資料の「点数が 1 位の山との違い」の印 [C…] と両方の山の [Y…] を付けて、先に挙げる理由を 1 文で書く。理由は危険信号と風の数字だけ(例: 点数は陣馬山のほうが高いのですが、6時に11.9 m/sの強風注意が出ているので、稜線の風の弱い天上山を先に挙げます)。星の質問で、1 位の山の近くに星の地点が無いことが理由なら、その足りないもの [G…] の文を続けて写す(山の点数と星の話は 1 文に書かない)。",
+  "「雲はほとんど無い予報」とある山(雲の印の付いた山)では、雲量の数字(%・割)を書かない。「雲はほとんど無い予報です」のように言葉で書く(事実の印 [Y…] を付ける)。「快晴」「雲ひとつない」と言い切らない。",
+  "雲の印の付いた山どうしを比べるときは、「どちらも雲はほとんど無い予報で、差がつきません」と書ける(両方の山の [Y…] を付ける)。印の無い山には「雲はほとんど無い」と書かず、今までどおり雲量の数字を書く。",
+  "何日先の文(lead_time・星の何日先の文 star_lead_time)・ECMWF だけの夜の文(star_regime)は、すべての案にかかる注意なので、案の番号の行の中・続きの行に置かない。案を書き終えたあとに空行を入れ、1 回だけ書く(verify が止める。2026-11-30 夜)。",
+  "一日の流れの案は、番号の行に続けて、枠ごとに 1 行ずつ書く(番号の行「1. 朝〜日中は、○○です。…[Y…]」→ 次の行「日中は、○○の紅葉が…[E…]」→ 次の行「夜は、…[S…][Y…]」)。番号の 1 行に 2 つ以上の枠(山・生きもの・星)の文を続けない(verify が止める)。危険信号・晴れ間が終わる理由の決まった文は、その枠の行のすぐ次の行に 1 行で写す。",
+  "別の日の提案・生きものが起点の案(山の無い日に街の名所をすすめるなど)も、番号の付いた案として書く(例: 「3. 日曜は、山を歩かずに街の紅葉を見る選び方もあります。」→ 次の行「日中は、三溪園(…)です。[E…]…」)。判断の 1 文(「日曜は山より街の紅葉がよさそうです。」)は、その案のすぐ前か、その案の番号の行に置く。決まった文 [L…]・足りないものの文 [G…] は 1 行にそのまま写し、同じ行に、ほかの印の文を続けない(verify が止める)。",
+  "星の答えの形: 結論(1〜2文)→ 予報の時点の 1 行(data_time の [L…]。星の時点が入っていないときは、続けて星の時点 star_data_time)→ おすすめは案ごとに時刻の順(朝〜日中の山 → 夜の星 → 晴れ間が終わる理由の決まった文)→ 夜の見どころ(案のあと、空行で分けて夜ごとに 1 回)→ 先の予報(山の何日先・星の何日先)・ECMWF の夜・リフト要の決まった文 → 見送り → 注記 → 分からないこと → 調べた座数・モデルの回(星の時点の文がモデルの回だけのときは、それも)・モード → 出典(山と星)。分からないことから出典までは、答えの末尾の 1 つの段落にまとめる(空行で分けない。2026-12-01)。star_data_time に時点が入っているときは、時点とモードの文を結論のそばに置く(今までどおり)。",
+  "案の枠の順番(朝〜日中 → 夜)を変えない。星が主役の質問でも、日中の山 → 夜の星の順に書く。1 つの案に山と星を無理にそろえない(星の付かない案には星を書かない)。",
+  "星の地点・時刻・夜を書いた文の終わりに、星の事実の印 [S…] を付ける。地点の名前は、1 回目は「書いてよい表記」の形(市町村つき)で書き、2 回目からは資料の「2 回目からの短い名前」(「丹沢湖(山北町)」→「丹沢湖」)で書く(短い名前の無い地点は、いつも市町村つき。短い名前の文にも [S…] を付ける)。決まった文 [L…] の中の名前はそのまま写す。山の名前も書く文には [Y…] も付ける。",
+  "星の夜は「11月28日(土)の夜」「28日(土)の夜」と書く([S…]・[T…] を付けた文には必ず入れる)。「28日から29日」「28〜29日」「28日深夜」と書かない。夜中の 0 時を過ぎた時刻は「翌2:30」と書く。",
+  "夜に書けるのは、晴れ間の時間帯・晴れ間の長さ・月の無い時間帯・地点・距離・どちらのモードか、と、見どころの事実 [H…]・流星群の事実 [M…] にある名前と時刻だけ。事実に無い星・星座・惑星・流星群の名前は書かない(組の名前・座標を照らしていない対象も書かない)。",
+  "星の件数と「調べていない」「条件を通った地点が無い」は、星の件数 [T…] の「書いてよい言い方」か、星の見送りの決まった文 [L…] で書く。「調べていない」と「条件を通らなかった」を混ぜない。山の件数([N…])と星の件数([T…])を 1 つの文に書かない。",
+  "山の点数と、星の順位・時間を比べない。星の地点どうしを「いちばん」「最も」で比べない。",
+  "山から星の地点までの距離は、案にある組だけ「○○から直線で約○km」と書く([Y…] と [S…] の両方を付ける)。所要時間は書かない。",
+  "近くに星の地点が無い山のことは、足りないもの [G…] の「直線 20km 以内に、星を見るのに向いた場所が見つかっていません」の文で書く(自分で言い切らない)。",
+  "聞かれた夜の雲の予報が調べられていないとき(足りないもの [G…])は、その文を必ず写す。ECMWF の夜・リフト要の地点・星の何日先の文のある夜を書いたら、その決まった文を必ず写す(星の何日先の文は 2026-12-01)。",
+  "[おすすめ] の行には、すすめた山 [Y…] と星 [S…] の id を書く。",
+  "すすめた星の地点に「晴れ間が終わる理由」の決まった文 [L…] があれば、その地点の夜の文のすぐあとに必ず写す(月の出か、雲が広がる見込みか。理由を自分で書き足さない)。",
+  "見どころ [H…]・流星群 [M…] を書いた答えには、見どころの基準の決まった文 [L…](star_basis)を必ず 1 回、そのまま写す。流星群を書いたら、その流星群の決まった文(出現数の目安と注意)も必ず写す。出現数の数字は、その文なしで書かない。",
+  "見どころの文には、夜の表記(「28日(土)の夜」)と、時間帯(宵・夜半・明け方)を書き、印 [H…] を付ける。「28日(土)の夜半」「28日(土)の明け方」とは書かない(「28日(土)の夜の明け方」「28日(土)の夜は、明け方に」と書く)。時刻は事実の時刻だけ(0 時を過ぎたら「翌」)。時刻は時間帯の中の目安で、出・入りの時刻ではない。",
+  "見どころの文に、月・雲・晴れ間のことを混ぜない(それは星の地点の文 [S…] に、事実の値で書く)。",
+  "「見えない」と書けるのは、「今の時期は見えない」の事実 [H…] の対象だけ。見どころに無い対象を「見えない」と書かない(時間帯ごとの上限と、短い時間しか見えない対象は入っていない)。",
+  "見どころは、案ごとに書かない。案を書き終えたあとに空行を入れ、夜ごとに 1 つの段落で 1 回だけ書く(案が 2 つで夜の場所が違っても、同じ夜なら 1 回)。案(山の印 [Y…] のある文)の段落に混ぜない。時刻は、答えですすめる星の地点([おすすめ] の [S…])の晴れ間を合わせた幅の中だけ(verify がその幅で照らす)。資料の時刻は資料の全部の地点の幅で切ってあるので、すすめる地点で時刻が変わる夜は、資料の見どころの「すすめる星の地点が … のとき」の時刻で書く(「書かない」とある対象は書かない。2 つ以上の地点をすすめるときは、晴れ間を合わせた幅)。"
+ ],
+ "mountain_index": [
+  {
+   "id": "m001",
+   "name": "谷川岳"
+  },
+  {
+   "id": "m002",
+   "name": "八ヶ岳(赤岳)"
+  },
+  {
+   "id": "m003",
+   "name": "横岳"
+  },
+  {
+   "id": "m004",
+   "name": "硫黄岳"
+  },
+  {
+   "id": "m005",
+   "name": "東天狗岳"
+  },
+  {
+   "id": "m006",
+   "name": "権現岳"
+  },
+  {
+   "id": "m007",
+   "name": "編笠山"
+  },
+  {
+   "id": "m008",
+   "name": "木曽駒ヶ岳"
+  },
+  {
+   "id": "m009",
+   "name": "宝剣岳"
+  },
+  {
+   "id": "m010",
+   "name": "三ノ沢岳"
+  },
+  {
+   "id": "m011",
+   "name": "空木岳"
+  },
+  {
+   "id": "m012",
+   "name": "富士山(剣ヶ峰)"
+  },
+  {
+   "id": "m013",
+   "name": "天上山(カチカチ山)"
+  },
+  {
+   "id": "m014",
+   "name": "三ツ峠山(開運山)"
+  },
+  {
+   "id": "m015",
+   "name": "黒岳(御坂山地)"
+  },
+  {
+   "id": "m016",
+   "name": "石割山"
+  },
+  {
+   "id": "m017",
+   "name": "鉄砲木ノ頭(明神山)"
+  },
+  {
+   "id": "m018",
+   "name": "杓子山"
+  },
+  {
+   "id": "m019",
+   "name": "竜ヶ岳(本栖湖)"
+  },
+  {
+   "id": "m020",
+   "name": "毛無山(天子山地)"
+  },
+  {
+   "id": "m021",
+   "name": "越前岳"
+  },
+  {
+   "id": "m022",
+   "name": "塔ノ岳"
+  },
+  {
+   "id": "m023",
+   "name": "丹沢山"
+  },
+  {
+   "id": "m024",
+   "name": "蛭ヶ岳"
+  },
+  {
+   "id": "m025",
+   "name": "檜洞丸"
+  },
+  {
+   "id": "m026",
+   "name": "鍋割山"
+  },
+  {
+   "id": "m027",
+   "name": "大山(伊勢原)"
+  },
+  {
+   "id": "m028",
+   "name": "雲取山"
+  },
+  {
+   "id": "m029",
+   "name": "高尾山"
+  },
+  {
+   "id": "m030",
+   "name": "陣馬山"
+  },
+  {
+   "id": "m031",
+   "name": "御岳山"
+  },
+  {
+   "id": "m032",
+   "name": "棒ノ折山(棒ノ嶺)"
+  },
+  {
+   "id": "m033",
+   "name": "笠取山"
+  },
+  {
+   "id": "m034",
+   "name": "燧ヶ岳"
+  },
+  {
+   "id": "m035",
+   "name": "至仏山"
+  },
+  {
+   "id": "m036",
+   "name": "燕岳"
+  },
+  {
+   "id": "m037",
+   "name": "槍ヶ岳"
+  },
+  {
+   "id": "m038",
+   "name": "常念岳"
+  },
+  {
+   "id": "m039",
+   "name": "唐松岳"
+  },
+  {
+   "id": "m040",
+   "name": "西穂高岳"
+  },
+  {
+   "id": "m041",
+   "name": "乗鞍岳(剣ヶ峰)"
+  },
+  {
+   "id": "m042",
+   "name": "美ヶ原(王ヶ頭)"
+  },
+  {
+   "id": "m043",
+   "name": "霧ヶ峰(車山)"
+  },
+  {
+   "id": "m044",
+   "name": "北横岳"
+  },
+  {
+   "id": "m045",
+   "name": "甲斐駒ヶ岳"
+  },
+  {
+   "id": "m046",
+   "name": "北岳"
+  },
+  {
+   "id": "m047",
+   "name": "仙丈ヶ岳"
+  },
+  {
+   "id": "m048",
+   "name": "入笠山"
+  },
+  {
+   "id": "m049",
+   "name": "蓼科山"
+  },
+  {
+   "id": "m050",
+   "name": "金峰山"
+  },
+  {
+   "id": "m051",
+   "name": "瑞牆山"
+  },
+  {
+   "id": "m052",
+   "name": "赤城山(黒檜山)"
+  },
+  {
+   "id": "m053",
+   "name": "榛名山(掃部ヶ岳)"
+  },
+  {
+   "id": "m054",
+   "name": "妙義山(相馬岳)"
+  },
+  {
+   "id": "m055",
+   "name": "木曽御嶽山"
+  },
+  {
+   "id": "m056",
+   "name": "日光白根山"
+  },
+  {
+   "id": "m057",
+   "name": "筑波山(女体山)"
+  },
+  {
+   "id": "m058",
+   "name": "大菩薩嶺"
+  },
+  {
+   "id": "m059",
+   "name": "浅間山(前掛山)"
+  },
+  {
+   "id": "m060",
+   "name": "男体山"
+  },
+  {
+   "id": "m061",
+   "name": "両神山"
+  },
+  {
+   "id": "m062",
+   "name": "甲武信ヶ岳"
+  },
+  {
+   "id": "m063",
+   "name": "乾徳山"
+  },
+  {
+   "id": "m064",
+   "name": "天城山(万三郎岳)"
+  },
+  {
+   "id": "m065",
+   "name": "立山(雄山)"
+  },
+  {
+   "id": "m066",
+   "name": "白馬岳"
+  },
+  {
+   "id": "m067",
+   "name": "白山(御前峰)"
+  },
+  {
+   "id": "m068",
+   "name": "妙高山"
+  },
+  {
+   "id": "m069",
+   "name": "火打山"
+  },
+  {
+   "id": "m070",
+   "name": "苗場山"
+  },
+  {
+   "id": "m071",
+   "name": "那須岳(茶臼岳)"
+  },
+  {
+   "id": "m072",
+   "name": "磐梯山"
+  },
+  {
+   "id": "m073",
+   "name": "安達太良山"
+  },
+  {
+   "id": "m074",
+   "name": "西吾妻山"
+  },
+  {
+   "id": "m075",
+   "name": "蔵王山(熊野岳)"
+  },
+  {
+   "id": "m076",
+   "name": "会津駒ヶ岳"
+  }
+ ],
+ "limits": {
+  "max_chars": 2000,
+  "reliable_up_to_days": 3,
+  "top_per_day": 8,
+  "skip_per_day": 3,
+  "max_straight_line_km": 250,
+  "star_top_per_night": 5,
+  "near_km": 20
+ },
+ "stars": {
+  "mode": "stars",
+  "mode_reason": "milkyway_few",
+  "data_time": "2026-12-03T00:51:52+09:00",
+  "age_hours": 7.2,
+  "stale": false,
+  "status": "ok",
+  "version": "1.3.0",
+  "facts": [
+   {
+    "id": "S001",
+    "kind": "star_night",
+    "site_id": "curated:032",
+    "name": "三浦湾展望台(神津島村)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 34.192385,
+    "lon": 139.144698,
+    "distance_km": 148.2,
+    "distance_say": "直線で約150km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "top",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:01:59.313227+09:00",
+       "2026-12-06T00:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:01〜翌0:00",
+       "18:01",
+       "翌0:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:01:59.313227+09:00",
+       "2026-12-06T04:01:59.313227+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:01〜翌4:01",
+       "18:01",
+       "翌4:01"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 5.966857436944445,
+      "unit": "時間",
+      "say": [
+       "約6 時間"
+      ]
+     }
+    ],
+    "near": [],
+    "say": [
+     "三浦湾展望台(神津島村)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約150km",
+     "約150km",
+     "18:01〜翌0:00",
+     "18:01",
+     "翌0:00",
+     "18:01〜翌4:01",
+     "翌4:01",
+     "約6 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-06T00:00:00+09:00"
+    },
+    "night_rank": 2,
+    "origin": "curated"
+   },
+   {
+    "id": "S002",
+    "kind": "star_night",
+    "site_id": "curated:093",
+    "name": "石廊崎(南伊豆町)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 34.602778,
+    "lon": 138.845278,
+    "distance_km": 119.2,
+    "distance_say": "直線で約120km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "top",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:03:39.509385+09:00",
+       "2026-12-05T23:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜23:00",
+       "18:03",
+       "23:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:03:39.509385+09:00",
+       "2026-12-06T04:03:39.509385+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜翌4:03",
+       "18:03",
+       "翌4:03"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 4.939025170833333,
+      "unit": "時間",
+      "say": [
+       "約4.9 時間"
+      ]
+     }
+    ],
+    "near": [],
+    "say": [
+     "石廊崎(南伊豆町)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約120km",
+     "約120km",
+     "18:03〜23:00",
+     "18:03",
+     "23:00",
+     "18:03〜翌4:03",
+     "翌4:03",
+     "約4.9 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T23:00:00+09:00"
+    },
+    "night_rank": 3,
+    "origin": "curated+test_site"
+   },
+   {
+    "id": "S003",
+    "kind": "star_night",
+    "site_id": "curated:054",
+    "name": "乗鞍高原(松本市)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 36.122174,
+    "lon": 137.627015,
+    "distance_km": 194.2,
+    "distance_say": "直線で約195km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "top",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:05:40.445200+09:00",
+       "2026-12-05T20:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:05〜20:00",
+       "18:05",
+       "20:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:05:40.445200+09:00",
+       "2026-12-06T04:20:40.445200+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:05〜翌4:20",
+       "18:05",
+       "翌4:20"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 1.9054318888888888,
+      "unit": "時間",
+      "say": [
+       "約1.9 時間"
+      ]
+     }
+    ],
+    "near": [],
+    "say": [
+     "乗鞍高原(松本市)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約195km",
+     "約195km",
+     "18:05〜20:00",
+     "18:05",
+     "20:00",
+     "18:05〜翌4:20",
+     "翌4:20",
+     "約1.9 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T20:00:00+09:00"
+    },
+    "night_rank": 4,
+    "origin": "curated"
+   },
+   {
+    "id": "S004",
+    "kind": "star_night",
+    "site_id": "curated:092",
+    "name": "弓ヶ浜(南伊豆町)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 34.632796,
+    "lon": 138.888757,
+    "distance_km": 114.2,
+    "distance_say": "直線で約115km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "top",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:02:19.685638+09:00",
+       "2026-12-06T01:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:02〜翌1:00",
+       "18:02",
+       "翌1:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:02:19.685638+09:00",
+       "2026-12-06T04:02:19.685638+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:02〜翌4:02",
+       "18:02",
+       "翌4:02"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 6.961198433888889,
+      "unit": "時間",
+      "say": [
+       "約7 時間"
+      ]
+     }
+    ],
+    "near": [],
+    "say": [
+     "弓ヶ浜(南伊豆町)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約115km",
+     "約115km",
+     "18:02〜翌1:00",
+     "18:02",
+     "翌1:00",
+     "18:02〜翌4:02",
+     "翌4:02",
+     "約7 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-06T01:00:00+09:00"
+    },
+    "night_rank": 5,
+    "origin": "curated"
+   },
+   {
+    "id": "S005",
+    "kind": "star_night",
+    "site_id": "curated_ext:010",
+    "name": "上高地（河童橋）(松本市)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": true,
+    "lat": 36.2489,
+    "lon": 137.6375,
+    "distance_km": 198.9,
+    "distance_say": "直線で約200km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "top",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:05:20.555628+09:00",
+       "2026-12-05T20:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:05〜20:00",
+       "18:05",
+       "20:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:05:20.555628+09:00",
+       "2026-12-06T04:20:20.555628+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:05〜翌4:20",
+       "18:05",
+       "翌4:20"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 1.91095677,
+      "unit": "時間",
+      "say": [
+       "約1.9 時間"
+      ]
+     }
+    ],
+    "near": [],
+    "say": [
+     "上高地（河童橋）(松本市)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約200km",
+     "約200km",
+     "18:05〜20:00",
+     "18:05",
+     "20:00",
+     "18:05〜翌4:20",
+     "翌4:20",
+     "約1.9 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T20:00:00+09:00"
+    },
+    "night_rank": 6,
+    "origin": "curated_external"
+   },
+   {
+    "id": "S006",
+    "kind": "star_night",
+    "site_id": "curated:056",
+    "name": "白駒の池(佐久穂町・小海町)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 36.05147,
+    "lon": 138.36229,
+    "distance_km": 131.0,
+    "distance_say": "直線で約130km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "top_with_mountain",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:03:40.439253+09:00",
+       "2026-12-05T21:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜21:00",
+       "18:03",
+       "21:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:03:40.439253+09:00",
+       "2026-12-06T04:18:40.439253+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜翌4:18",
+       "18:03",
+       "翌4:18"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 2.9387668741666664,
+      "unit": "時間",
+      "say": [
+       "約2.9 時間"
+      ]
+     }
+    ],
+    "near": [
+     {
+      "fact": "Y012",
+      "mountain_id": "m043",
+      "name": "霧ヶ峰(車山)",
+      "distance_km": 15.9,
+      "say": [
+       "直線で約15km",
+       "約15km"
+      ]
+     }
+    ],
+    "say": [
+     "白駒の池(佐久穂町・小海町)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約130km",
+     "約130km",
+     "18:03〜21:00",
+     "18:03",
+     "21:00",
+     "18:03〜翌4:18",
+     "翌4:18",
+     "約2.9 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T21:00:00+09:00"
+    },
+    "night_rank": 17,
+    "origin": "curated"
+   },
+   {
+    "id": "S007",
+    "kind": "star_night",
+    "site_id": "curated:049",
+    "name": "美ヶ原高原(松本市・上田市・長和町)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 36.230724,
+    "lon": 138.140291,
+    "distance_km": 158.3,
+    "distance_say": "直線で約160km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "top_with_mountain",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:03:20.550204+09:00",
+       "2026-12-05T21:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜21:00",
+       "18:03",
+       "21:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:03:20.550204+09:00",
+       "2026-12-06T04:18:20.550204+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜翌4:18",
+       "18:03",
+       "翌4:18"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 2.94429161,
+      "unit": "時間",
+      "say": [
+       "約2.9 時間"
+      ]
+     }
+    ],
+    "near": [
+     {
+      "fact": "Y012",
+      "mountain_id": "m043",
+      "name": "霧ヶ峰(車山)",
+      "distance_km": 15.1,
+      "say": [
+       "直線で約15km",
+       "約15km"
+      ]
+     }
+    ],
+    "say": [
+     "美ヶ原高原(松本市・上田市・長和町)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約160km",
+     "約160km",
+     "18:03〜21:00",
+     "18:03",
+     "21:00",
+     "18:03〜翌4:18",
+     "翌4:18",
+     "約2.9 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T21:00:00+09:00"
+    },
+    "night_rank": 25,
+    "origin": "curated"
+   },
+   {
+    "id": "S008",
+    "kind": "star_night",
+    "site_id": "curated:053",
+    "name": "白樺湖(茅野市・立科町)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 36.105776,
+    "lon": 138.237963,
+    "distance_km": 143.7,
+    "distance_say": "直線で約145km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "top_with_mountain",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:03:40.439253+09:00",
+       "2026-12-05T21:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜21:00",
+       "18:03",
+       "21:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:03:40.439253+09:00",
+       "2026-12-06T04:18:40.439253+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜翌4:18",
+       "18:03",
+       "翌4:18"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 2.9387668741666664,
+      "unit": "時間",
+      "say": [
+       "約2.9 時間"
+      ]
+     }
+    ],
+    "near": [
+     {
+      "fact": "Y012",
+      "mountain_id": "m043",
+      "name": "霧ヶ峰(車山)",
+      "distance_km": 3.7,
+      "say": [
+       "直線で約4km",
+       "約4km"
+      ]
+     }
+    ],
+    "say": [
+     "白樺湖(茅野市・立科町)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約145km",
+     "約145km",
+     "18:03〜21:00",
+     "18:03",
+     "21:00",
+     "18:03〜翌4:18",
+     "翌4:18",
+     "約2.9 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T21:00:00+09:00"
+    },
+    "night_rank": 28,
+    "origin": "curated"
+   },
+   {
+    "id": "S009",
+    "kind": "star_night",
+    "site_id": "curated:088",
+    "name": "朝霧高原(富士宮市)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 35.385236,
+    "lon": 138.57218,
+    "distance_km": 95.5,
+    "distance_say": "直線で約95km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "near",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:03:20.173984+09:00",
+       "2026-12-05T22:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜22:00",
+       "18:03",
+       "22:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:03:20.173984+09:00",
+       "2026-12-06T04:03:20.173984+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜翌4:03",
+       "18:03",
+       "翌4:03"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 3.9443961155555556,
+      "unit": "時間",
+      "say": [
+       "約3.9 時間"
+      ]
+     }
+    ],
+    "near": [
+     {
+      "fact": "Y004",
+      "mountain_id": "m019",
+      "name": "竜ヶ岳(本栖湖)",
+      "distance_km": 6.9,
+      "say": [
+       "直線で約7km",
+       "約7km"
+      ]
+     }
+    ],
+    "say": [
+     "朝霧高原(富士宮市)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約95km",
+     "約95km",
+     "18:03〜22:00",
+     "18:03",
+     "22:00",
+     "18:03〜翌4:03",
+     "翌4:03",
+     "約3.9 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T22:00:00+09:00"
+    },
+    "night_rank": 44,
+    "origin": "curated"
+   },
+   {
+    "id": "S010",
+    "kind": "star_night",
+    "site_id": "curated:040",
+    "name": "本栖湖(身延町・富士河口湖町)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 35.464306,
+    "lon": 138.585505,
+    "distance_km": 93.9,
+    "distance_say": "直線で約95km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "near",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:03:20.173984+09:00",
+       "2026-12-05T22:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜22:00",
+       "18:03",
+       "22:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:03:20.173984+09:00",
+       "2026-12-06T04:03:20.173984+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:03〜翌4:03",
+       "18:03",
+       "翌4:03"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 3.9443961155555556,
+      "unit": "時間",
+      "say": [
+       "約3.9 時間"
+      ]
+     }
+    ],
+    "near": [
+     {
+      "fact": "Y001",
+      "mountain_id": "m013",
+      "name": "天上山(カチカチ山)",
+      "distance_km": 18.2,
+      "say": [
+       "直線で約20km",
+       "約20km"
+      ]
+     }
+    ],
+    "say": [
+     "本栖湖(身延町・富士河口湖町)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約95km",
+     "約95km",
+     "18:03〜22:00",
+     "18:03",
+     "22:00",
+     "18:03〜翌4:03",
+     "翌4:03",
+     "約3.9 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T22:00:00+09:00"
+    },
+    "night_rank": 48,
+    "origin": "curated"
+   },
+   {
+    "id": "S011",
+    "kind": "star_night",
+    "site_id": "curated_ext:034",
+    "name": "西湖（根場浜）(富士河口湖町)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 35.505,
+    "lon": 138.6653,
+    "distance_km": 86.7,
+    "distance_say": "直線で約85km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "near",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:02:20.170728+09:00",
+       "2026-12-05T23:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:02〜23:00",
+       "18:02",
+       "23:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:02:20.170728+09:00",
+       "2026-12-06T04:02:20.170728+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:02〜翌4:02",
+       "18:02",
+       "翌4:02"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 4.961063686666666,
+      "unit": "時間",
+      "say": [
+       "約5 時間"
+      ]
+     }
+    ],
+    "near": [
+     {
+      "fact": "Y005",
+      "mountain_id": "m018",
+      "name": "杓子山",
+      "distance_km": 18.3,
+      "say": [
+       "直線で約20km",
+       "約20km"
+      ]
+     }
+    ],
+    "say": [
+     "西湖（根場浜）(富士河口湖町)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約85km",
+     "約85km",
+     "18:02〜23:00",
+     "18:02",
+     "23:00",
+     "18:02〜翌4:02",
+     "翌4:02",
+     "約5 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T23:00:00+09:00"
+    },
+    "night_rank": 55,
+    "origin": "curated_external"
+   },
+   {
+    "id": "S012",
+    "kind": "star_night",
+    "site_id": "curated_ext:032",
+    "name": "富士山五合目（富士スバルライン）(富士宮市)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 35.3606,
+    "lon": 138.7306,
+    "distance_km": 81.6,
+    "distance_say": "直線で約80km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "near",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:02:40.020993+09:00",
+       "2026-12-05T23:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:02〜23:00",
+       "18:02",
+       "23:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:02:40.020993+09:00",
+       "2026-12-06T04:02:40.020993+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:02〜翌4:02",
+       "18:02",
+       "翌4:02"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 4.9555497241666675,
+      "unit": "時間",
+      "say": [
+       "約5 時間"
+      ]
+     }
+    ],
+    "near": [
+     {
+      "fact": "Y006",
+      "mountain_id": "m017",
+      "name": "鉄砲木ノ頭(明神山)",
+      "distance_km": 17.9,
+      "say": [
+       "直線で約20km",
+       "約20km"
+      ]
+     },
+     {
+      "fact": "Y007",
+      "mountain_id": "m016",
+      "name": "石割山",
+      "distance_km": 18.5,
+      "say": [
+       "直線で約20km",
+       "約20km"
+      ]
+     },
+     {
+      "fact": "Y008",
+      "mountain_id": "m021",
+      "name": "越前岳",
+      "distance_km": 14.8,
+      "say": [
+       "直線で約15km",
+       "約15km"
+      ]
+     }
+    ],
+    "say": [
+     "富士山五合目（富士スバルライン）(富士宮市)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約80km",
+     "約80km",
+     "18:02〜23:00",
+     "18:02",
+     "23:00",
+     "18:02〜翌4:02",
+     "翌4:02",
+     "約5 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T23:00:00+09:00"
+    },
+    "night_rank": 56,
+    "origin": "curated_external"
+   },
+   {
+    "id": "S013",
+    "kind": "star_night",
+    "site_id": "curated:030",
+    "name": "日原鍾乳洞(奥多摩町)",
+    "group": "primary",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "status": "passed",
+    "reasons": [],
+    "regime": "ECMWF",
+    "rank": null,
+    "requires_lift_access": false,
+    "lat": 35.852521,
+    "lon": 139.041,
+    "distance_km": 67.8,
+    "distance_say": "直線で約70km",
+    "main_ok": true,
+    "main_ng": [],
+    "selected_by": "near",
+    "values": [
+     {
+      "key": "clear_window",
+      "name": "晴れ間の時間帯",
+      "value": [
+       "2026-12-05T18:01:00.305461+09:00",
+       "2026-12-05T23:00:00+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:01〜23:00",
+       "18:01",
+       "23:00"
+      ]
+     },
+     {
+      "key": "moon_free_window",
+      "name": "月の無い時間帯",
+      "value": [
+       "2026-12-05T18:01:00.305461+09:00",
+       "2026-12-06T04:01:00.305461+09:00"
+      ],
+      "unit": null,
+      "say": [
+       "18:01〜翌4:01",
+       "18:01",
+       "翌4:01"
+      ]
+     },
+     {
+      "key": "clear_hours",
+      "name": "晴れ間の長さ",
+      "value": 4.983248483055555,
+      "unit": "時間",
+      "say": [
+       "約5 時間"
+      ]
+     }
+    ],
+    "near": [
+     {
+      "fact": "Y002",
+      "mountain_id": "m031",
+      "name": "御岳山",
+      "distance_km": 12.5,
+      "say": [
+       "直線で約10km",
+       "約10km"
+      ]
+     },
+     {
+      "fact": "Y003",
+      "mountain_id": "m032",
+      "name": "棒ノ折山(棒ノ嶺)",
+      "distance_km": 10.3,
+      "say": [
+       "直線で約10km",
+       "約10km"
+      ]
+     }
+    ],
+    "say": [
+     "日原鍾乳洞(奥多摩町)",
+     "12月5日(土)の夜",
+     "5日(土)の夜",
+     "12月5日(土)",
+     "12月5日",
+     "12/5",
+     "土曜",
+     "土曜日",
+     "(土)",
+     "直線で約70km",
+     "約70km",
+     "18:01〜23:00",
+     "18:01",
+     "23:00",
+     "18:01〜翌4:01",
+     "翌4:01",
+     "約5 時間"
+    ],
+    "window_end": {
+     "cause": "cloud",
+     "at": "2026-12-05T23:00:00+09:00"
+    },
+    "night_rank": 69,
+    "origin": "curated"
+   }
+  ],
+  "counts": [
+   {
+    "id": "T1",
+    "kind": "star_count",
+    "date": "2026-12-05",
+    "weekday": "土",
+    "label": "12月5日(土)の夜",
+    "regime": "ECMWF",
+    "in_range": 450,
+    "passed": 452,
+    "total": 897,
+    "line": null,
+    "state": "passed",
+    "say": [
+     "出発地(横浜)から直線 250km 以内で条件を通った地点は 450 地点",
+     "条件を通った地点は 450 地点",
+     "調べた 897 地点のうち条件を通った地点は 452 地点"
+    ]
+   },
+   {
+    "id": "T2",
+    "kind": "star_count",
+    "date": "2026-12-06",
+    "weekday": "日",
+    "label": "12月6日(日)の夜",
+    "regime": "ECMWF",
+    "in_range": 0,
+    "passed": 0,
+    "total": 897,
+    "line": "12月6日(日)の夜は、調べた 897 地点の中に条件を通った地点がありません(通らなかった理由は、重なりありで 雲 628 地点・光害 349 地点)。",
+    "state": "none_passed",
+    "say": [
+     "出発地(横浜)から直線 250km 以内で条件を通った地点は 0 地点",
+     "条件を通った地点は 0 地点",
+     "調べた 897 地点のうち条件を通った地点は 0 地点"
+    ]
+   }
+  ],
+  "index": [
+   {
+    "id": "curated:001",
+    "label": "神磯の鳥居・大洗海岸(大洗町)",
+    "name": "神磯の鳥居・大洗海岸"
+   },
+   {
+    "id": "curated:005",
+    "label": "鵜の岬海岸(日立市)",
+    "name": "鵜の岬海岸"
+   },
+   {
+    "id": "curated:006",
+    "label": "戦場ヶ原(日光市)",
+    "name": "戦場ヶ原"
+   },
+   {
+    "id": "curated:007",
+    "label": "那須高原(那須町)",
+    "name": "那須高原"
+   },
+   {
+    "id": "curated:008",
+    "label": "湯ノ湖(日光市)",
+    "name": "湯ノ湖"
+   },
+   {
+    "id": "curated:009",
+    "label": "中禅寺湖・千手ケ浜(日光市)",
+    "name": "中禅寺湖・千手ケ浜"
+   },
+   {
+    "id": "curated:011",
+    "label": "野反湖(中之条町)",
+    "name": "野反湖"
+   },
+   {
+    "id": "curated:012",
+    "label": "倉渕水沼公園・くらぶちこども天文台(高崎市)",
+    "name": "倉渕水沼公園・くらぶちこども天文台"
+   },
+   {
+    "id": "curated:013",
+    "label": "赤城大沼(前橋市)",
+    "name": "赤城大沼"
+   },
+   {
+    "id": "curated:014",
+    "label": "新坂平駐車場(前橋市(赤城山))",
+    "name": "新坂平駐車場"
+   },
+   {
+    "id": "curated:016",
+    "label": "秩父ミューズパーク(秩父市・小鹿野町)",
+    "name": "秩父ミューズパーク"
+   },
+   {
+    "id": "curated:017",
+    "label": "堂平天文台(ときがわ町)",
+    "name": "堂平天文台"
+   },
+   {
+    "id": "curated:018",
+    "label": "羊山公園(秩父市)",
+    "name": "羊山公園"
+   },
+   {
+    "id": "curated:019",
+    "label": "中間平緑地公園(寄居町)",
+    "name": "中間平緑地公園"
+   },
+   {
+    "id": "curated:020",
+    "label": "栃本広場(秩父市)",
+    "name": "栃本広場"
+   },
+   {
+    "id": "curated:021",
+    "label": "犬吠埼灯台(銚子市)",
+    "name": "犬吠埼灯台"
+   },
+   {
+    "id": "curated:022",
+    "label": "九十九里ビーチタワー(九十九里町)",
+    "name": "九十九里ビーチタワー"
+   },
+   {
+    "id": "curated:023",
+    "label": "大山千枚田(鴨川市)",
+    "name": "大山千枚田"
+   },
+   {
+    "id": "curated:024",
+    "label": "野島埼灯台(南房総市)",
+    "name": "野島埼灯台"
+   },
+   {
+    "id": "curated:025",
+    "label": "東浪見釣ヶ崎海岸(一宮町)",
+    "name": "東浪見釣ヶ崎海岸"
+   },
+   {
+    "id": "curated:026",
+    "label": "八幡岬公園(勝浦市)",
+    "name": "八幡岬公園"
+   },
+   {
+    "id": "curated:027",
+    "label": "月の沙漠記念公園(御宿町)",
+    "name": "月の沙漠記念公園"
+   },
+   {
+    "id": "curated:028",
+    "label": "奥多摩湖ダムサイトパーキング(奥多摩町)",
+    "name": "奥多摩湖ダムサイトパーキング"
+   },
+   {
+    "id": "curated:029",
+    "label": "月夜見第二駐車場(檜原村)",
+    "name": "月夜見第二駐車場"
+   },
+   {
+    "id": "curated:030",
+    "label": "日原鍾乳洞(奥多摩町)",
+    "name": "日原鍾乳洞"
+   },
+   {
+    "id": "curated:031",
+    "label": "高尾山(八王子市)",
+    "name": "高尾山"
+   },
+   {
+    "id": "curated:032",
+    "label": "三浦湾展望台(神津島村)",
+    "name": "三浦湾展望台"
+   },
+   {
+    "id": "curated:034",
+    "label": "八丈富士(八丈町)",
+    "name": "八丈富士"
+   },
+   {
+    "id": "curated:035",
+    "label": "安房埼灯台(三浦市(城ヶ島))",
+    "name": "安房埼灯台"
+   },
+   {
+    "id": "curated:036",
+    "label": "丹沢湖(山北町)",
+    "name": "丹沢湖"
+   },
+   {
+    "id": "curated:037",
+    "label": "菜の花台(秦野市)",
+    "name": "菜の花台"
+   },
+   {
+    "id": "curated:038",
+    "label": "真鶴半島(真鶴町)",
+    "name": "真鶴半島"
+   },
+   {
+    "id": "curated:039",
+    "label": "大観山展望台(箱根町)",
+    "name": "大観山展望台"
+   },
+   {
+    "id": "curated:040",
+    "label": "本栖湖(身延町・富士河口湖町)",
+    "name": "本栖湖"
+   },
+   {
+    "id": "curated:041",
+    "label": "精進湖 他手合浜(富士河口湖町)",
+    "name": "精進湖 他手合浜"
+   },
+   {
+    "id": "curated:042",
+    "label": "山中湖パノラマ台(山中湖村)",
+    "name": "山中湖パノラマ台"
+   },
+   {
+    "id": "curated:043",
+    "label": "河口湖(富士河口湖町)",
+    "name": "河口湖"
+   },
+   {
+    "id": "curated:044",
+    "label": "美し森展望台(北杜市(清里高原))",
+    "name": "美し森展望台"
+   },
+   {
+    "id": "curated:046",
+    "label": "みずがき山自然公園(北杜市)",
+    "name": "みずがき山自然公園"
+   },
+   {
+    "id": "curated:047",
+    "label": "甘利山(韮崎市)",
+    "name": "甘利山"
+   },
+   {
+    "id": "curated:048",
+    "label": "ヘブンスそのはら(阿智村)",
+    "name": "ヘブンスそのはら"
+   },
+   {
+    "id": "curated:049",
+    "label": "美ヶ原高原(松本市・上田市・長和町)",
+    "name": "美ヶ原高原"
+   },
+   {
+    "id": "curated:051",
+    "label": "横手山ドライブイン(山ノ内町(志賀高原))",
+    "name": "横手山ドライブイン"
+   },
+   {
+    "id": "curated:052",
+    "label": "車山山頂(茅野市)",
+    "name": "車山山頂"
+   },
+   {
+    "id": "curated:053",
+    "label": "白樺湖(茅野市・立科町)",
+    "name": "白樺湖"
+   },
+   {
+    "id": "curated:054",
+    "label": "乗鞍高原(松本市)",
+    "name": "乗鞍高原"
+   },
+   {
+    "id": "curated:055",
+    "label": "美ヶ原自然保護センター(松本市(ビーナスライン沿い))",
+    "name": "美ヶ原自然保護センター"
+   },
+   {
+    "id": "curated:056",
+    "label": "白駒の池(佐久穂町・小海町)",
+    "name": "白駒の池"
+   },
+   {
+    "id": "curated:058",
+    "label": "妙高高原(妙高市)",
+    "name": "妙高高原"
+   },
+   {
+    "id": "curated:061",
+    "label": "星峠の棚田(十日町市)",
+    "name": "星峠の棚田"
+   },
+   {
+    "id": "curated:062",
+    "label": "苗場スキー場(湯沢町)",
+    "name": "苗場スキー場"
+   },
+   {
+    "id": "curated:063",
+    "label": "弥彦山(弥彦村)",
+    "name": "弥彦山"
+   },
+   {
+    "id": "curated:064",
+    "label": "ドンデン高原(佐渡市)",
+    "name": "ドンデン高原"
+   },
+   {
+    "id": "curated:065",
+    "label": "白雲台(佐渡市)",
+    "name": "白雲台"
+   },
+   {
+    "id": "curated:066",
+    "label": "立山室堂平(立山町)",
+    "name": "立山室堂平"
+   },
+   {
+    "id": "curated:067",
+    "label": "立山弥陀ヶ原(立山町)",
+    "name": "立山弥陀ヶ原"
+   },
+   {
+    "id": "curated:068",
+    "label": "ホテル立山(立山町)",
+    "name": "ホテル立山"
+   },
+   {
+    "id": "curated:069",
+    "label": "立山山麓スキー場(富山市)",
+    "name": "立山山麓スキー場"
+   },
+   {
+    "id": "curated:070",
+    "label": "相倉合掌造り集落(南砺市(五箇山))",
+    "name": "相倉合掌造り集落"
+   },
+   {
+    "id": "curated:071",
+    "label": "剱沢キャンプ場(立山町)",
+    "name": "剱沢キャンプ場"
+   },
+   {
+    "id": "curated:072",
+    "label": "柳田星の観察館満天星(能登町)",
+    "name": "柳田星の観察館満天星"
+   },
+   {
+    "id": "curated:073",
+    "label": "恋路海岸(能登町)",
+    "name": "恋路海岸"
+   },
+   {
+    "id": "curated:074",
+    "label": "見附島(珠洲市)",
+    "name": "見附島"
+   },
+   {
+    "id": "curated:075",
+    "label": "白山(白山市)",
+    "name": "白山"
+   },
+   {
+    "id": "curated:076",
+    "label": "銀河の里キゴ山(金沢市)",
+    "name": "銀河の里キゴ山"
+   },
+   {
+    "id": "curated:077",
+    "label": "南六呂師(大野市)",
+    "name": "南六呂師"
+   },
+   {
+    "id": "curated:078",
+    "label": "九頭竜湖(大野市)",
+    "name": "九頭竜湖"
+   },
+   {
+    "id": "curated:080",
+    "label": "三方五湖レインボーライン山頂公園(美浜町・若狭町)",
+    "name": "三方五湖レインボーライン山頂公園"
+   },
+   {
+    "id": "curated:082",
+    "label": "ひるがの高原(郡上市)",
+    "name": "ひるがの高原"
+   },
+   {
+    "id": "curated:083",
+    "label": "乗鞍畳平(高山市)",
+    "name": "乗鞍畳平"
+   },
+   {
+    "id": "curated:084",
+    "label": "白川郷(白川村)",
+    "name": "白川郷"
+   },
+   {
+    "id": "curated:086",
+    "label": "新穂高ロープウェイ(高山市)",
+    "name": "新穂高ロープウェイ"
+   },
+   {
+    "id": "curated:087",
+    "label": "郡上八幡城(郡上市)",
+    "name": "郡上八幡城"
+   },
+   {
+    "id": "curated:088",
+    "label": "朝霧高原(富士宮市)",
+    "name": "朝霧高原"
+   },
+   {
+    "id": "curated:089",
+    "label": "田貫湖(富士宮市)",
+    "name": "田貫湖"
+   },
+   {
+    "id": "curated:090",
+    "label": "爪木崎(下田市)",
+    "name": "爪木崎"
+   },
+   {
+    "id": "curated:091",
+    "label": "天城高原(伊豆市)",
+    "name": "天城高原"
+   },
+   {
+    "id": "curated:092",
+    "label": "弓ヶ浜(南伊豆町)",
+    "name": "弓ヶ浜"
+   },
+   {
+    "id": "curated:093",
+    "label": "石廊崎(南伊豆町)",
+    "name": "石廊崎"
+   },
+   {
+    "id": "curated:094",
+    "label": "寸又峡(川根本町)",
+    "name": "寸又峡"
+   },
+   {
+    "id": "curated:095",
+    "label": "伊良湖岬(田原市)",
+    "name": "伊良湖岬"
+   },
+   {
+    "id": "curated:096",
+    "label": "茶臼山高原(豊根村)",
+    "name": "茶臼山高原"
+   },
+   {
+    "id": "curated:097",
+    "label": "つぐ高原グリーンパーク(北設楽郡設楽町)",
+    "name": "つぐ高原グリーンパーク"
+   },
+   {
+    "id": "curated:098",
+    "label": "スターフォーレスト御園(東栄町)",
+    "name": "スターフォーレスト御園"
+   },
+   {
+    "id": "curated_ext:001",
+    "label": "銀河もみじキャンプ場(阿智村)",
+    "name": "銀河もみじキャンプ場"
+   },
+   {
+    "id": "curated_ext:002",
+    "label": "浪合パーク(阿智村)",
+    "name": "浪合パーク"
+   },
+   {
+    "id": "curated_ext:003",
+    "label": "王ヶ頭(松本市)",
+    "name": "王ヶ頭"
+   },
+   {
+    "id": "curated_ext:004",
+    "label": "霧ヶ峰高原（富士見台）(諏訪市)",
+    "name": "霧ヶ峰高原（富士見台）"
+   },
+   {
+    "id": "curated_ext:005",
+    "label": "野辺山宇宙電波観測所(南牧村)",
+    "name": "野辺山宇宙電波観測所"
+   },
+   {
+    "id": "curated_ext:006",
+    "label": "八ヶ岳ふれあい公園(南牧村)",
+    "name": "八ヶ岳ふれあい公園"
+   },
+   {
+    "id": "curated_ext:007",
+    "label": "千畳敷カール(駒ヶ根市)",
+    "name": "千畳敷カール"
+   },
+   {
+    "id": "curated_ext:008",
+    "label": "栂池自然園(小谷村)",
+    "name": "栂池自然園"
+   },
+   {
+    "id": "curated_ext:009",
+    "label": "八方池(白馬村)",
+    "name": "八方池"
+   },
+   {
+    "id": "curated_ext:010",
+    "label": "上高地（河童橋）(松本市)",
+    "name": "上高地（河童橋）"
+   },
+   {
+    "id": "curated_ext:011",
+    "label": "開田高原(木曽町)",
+    "name": "開田高原"
+   },
+   {
+    "id": "curated_ext:012",
+    "label": "高ボッチ高原(塩尻市)",
+    "name": "高ボッチ高原"
+   },
+   {
+    "id": "curated_ext:013",
+    "label": "陣馬形山キャンプ場(飯島町)",
+    "name": "陣馬形山キャンプ場"
+   },
+   {
+    "id": "curated_ext:014",
+    "label": "志賀高原（渋峠）(中之条町)",
+    "name": "志賀高原（渋峠）"
+   },
+   {
+    "id": "curated_ext:015",
+    "label": "日光白根山ロープウェイ山頂駅(日光市)",
+    "name": "日光白根山ロープウェイ山頂駅"
+   },
+   {
+    "id": "curated_ext:016",
+    "label": "八方ヶ原（大間々駐車場）(那須塩原市)",
+    "name": "八方ヶ原（大間々駐車場）"
+   },
+   {
+    "id": "curated_ext:017",
+    "label": "那須高原（駒止の滝展望台）(那須町)",
+    "name": "那須高原（駒止の滝展望台）"
+   },
+   {
+    "id": "curated_ext:018",
+    "label": "県立ぐんま天文台(高山村)",
+    "name": "県立ぐんま天文台"
+   },
+   {
+    "id": "curated_ext:019",
+    "label": "吹割の滝駐車場(沼田市)",
+    "name": "吹割の滝駐車場"
+   },
+   {
+    "id": "curated_ext:020",
+    "label": "榛名山（榛名湖畔）(高崎市)",
+    "name": "榛名山（榛名湖畔）"
+   },
+   {
+    "id": "curated_ext:021",
+    "label": "みかわ（道の駅おおた周辺）(太田市)",
+    "name": "みかわ（道の駅おおた周辺）"
+   },
+   {
+    "id": "curated_ext:022",
+    "label": "秩父・美の山公園(秩父市)",
+    "name": "秩父・美の山公園"
+   },
+   {
+    "id": "curated_ext:023",
+    "label": "三峰神社周辺(秩父市)",
+    "name": "三峰神社周辺"
+   },
+   {
+    "id": "curated_ext:024",
+    "label": "城峰公園(皆野町)",
+    "name": "城峰公園"
+   },
+   {
+    "id": "curated_ext:025",
+    "label": "奥多摩周遊道路（月夜見第一駐車場）(奥多摩町)",
+    "name": "奥多摩周遊道路（月夜見第一駐車場）"
+   },
+   {
+    "id": "curated_ext:026",
+    "label": "檜原都民の森(檜原村)",
+    "name": "檜原都民の森"
+   },
+   {
+    "id": "curated_ext:027",
+    "label": "城ヶ島（馬の背洞門）(三浦市)",
+    "name": "城ヶ島（馬の背洞門）"
+   },
+   {
+    "id": "curated_ext:028",
+    "label": "長井海手公園 ソレイユの丘(三浦市)",
+    "name": "長井海手公園 ソレイユの丘"
+   },
+   {
+    "id": "curated_ext:029",
+    "label": "東浪見海岸（鳥居周辺）(一宮町)",
+    "name": "東浪見海岸（鳥居周辺）"
+   },
+   {
+    "id": "curated_ext:030",
+    "label": "鋸南ほしふるキャンプ場(鋸南町)",
+    "name": "鋸南ほしふるキャンプ場"
+   },
+   {
+    "id": "curated_ext:031",
+    "label": "九十九里浜（片貝海岸）(九十九里町)",
+    "name": "九十九里浜（片貝海岸）"
+   },
+   {
+    "id": "curated_ext:032",
+    "label": "富士山五合目（富士スバルライン）(富士宮市)",
+    "name": "富士山五合目（富士スバルライン）"
+   },
+   {
+    "id": "curated_ext:033",
+    "label": "新屋山神社 奥宮周辺(山中湖村)",
+    "name": "新屋山神社 奥宮周辺"
+   },
+   {
+    "id": "curated_ext:034",
+    "label": "西湖（根場浜）(富士河口湖町)",
+    "name": "西湖（根場浜）"
+   },
+   {
+    "id": "curated_ext:035",
+    "label": "乙女峠(御殿場市)",
+    "name": "乙女峠"
+   },
+   {
+    "id": "curated_ext:036",
+    "label": "大菩薩峠(甲州市)",
+    "name": "大菩薩峠"
+   },
+   {
+    "id": "curated_ext:037",
+    "label": "笹ヶ峰高原(妙高市)",
+    "name": "笹ヶ峰高原"
+   },
+   {
+    "id": "curated_ext:038",
+    "label": "妙高高原（イモリ池）(妙高市)",
+    "name": "妙高高原（イモリ池）"
+   },
+   {
+    "id": "curated_ext:039",
+    "label": "枝折峠(魚沼市)",
+    "name": "枝折峠"
+   },
+   {
+    "id": "curated_ext:040",
+    "label": "美人林(十日町市)",
+    "name": "美人林"
+   },
+   {
+    "id": "curated_ext:041",
+    "label": "福島潟(新潟市)",
+    "name": "福島潟"
+   },
+   {
+    "id": "curated_ext:042",
+    "label": "津南町・マウンテンパーク津南(津南町)",
+    "name": "津南町・マウンテンパーク津南"
+   },
+   {
+    "id": "curated_ext:043",
+    "label": "佐渡島・白木峰展望台(佐渡市)",
+    "name": "佐渡島・白木峰展望台"
+   },
+   {
+    "id": "curated_ext:044",
+    "label": "奥只見ダム(魚沼市)",
+    "name": "奥只見ダム"
+   },
+   {
+    "id": "curated_ext:045",
+    "label": "水窪ダム(浜松市)",
+    "name": "水窪ダム"
+   },
+   {
+    "id": "curated_ext:046",
+    "label": "細江奥山高原(浜松市)",
+    "name": "細江奥山高原"
+   },
+   {
+    "id": "curated_ext:047",
+    "label": "西伊豆スカイライン（仁科峠）(西伊豆町)",
+    "name": "西伊豆スカイライン（仁科峠）"
+   },
+   {
+    "id": "curated_ext:048",
+    "label": "富士山吉原（雲海スポット）(富士宮市)",
+    "name": "富士山吉原（雲海スポット）"
+   },
+   {
+    "id": "curated_ext:049",
+    "label": "段戸裏谷原生林 きららの森(豊田市)",
+    "name": "段戸裏谷原生林 きららの森"
+   },
+   {
+    "id": "curated_ext:050",
+    "label": "つくで高原(新城市)",
+    "name": "つくで高原"
+   },
+   {
+    "id": "curated_ext:051",
+    "label": "佐久島(西尾市)",
+    "name": "佐久島"
+   },
+   {
+    "id": "curated_ext:052",
+    "label": "面ノ木園地(根羽村)",
+    "name": "面ノ木園地"
+   },
+   {
+    "id": "curated_ext:053",
+    "label": "恵那山ウェルネスキャンプ場(中津川市)",
+    "name": "恵那山ウェルネスキャンプ場"
+   },
+   {
+    "id": "curated_ext:054",
+    "label": "伊吹山ドライブウェイ（山頂駐車場）(揖斐川町)",
+    "name": "伊吹山ドライブウェイ（山頂駐車場）"
+   },
+   {
+    "id": "curated_ext:055",
+    "label": "池田山（展望台）(池田町)",
+    "name": "池田山（展望台）"
+   },
+   {
+    "id": "curated_ext:056",
+    "label": "乗鞍岳スカイライン（平湯峠）(高山市)",
+    "name": "乗鞍岳スカイライン（平湯峠）"
+   },
+   {
+    "id": "curated_ext:057",
+    "label": "数河高原(飛驒市)",
+    "name": "数河高原"
+   },
+   {
+    "id": "curated_ext:058",
+    "label": "能登半島・白米千枚田(輪島市)",
+    "name": "能登半島・白米千枚田"
+   },
+   {
+    "id": "curated_ext:059",
+    "label": "能登・ヤセの断崖(志賀町)",
+    "name": "能登・ヤセの断崖"
+   },
+   {
+    "id": "curated_ext:060",
+    "label": "獅子吼高原(金沢市)",
+    "name": "獅子吼高原"
+   },
+   {
+    "id": "curated_ext:061",
+    "label": "有峰湖(富山市)",
+    "name": "有峰湖"
+   },
+   {
+    "id": "curated_ext:062",
+    "label": "黒部峡谷（欅平）(黒部市)",
+    "name": "黒部峡谷（欅平）"
+   },
+   {
+    "id": "test:富士山頂",
+    "label": "富士山頂(富士宮市)",
+    "name": "富士山頂"
+   },
+   {
+    "id": "test:須走口五合目",
+    "label": "須走口五合目(小山町)",
+    "name": "須走口五合目"
+   },
+   {
+    "id": "test:八ヶ岳南麓天文台",
+    "label": "八ヶ岳南麓天文台(北杜市)",
+    "name": "八ヶ岳南麓天文台"
+   },
+   {
+    "id": "test:いすみ鉄道踏切",
+    "label": "いすみ鉄道踏切(いすみ市)",
+    "name": "いすみ鉄道踏切"
+   },
+   {
+    "id": "viewpoint:300781590",
+    "label": "四十八滝(湯沢町)",
+    "name": "四十八滝"
+   },
+   {
+    "id": "viewpoint:302618757",
+    "label": "東沢大橋展望台(北杜市)",
+    "name": "東沢大橋展望台"
+   },
+   {
+    "id": "viewpoint:304566283",
+    "label": "スカイガーデン(横浜市)",
+    "name": "スカイガーデン"
+   },
+   {
+    "id": "viewpoint:340371190",
+    "label": "マリンタワー(いわき市)",
+    "name": "マリンタワー"
+   },
+   {
+    "id": "viewpoint:365787022",
+    "label": "桜山展望台(入間市)",
+    "name": "桜山展望台"
+   },
+   {
+    "id": "viewpoint:391237969",
+    "label": "Lakeside Observation Building(箱根町)",
+    "name": "Lakeside Observation Building"
+   },
+   {
+    "id": "viewpoint:417314623",
+    "label": "栗ヶ岳(掛川市)",
+    "name": "栗ヶ岳"
+   },
+   {
+    "id": "viewpoint:496001614",
+    "label": "御坂峠(富士河口湖町)",
+    "name": "御坂峠"
+   },
+   {
+    "id": "viewpoint:631463070",
+    "label": "妙音沢(Myouon Zawa)(新座市・viewpoint:631463070)",
+    "name": "妙音沢(Myouon Zawa)"
+   },
+   {
+    "id": "viewpoint:631463071",
+    "label": "妙音沢(Myouon Zawa)(新座市・viewpoint:631463071)",
+    "name": "妙音沢(Myouon Zawa)"
+   },
+   {
+    "id": "viewpoint:702326976",
+    "label": "金比羅台(八王子市)",
+    "name": "金比羅台"
+   },
+   {
+    "id": "viewpoint:714929634",
+    "label": "ビンカ峠(浜松市)",
+    "name": "ビンカ峠"
+   },
+   {
+    "id": "viewpoint:734220423",
+    "label": "Kaze-no-oka Overlook(横浜市)",
+    "name": "Kaze-no-oka Overlook"
+   },
+   {
+    "id": "viewpoint:766785323",
+    "label": "谷川岳展望台(みなかみ町)",
+    "name": "谷川岳展望台"
+   },
+   {
+    "id": "viewpoint:771342043",
+    "label": "しだれ柳(松戸市)",
+    "name": "しだれ柳"
+   },
+   {
+    "id": "viewpoint:771373068",
+    "label": "八丁池展望台(伊豆市)",
+    "name": "八丁池展望台"
+   },
+   {
+    "id": "viewpoint:777523388",
+    "label": "香貫山展望台(沼津市)",
+    "name": "香貫山展望台"
+   },
+   {
+    "id": "viewpoint:824017756",
+    "label": "小仏峠(八王子市)",
+    "name": "小仏峠"
+   },
+   {
+    "id": "viewpoint:919282252",
+    "label": "東京シティビュー(港区)",
+    "name": "東京シティビュー"
+   },
+   {
+    "id": "viewpoint:945081916",
+    "label": "高尾山　大見晴園地(八王子市)",
+    "name": "高尾山　大見晴園地"
+   },
+   {
+    "id": "viewpoint:983502848",
+    "label": "大望峠展望台(長野市)",
+    "name": "大望峠展望台"
+   },
+   {
+    "id": "viewpoint:1056014196",
+    "label": "毛戸岬(勝浦市)",
+    "name": "毛戸岬"
+   },
+   {
+    "id": "viewpoint:1093276379",
+    "label": "Observation Deck (North)(成田市)",
+    "name": "Observation Deck (North)"
+   },
+   {
+    "id": "viewpoint:1234428822",
+    "label": "三条ノ滝展望台(檜枝岐村)",
+    "name": "三条ノ滝展望台"
+   },
+   {
+    "id": "viewpoint:1353992419",
+    "label": "本白根山展望所(草津町)",
+    "name": "本白根山展望所"
+   },
+   {
+    "id": "viewpoint:1394715627",
+    "label": "Carrot Tower 26F(世田谷区)",
+    "name": "Carrot Tower 26F"
+   },
+   {
+    "id": "viewpoint:1400767918",
+    "label": "円山花木園(静岡市)",
+    "name": "円山花木園"
+   },
+   {
+    "id": "viewpoint:1402646535",
+    "label": "砂払い五合目「下り」(小山町)",
+    "name": "砂払い五合目「下り」"
+   },
+   {
+    "id": "viewpoint:1436512588",
+    "label": "すすきの草原(箱根町)",
+    "name": "すすきの草原"
+   },
+   {
+    "id": "viewpoint:1439037612",
+    "label": "Sky Circus(豊島区)",
+    "name": "Sky Circus"
+   },
+   {
+    "id": "viewpoint:1447614193",
+    "label": "物見峠(厚木市)",
+    "name": "物見峠"
+   },
+   {
+    "id": "viewpoint:1447614778",
+    "label": "むじな坂峠(厚木市)",
+    "name": "むじな坂峠"
+   },
+   {
+    "id": "viewpoint:1499560062",
+    "label": "黒船展望台(下田市)",
+    "name": "黒船展望台"
+   },
+   {
+    "id": "viewpoint:1525926868",
+    "label": "聖峰(伊勢原市)",
+    "name": "聖峰"
+   },
+   {
+    "id": "viewpoint:1525932293",
+    "label": "松田山　夜景スポット(松田町)",
+    "name": "松田山　夜景スポット"
+   },
+   {
+    "id": "viewpoint:1632894605",
+    "label": "六道山展望台(武蔵村山市)",
+    "name": "六道山展望台"
+   },
+   {
+    "id": "viewpoint:1633845141",
+    "label": "のげやまこうえんてんぼうだい(横浜市)",
+    "name": "のげやまこうえんてんぼうだい"
+   },
+   {
+    "id": "viewpoint:1657971581",
+    "label": "第4休憩所(青梅市)",
+    "name": "第4休憩所"
+   },
+   {
+    "id": "viewpoint:1657971598",
+    "label": "第3休憩所(青梅市)",
+    "name": "第3休憩所"
+   },
+   {
+    "id": "viewpoint:1667665516",
+    "label": "稲荷山公園展望台(狭山市)",
+    "name": "稲荷山公園展望台"
+   },
+   {
+    "id": "viewpoint:1678068361",
+    "label": "薬師堂のマキ(さいたま市)",
+    "name": "薬師堂のマキ"
+   },
+   {
+    "id": "viewpoint:1678499478",
+    "label": "富士山とランドマークタワー(横浜市)",
+    "name": "富士山とランドマークタワー"
+   },
+   {
+    "id": "viewpoint:1705606648",
+    "label": "明治百年記念展望台(富津市)",
+    "name": "明治百年記念展望台"
+   },
+   {
+    "id": "viewpoint:1707830135",
+    "label": "展望ベンチ(秦野市)",
+    "name": "展望ベンチ"
+   },
+   {
+    "id": "viewpoint:1719284136",
+    "label": "平塚テレビ中継局(平塚市)",
+    "name": "平塚テレビ中継局"
+   },
+   {
+    "id": "viewpoint:1750408531",
+    "label": "新幹線が見える丘(綾瀬市)",
+    "name": "新幹線が見える丘"
+   },
+   {
+    "id": "viewpoint:1759805124",
+    "label": "夜景パノラマ展望台(前橋市)",
+    "name": "夜景パノラマ展望台"
+   },
+   {
+    "id": "viewpoint:1760980799",
+    "label": "対島の滝展望台(伊東市)",
+    "name": "対島の滝展望台"
+   },
+   {
+    "id": "viewpoint:1761798194",
+    "label": "黄金崎(西伊豆町)",
+    "name": "黄金崎"
+   },
+   {
+    "id": "viewpoint:1782561793",
+    "label": "祇園山見晴台(鎌倉市)",
+    "name": "祇園山見晴台"
+   },
+   {
+    "id": "viewpoint:1826053372",
+    "label": "パノラマ台(鎌倉市)",
+    "name": "パノラマ台"
+   },
+   {
+    "id": "viewpoint:1826211444",
+    "label": "景観百選(富士山)(鎌倉市)",
+    "name": "景観百選(富士山)"
+   },
+   {
+    "id": "viewpoint:1863871113",
+    "label": "石割山(山中湖村)",
+    "name": "石割山"
+   },
+   {
+    "id": "viewpoint:1873552277",
+    "label": "赤ぼっこ(東京都)",
+    "name": "赤ぼっこ"
+   },
+   {
+    "id": "viewpoint:1873552289",
+    "label": "天狗岩(東京都)",
+    "name": "天狗岩"
+   },
+   {
+    "id": "viewpoint:1880385539",
+    "label": "テレコムセンター展望室(江東区)",
+    "name": "テレコムセンター展望室"
+   },
+   {
+    "id": "viewpoint:1894606315",
+    "label": "湯ノ峰夕陽天望苑(長野市)",
+    "name": "湯ノ峰夕陽天望苑"
+   },
+   {
+    "id": "viewpoint:1915115466",
+    "label": "関八州見晴台(飯能市)",
+    "name": "関八州見晴台"
+   },
+   {
+    "id": "viewpoint:1918752654",
+    "label": "富士見峠台(裾野市)",
+    "name": "富士見峠台"
+   },
+   {
+    "id": "viewpoint:2008102149",
+    "label": "富士岬平(山中湖村)",
+    "name": "富士岬平"
+   },
+   {
+    "id": "viewpoint:2014428737",
+    "label": "東海館望楼(伊東市)",
+    "name": "東海館望楼"
+   },
+   {
+    "id": "viewpoint:2034734061",
+    "label": "おさるの山(日光市)",
+    "name": "おさるの山"
+   },
+   {
+    "id": "viewpoint:2038087727",
+    "label": "見晴台(伊勢原市)",
+    "name": "見晴台"
+   },
+   {
+    "id": "viewpoint:2055694270",
+    "label": "華厳の滝(日光市・viewpoint:2055694270)",
+    "name": "華厳の滝"
+   },
+   {
+    "id": "viewpoint:2057588964",
+    "label": "大福山展望台(市原市)",
+    "name": "大福山展望台"
+   },
+   {
+    "id": "viewpoint:2068114589",
+    "label": "小廬山(文京区)",
+    "name": "小廬山"
+   },
+   {
+    "id": "viewpoint:2068140284",
+    "label": "富士見台(秦野市)",
+    "name": "富士見台"
+   },
+   {
+    "id": "viewpoint:2090550553",
+    "label": "鷹取山(相模原市)",
+    "name": "鷹取山"
+   },
+   {
+    "id": "viewpoint:2091831585",
+    "label": "石の反橋(東京都)",
+    "name": "石の反橋"
+   },
+   {
+    "id": "viewpoint:2092311251",
+    "label": "外輪山　三原山展望所(東京都)",
+    "name": "外輪山　三原山展望所"
+   },
+   {
+    "id": "viewpoint:2092322082",
+    "label": "火口展望場(東京都)",
+    "name": "火口展望場"
+   },
+   {
+    "id": "viewpoint:2092326821",
+    "label": "火口展望台(東京都)",
+    "name": "火口展望台"
+   },
+   {
+    "id": "viewpoint:2092334559",
+    "label": "火口南展望所(東京都)",
+    "name": "火口南展望所"
+   },
+   {
+    "id": "viewpoint:2092340618",
+    "label": "櫛形山展望台(東京都)",
+    "name": "櫛形山展望台"
+   },
+   {
+    "id": "viewpoint:2092344350",
+    "label": "新火口展望台(東京都)",
+    "name": "新火口展望台"
+   },
+   {
+    "id": "viewpoint:2118990298",
+    "label": "ボム・サッグ(東京都)",
+    "name": "ボム・サッグ"
+   },
+   {
+    "id": "viewpoint:2119232537",
+    "label": "波浮港見晴台(東京都)",
+    "name": "波浮港見晴台"
+   },
+   {
+    "id": "viewpoint:2119549836",
+    "label": "鉄砲場(東京都)",
+    "name": "鉄砲場"
+   },
+   {
+    "id": "viewpoint:2119585746",
+    "label": "筆島(東京都)",
+    "name": "筆島"
+   },
+   {
+    "id": "viewpoint:2119661011",
+    "label": "展望広場(東京都)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:2128595399",
+    "label": "小熊(東京都)",
+    "name": "小熊"
+   },
+   {
+    "id": "viewpoint:2128595407",
+    "label": "溶岩樹型(東京都)",
+    "name": "溶岩樹型"
+   },
+   {
+    "id": "viewpoint:2128808370",
+    "label": "展望台(鎌倉市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:2132341028",
+    "label": "あじさい坂(栃木市)",
+    "name": "あじさい坂"
+   },
+   {
+    "id": "viewpoint:2132341746",
+    "label": "太平山神社(栃木市)",
+    "name": "太平山神社"
+   },
+   {
+    "id": "viewpoint:2132364034",
+    "label": "謙信平(栃木市)",
+    "name": "謙信平"
+   },
+   {
+    "id": "viewpoint:2134199633",
+    "label": "展望デッキ(成田市)",
+    "name": "展望デッキ"
+   },
+   {
+    "id": "viewpoint:2149160657",
+    "label": "レンゲツツジ群落(嬬恋村)",
+    "name": "レンゲツツジ群落"
+   },
+   {
+    "id": "viewpoint:2190539042",
+    "label": "金比羅公園展望台(あきる野市)",
+    "name": "金比羅公園展望台"
+   },
+   {
+    "id": "viewpoint:2217829128",
+    "label": "百蔵山(大月市)",
+    "name": "百蔵山"
+   },
+   {
+    "id": "viewpoint:2241101922",
+    "label": "川崎マリエン(川崎市)",
+    "name": "川崎マリエン"
+   },
+   {
+    "id": "viewpoint:2270165415",
+    "label": "足柄公園(小山町)",
+    "name": "足柄公園"
+   },
+   {
+    "id": "viewpoint:2273400287",
+    "label": "水の手展望台(小諸市)",
+    "name": "水の手展望台"
+   },
+   {
+    "id": "viewpoint:2275292373",
+    "label": "富士見展望台(小諸市)",
+    "name": "富士見展望台"
+   },
+   {
+    "id": "viewpoint:2290005669",
+    "label": "富士山撮影ポイント(鳴沢村)",
+    "name": "富士山撮影ポイント"
+   },
+   {
+    "id": "viewpoint:2319161782",
+    "label": "クロスケの家(所沢市)",
+    "name": "クロスケの家"
+   },
+   {
+    "id": "viewpoint:2319204646",
+    "label": "県庁本庁舎(King)屋上展望台(横浜市)",
+    "name": "県庁本庁舎(King)屋上展望台"
+   },
+   {
+    "id": "viewpoint:2337748020",
+    "label": "雷岩(甲州市)",
+    "name": "雷岩"
+   },
+   {
+    "id": "viewpoint:2355662302",
+    "label": "導水管(世田谷区)",
+    "name": "導水管"
+   },
+   {
+    "id": "viewpoint:2372853902",
+    "label": "黒山三滝 男滝・女滝(越生町)",
+    "name": "黒山三滝 男滝・女滝"
+   },
+   {
+    "id": "viewpoint:2372864280",
+    "label": "上谷の大クス(越生町)",
+    "name": "上谷の大クス"
+   },
+   {
+    "id": "viewpoint:2375871399",
+    "label": "寺坂棚田(横瀬町)",
+    "name": "寺坂棚田"
+   },
+   {
+    "id": "viewpoint:2383468588",
+    "label": "高取城跡(越生町)",
+    "name": "高取城跡"
+   },
+   {
+    "id": "viewpoint:2388566136",
+    "label": "東京都庁展望室 北(新宿区)",
+    "name": "東京都庁展望室 北"
+   },
+   {
+    "id": "viewpoint:2388566137",
+    "label": "東京都庁展望室 南(新宿区)",
+    "name": "東京都庁展望室 南"
+   },
+   {
+    "id": "viewpoint:2390245417",
+    "label": "しらびそ峠(飯田市)",
+    "name": "しらびそ峠"
+   },
+   {
+    "id": "viewpoint:2407032548",
+    "label": "米子硫黄鉱山跡(須坂市)",
+    "name": "米子硫黄鉱山跡"
+   },
+   {
+    "id": "viewpoint:2407032549",
+    "label": "米子大瀑布（観爆）(須坂市・viewpoint:2407032549)",
+    "name": "米子大瀑布（観爆）"
+   },
+   {
+    "id": "viewpoint:2407032568",
+    "label": "米子大瀑布（観爆）(須坂市・viewpoint:2407032568)",
+    "name": "米子大瀑布（観爆）"
+   },
+   {
+    "id": "viewpoint:2410872058",
+    "label": "首都圏4000万人の生活と産業を支える東京港(品川区)",
+    "name": "首都圏4000万人の生活と産業を支える東京港"
+   },
+   {
+    "id": "viewpoint:2422438474",
+    "label": "天狗岩(都留市)",
+    "name": "天狗岩"
+   },
+   {
+    "id": "viewpoint:2435296345",
+    "label": "白丸発電所(東京都)",
+    "name": "白丸発電所"
+   },
+   {
+    "id": "viewpoint:2455022781",
+    "label": "救命艇(江東区)",
+    "name": "救命艇"
+   },
+   {
+    "id": "viewpoint:2455026456",
+    "label": "２、３番ハッチ(江東区)",
+    "name": "２、３番ハッチ"
+   },
+   {
+    "id": "viewpoint:2463530568",
+    "label": "樽沢トンネル(東吾妻町)",
+    "name": "樽沢トンネル"
+   },
+   {
+    "id": "viewpoint:2463546459",
+    "label": "幸福の谷(軽井沢町)",
+    "name": "幸福の谷"
+   },
+   {
+    "id": "viewpoint:2463548355",
+    "label": "雲場池(軽井沢町)",
+    "name": "雲場池"
+   },
+   {
+    "id": "viewpoint:2470714678",
+    "label": "ゴルフ場どおり(山中湖村)",
+    "name": "ゴルフ場どおり"
+   },
+   {
+    "id": "viewpoint:2470715118",
+    "label": "茶屋のだんどうりえ(山中湖村)",
+    "name": "茶屋のだんどうりえ"
+   },
+   {
+    "id": "viewpoint:2471656680",
+    "label": "富士山景観 観測塔(山中湖村)",
+    "name": "富士山景観 観測塔"
+   },
+   {
+    "id": "viewpoint:2484539459",
+    "label": "一沼(山ノ内町)",
+    "name": "一沼"
+   },
+   {
+    "id": "viewpoint:2501397842",
+    "label": "辻山展望台(南アルプス市)",
+    "name": "辻山展望台"
+   },
+   {
+    "id": "viewpoint:2520910977",
+    "label": "三条ダルミ(奥多摩町)",
+    "name": "三条ダルミ"
+   },
+   {
+    "id": "viewpoint:2530497164",
+    "label": "神戸岩(東京都)",
+    "name": "神戸岩"
+   },
+   {
+    "id": "viewpoint:2560907823",
+    "label": "富士見山(文京区)",
+    "name": "富士見山"
+   },
+   {
+    "id": "viewpoint:2565864323",
+    "label": "出汐湊(文京区)",
+    "name": "出汐湊"
+   },
+   {
+    "id": "viewpoint:2577834069",
+    "label": "峡谷エリア(山中湖村)",
+    "name": "峡谷エリア"
+   },
+   {
+    "id": "viewpoint:2577837262",
+    "label": "鎌倉往還の旧道跡(山中湖村)",
+    "name": "鎌倉往還の旧道跡"
+   },
+   {
+    "id": "viewpoint:2604079404",
+    "label": "富士山展望デッキ(富士市)",
+    "name": "富士山展望デッキ"
+   },
+   {
+    "id": "viewpoint:2604197602",
+    "label": "薬師林道展望台(厚木市)",
+    "name": "薬師林道展望台"
+   },
+   {
+    "id": "viewpoint:2604389803",
+    "label": "天神平(伊勢原市)",
+    "name": "天神平"
+   },
+   {
+    "id": "viewpoint:2610883699",
+    "label": "白山展望台(厚木市)",
+    "name": "白山展望台"
+   },
+   {
+    "id": "viewpoint:2630000383",
+    "label": "展望台(東京都)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:2646667707",
+    "label": "仏果山山頂展望台(愛川町)",
+    "name": "仏果山山頂展望台"
+   },
+   {
+    "id": "viewpoint:2663012183",
+    "label": "明智平展望台(日光市)",
+    "name": "明智平展望台"
+   },
+   {
+    "id": "viewpoint:2668154348",
+    "label": "白鳥スポット(邑楽町)",
+    "name": "白鳥スポット"
+   },
+   {
+    "id": "viewpoint:2713711768",
+    "label": "手弱女平(勝浦市)",
+    "name": "手弱女平"
+   },
+   {
+    "id": "viewpoint:2713711801",
+    "label": "黄昏の丘(勝浦市)",
+    "name": "黄昏の丘"
+   },
+   {
+    "id": "viewpoint:2715061009",
+    "label": "おせんころがし(勝浦市)",
+    "name": "おせんころがし"
+   },
+   {
+    "id": "viewpoint:2715201903",
+    "label": "砂山(館山市)",
+    "name": "砂山"
+   },
+   {
+    "id": "viewpoint:2715213813",
+    "label": "洲崎(館山市)",
+    "name": "洲崎"
+   },
+   {
+    "id": "viewpoint:2722740185",
+    "label": "竜頭ノ滝(日光市)",
+    "name": "竜頭ノ滝"
+   },
+   {
+    "id": "viewpoint:2722740187",
+    "label": "湯滝(日光市)",
+    "name": "湯滝"
+   },
+   {
+    "id": "viewpoint:2722740189",
+    "label": "湯ノ湖・湯滝展望台(日光市)",
+    "name": "湯ノ湖・湯滝展望台"
+   },
+   {
+    "id": "viewpoint:2722740201",
+    "label": "西ノ湖(日光市)",
+    "name": "西ノ湖"
+   },
+   {
+    "id": "viewpoint:2722740203",
+    "label": "湯滝展望台(日光市)",
+    "name": "湯滝展望台"
+   },
+   {
+    "id": "viewpoint:2722740212",
+    "label": "竜頭滝展望台(日光市・viewpoint:2722740212)",
+    "name": "竜頭滝展望台"
+   },
+   {
+    "id": "viewpoint:2722740213",
+    "label": "戦場ヶ原展望台(日光市)",
+    "name": "戦場ヶ原展望台"
+   },
+   {
+    "id": "viewpoint:2722740214",
+    "label": "竜頭滝展望台(日光市・viewpoint:2722740214)",
+    "name": "竜頭滝展望台"
+   },
+   {
+    "id": "viewpoint:2749247357",
+    "label": "寄神社(松田町)",
+    "name": "寄神社"
+   },
+   {
+    "id": "viewpoint:2817432152",
+    "label": "杖突峠パノラマ展望台(茅野市)",
+    "name": "杖突峠パノラマ展望台"
+   },
+   {
+    "id": "viewpoint:2865743808",
+    "label": "ななさわの丘(厚木市)",
+    "name": "ななさわの丘"
+   },
+   {
+    "id": "viewpoint:2865894776",
+    "label": "ながめの丘(厚木市)",
+    "name": "ながめの丘"
+   },
+   {
+    "id": "viewpoint:2865894777",
+    "label": "もみじ展望台(厚木市)",
+    "name": "もみじ展望台"
+   },
+   {
+    "id": "viewpoint:2866251362",
+    "label": "富士見山(中央区)",
+    "name": "富士見山"
+   },
+   {
+    "id": "viewpoint:2936278328",
+    "label": "展望台(南房総市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:3004012451",
+    "label": "荒川ロックゲート(江戸川区)",
+    "name": "荒川ロックゲート"
+   },
+   {
+    "id": "viewpoint:3009432869",
+    "label": "町営 南アルプス邑野鳥公園(早川町)",
+    "name": "町営 南アルプス邑野鳥公園"
+   },
+   {
+    "id": "viewpoint:3028828138",
+    "label": "Overlook(箱根町)",
+    "name": "Overlook"
+   },
+   {
+    "id": "viewpoint:3076416568",
+    "label": "皆城山展望台(横浜市)",
+    "name": "皆城山展望台"
+   },
+   {
+    "id": "viewpoint:3094244335",
+    "label": "大六天(八王子市)",
+    "name": "大六天"
+   },
+   {
+    "id": "viewpoint:3094244461",
+    "label": "向山砦(八王子市)",
+    "name": "向山砦"
+   },
+   {
+    "id": "viewpoint:3101292030",
+    "label": "癒しの穴(山中湖村)",
+    "name": "癒しの穴"
+   },
+   {
+    "id": "viewpoint:3101463954",
+    "label": "白樺高原 夕陽の丘(立科町)",
+    "name": "白樺高原 夕陽の丘"
+   },
+   {
+    "id": "viewpoint:3166410771",
+    "label": "大砲岩(下仁田町)",
+    "name": "大砲岩"
+   },
+   {
+    "id": "viewpoint:3186040458",
+    "label": "半月山展望台(日光市・viewpoint:3186040458)",
+    "name": "半月山展望台"
+   },
+   {
+    "id": "viewpoint:3191033061",
+    "label": "一丁平(八王子市)",
+    "name": "一丁平"
+   },
+   {
+    "id": "viewpoint:3202605616",
+    "label": "見晴台(横浜市)",
+    "name": "見晴台"
+   },
+   {
+    "id": "viewpoint:3202649002",
+    "label": "北台展望台(横浜市)",
+    "name": "北台展望台"
+   },
+   {
+    "id": "viewpoint:3209911101",
+    "label": "高松山(厚木市)",
+    "name": "高松山"
+   },
+   {
+    "id": "viewpoint:3245631411",
+    "label": "KING, QUEEN & JACK TOWERS YOKOHAMA VIEW POINT(横浜市・viewpoint:3245631411)",
+    "name": "KING, QUEEN & JACK TOWERS YOKOHAMA VIEW POINT"
+   },
+   {
+    "id": "viewpoint:3245788081",
+    "label": "KING, QUEEN & JACK TOWERS YOKOHAMA VIEW POINT(横浜市・viewpoint:3245788081)",
+    "name": "KING, QUEEN & JACK TOWERS YOKOHAMA VIEW POINT"
+   },
+   {
+    "id": "viewpoint:3245788082",
+    "label": "KING, QUEEN & JACK TOWERS YOKOHAMA VIEW POINT(横浜市・viewpoint:3245788082)",
+    "name": "KING, QUEEN & JACK TOWERS YOKOHAMA VIEW POINT"
+   },
+   {
+    "id": "viewpoint:3257739474",
+    "label": "富士山の見える場所(世田谷区)",
+    "name": "富士山の見える場所"
+   },
+   {
+    "id": "viewpoint:3272035773",
+    "label": "笹川湖展望台(君津市)",
+    "name": "笹川湖展望台"
+   },
+   {
+    "id": "viewpoint:3291293643",
+    "label": "Observation deck(文京区)",
+    "name": "Observation deck"
+   },
+   {
+    "id": "viewpoint:3308675352",
+    "label": "見晴台(沼津市)",
+    "name": "見晴台"
+   },
+   {
+    "id": "viewpoint:3308887716",
+    "label": "貝塚の中心部(千葉市)",
+    "name": "貝塚の中心部"
+   },
+   {
+    "id": "viewpoint:3309473982",
+    "label": "坂月川(千葉市)",
+    "name": "坂月川"
+   },
+   {
+    "id": "viewpoint:3323524569",
+    "label": "展望台(八王子市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:3385378400",
+    "label": "一色海岸(葉山町)",
+    "name": "一色海岸"
+   },
+   {
+    "id": "viewpoint:3451517455",
+    "label": "野鳥観察デッキ(大和市)",
+    "name": "野鳥観察デッキ"
+   },
+   {
+    "id": "viewpoint:3451517456",
+    "label": "ひなた山展望広場(大和市)",
+    "name": "ひなた山展望広場"
+   },
+   {
+    "id": "viewpoint:3485926669",
+    "label": "展望デッキ(大和市)",
+    "name": "展望デッキ"
+   },
+   {
+    "id": "viewpoint:3565171214",
+    "label": "膳棚帰魚(水戸市)",
+    "name": "膳棚帰魚"
+   },
+   {
+    "id": "viewpoint:3571951598",
+    "label": "千円札富士山のビューポイント(身延町)",
+    "name": "千円札富士山のビューポイント"
+   },
+   {
+    "id": "viewpoint:3572139597",
+    "label": "中禅寺湖展望台(日光市)",
+    "name": "中禅寺湖展望台"
+   },
+   {
+    "id": "viewpoint:3572408196",
+    "label": "見川城址(水戸市)",
+    "name": "見川城址"
+   },
+   {
+    "id": "viewpoint:3572408197",
+    "label": "河和田城址(水戸市)",
+    "name": "河和田城址"
+   },
+   {
+    "id": "viewpoint:3597476845",
+    "label": "Otome no kane(御殿場市)",
+    "name": "Otome no kane"
+   },
+   {
+    "id": "viewpoint:3606300824",
+    "label": "瑠璃光展望台(鋸南町)",
+    "name": "瑠璃光展望台"
+   },
+   {
+    "id": "viewpoint:3606300878",
+    "label": "地獄のぞき(鋸南町)",
+    "name": "地獄のぞき"
+   },
+   {
+    "id": "viewpoint:3686316070",
+    "label": "十余三東雲の丘(成田市)",
+    "name": "十余三東雲の丘"
+   },
+   {
+    "id": "viewpoint:3719445901",
+    "label": "片栗群生地(青梅市・viewpoint:3719445901)",
+    "name": "片栗群生地"
+   },
+   {
+    "id": "viewpoint:3719445903",
+    "label": "山桜(青梅市)",
+    "name": "山桜"
+   },
+   {
+    "id": "viewpoint:3719445907",
+    "label": "片栗群生地(青梅市・viewpoint:3719445907)",
+    "name": "片栗群生地"
+   },
+   {
+    "id": "viewpoint:3719445909",
+    "label": "桜(青梅市・viewpoint:3719445909)",
+    "name": "桜"
+   },
+   {
+    "id": "viewpoint:3719540056",
+    "label": "片栗群生地(青梅市・viewpoint:3719540056)",
+    "name": "片栗群生地"
+   },
+   {
+    "id": "viewpoint:3719605141",
+    "label": "奥多摩・青梅方面眺望スポット(青梅市)",
+    "name": "奥多摩・青梅方面眺望スポット"
+   },
+   {
+    "id": "viewpoint:3719605143",
+    "label": "皇帝ダリア(青梅市)",
+    "name": "皇帝ダリア"
+   },
+   {
+    "id": "viewpoint:3719605153",
+    "label": "奥多摩連山眺望スポット(青梅市)",
+    "name": "奥多摩連山眺望スポット"
+   },
+   {
+    "id": "viewpoint:3719605155",
+    "label": "曼珠沙華群生地(青梅市・viewpoint:3719605155)",
+    "name": "曼珠沙華群生地"
+   },
+   {
+    "id": "viewpoint:3733896451",
+    "label": "桜(青梅市・viewpoint:3733896451)",
+    "name": "桜"
+   },
+   {
+    "id": "viewpoint:3733904979",
+    "label": "臘梅(青梅市・viewpoint:3733904979)",
+    "name": "臘梅"
+   },
+   {
+    "id": "viewpoint:3733904980",
+    "label": "つつじ(青梅市・viewpoint:3733904980)",
+    "name": "つつじ"
+   },
+   {
+    "id": "viewpoint:3733935659",
+    "label": "梅郷眺望(青梅市)",
+    "name": "梅郷眺望"
+   },
+   {
+    "id": "viewpoint:3733935661",
+    "label": "青梅方面眺望(青梅市・viewpoint:3733935661)",
+    "name": "青梅方面眺望"
+   },
+   {
+    "id": "viewpoint:3733935662",
+    "label": "つつじ(青梅市・viewpoint:3733935662)",
+    "name": "つつじ"
+   },
+   {
+    "id": "viewpoint:3733935665",
+    "label": "青梅方面眺望(青梅市・viewpoint:3733935665)",
+    "name": "青梅方面眺望"
+   },
+   {
+    "id": "viewpoint:3733935666",
+    "label": "青梅方面眺望(青梅市・viewpoint:3733935666)",
+    "name": "青梅方面眺望"
+   },
+   {
+    "id": "viewpoint:3733935667",
+    "label": "梅郷眺望、愛宕山、三室山眺望(青梅市)",
+    "name": "梅郷眺望、愛宕山、三室山眺望"
+   },
+   {
+    "id": "viewpoint:3733938109",
+    "label": "野草園(青梅市)",
+    "name": "野草園"
+   },
+   {
+    "id": "viewpoint:3733938415",
+    "label": "曼珠沙華群生地(青梅市・viewpoint:3733938415)",
+    "name": "曼珠沙華群生地"
+   },
+   {
+    "id": "viewpoint:3733938547",
+    "label": "つつじ(青梅市・viewpoint:3733938547)",
+    "name": "つつじ"
+   },
+   {
+    "id": "viewpoint:3733938575",
+    "label": "桜・つつじ(青梅市)",
+    "name": "桜・つつじ"
+   },
+   {
+    "id": "viewpoint:3733941450",
+    "label": "臘梅・水仙(青梅市)",
+    "name": "臘梅・水仙"
+   },
+   {
+    "id": "viewpoint:3733941515",
+    "label": "臘梅(青梅市・viewpoint:3733941515)",
+    "name": "臘梅"
+   },
+   {
+    "id": "viewpoint:3733943165",
+    "label": "青梅草(青梅市)",
+    "name": "青梅草"
+   },
+   {
+    "id": "viewpoint:3733945858",
+    "label": "奥多摩方面・青梅方面眺望(青梅市)",
+    "name": "奥多摩方面・青梅方面眺望"
+   },
+   {
+    "id": "viewpoint:3791091405",
+    "label": "小田急線世田谷代田駅旧跨線橋(世田谷区)",
+    "name": "小田急線世田谷代田駅旧跨線橋"
+   },
+   {
+    "id": "viewpoint:3839096961",
+    "label": "薩埵峠由比側駐車場(静岡市)",
+    "name": "薩埵峠由比側駐車場"
+   },
+   {
+    "id": "viewpoint:3856011458",
+    "label": "仙奕台(水戸市)",
+    "name": "仙奕台"
+   },
+   {
+    "id": "viewpoint:3921993872",
+    "label": "ときめきデッキ(渋川市)",
+    "name": "ときめきデッキ"
+   },
+   {
+    "id": "viewpoint:3942908354",
+    "label": "披露山展望台(逗子市)",
+    "name": "披露山展望台"
+   },
+   {
+    "id": "viewpoint:3942908355",
+    "label": "大崎公園展望地(逗子市)",
+    "name": "大崎公園展望地"
+   },
+   {
+    "id": "viewpoint:3942908356",
+    "label": "逗子海岸展望地(逗子市)",
+    "name": "逗子海岸展望地"
+   },
+   {
+    "id": "viewpoint:3983444477",
+    "label": "第２展望台(三浦市)",
+    "name": "第２展望台"
+   },
+   {
+    "id": "viewpoint:4071341618",
+    "label": "高取山山頂展望台(愛川町)",
+    "name": "高取山山頂展望台"
+   },
+   {
+    "id": "viewpoint:4134894295",
+    "label": "天平の丘公園(下野市)",
+    "name": "天平の丘公園"
+   },
+   {
+    "id": "viewpoint:4136111529",
+    "label": "丸塚古墳　県史跡(下野市)",
+    "name": "丸塚古墳　県史跡"
+   },
+   {
+    "id": "viewpoint:4136111593",
+    "label": "愛宕塚古墳(下野市)",
+    "name": "愛宕塚古墳"
+   },
+   {
+    "id": "viewpoint:4169801380",
+    "label": "き☆らら展望台(沼津市)",
+    "name": "き☆らら展望台"
+   },
+   {
+    "id": "viewpoint:4171787493",
+    "label": "Mt. Fuji viewpoint(小山町・viewpoint:4171787493)",
+    "name": "Mt. Fuji viewpoint"
+   },
+   {
+    "id": "viewpoint:4171787602",
+    "label": "Mt. Fuji viewpoint(小山町・viewpoint:4171787602)",
+    "name": "Mt. Fuji viewpoint"
+   },
+   {
+    "id": "viewpoint:4172439352",
+    "label": "野菊苑(松戸市)",
+    "name": "野菊苑"
+   },
+   {
+    "id": "viewpoint:4198829748",
+    "label": "見晴しの園地(安中市)",
+    "name": "見晴しの園地"
+   },
+   {
+    "id": "viewpoint:4200311006",
+    "label": "ウミウ展望台(三浦市)",
+    "name": "ウミウ展望台"
+   },
+   {
+    "id": "viewpoint:4202340647",
+    "label": "恋人岬(伊豆市)",
+    "name": "恋人岬"
+   },
+   {
+    "id": "viewpoint:4204977890",
+    "label": "蓮沼海浜公園 展望塔(山武市)",
+    "name": "蓮沼海浜公園 展望塔"
+   },
+   {
+    "id": "viewpoint:4216597194",
+    "label": "Scenic Area(野沢温泉村)",
+    "name": "Scenic Area"
+   },
+   {
+    "id": "viewpoint:4234939690",
+    "label": "天王森泉館(藤沢市)",
+    "name": "天王森泉館"
+   },
+   {
+    "id": "viewpoint:4240778846",
+    "label": "煌めきの丘(沼津市)",
+    "name": "煌めきの丘"
+   },
+   {
+    "id": "viewpoint:4240778855",
+    "label": "出逢い岬(沼津市)",
+    "name": "出逢い岬"
+   },
+   {
+    "id": "viewpoint:4240778856",
+    "label": "尾ヶ崎ウイング(下田市)",
+    "name": "尾ヶ崎ウイング"
+   },
+   {
+    "id": "viewpoint:4240778857",
+    "label": "展望広場(南伊豆町)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:4240778858",
+    "label": "旅人岬(伊豆市)",
+    "name": "旅人岬"
+   },
+   {
+    "id": "viewpoint:4240778859",
+    "label": "碧の丘(沼津市)",
+    "name": "碧の丘"
+   },
+   {
+    "id": "viewpoint:4249836020",
+    "label": "つり橋(町田市)",
+    "name": "つり橋"
+   },
+   {
+    "id": "viewpoint:4269017189",
+    "label": "清瀬金山緑地公園(清瀬市)",
+    "name": "清瀬金山緑地公園"
+   },
+   {
+    "id": "viewpoint:4275438191",
+    "label": "Scenic Route to AEON Mall(成田市)",
+    "name": "Scenic Route to AEON Mall"
+   },
+   {
+    "id": "viewpoint:4279254411",
+    "label": "東展望台(静岡市)",
+    "name": "東展望台"
+   },
+   {
+    "id": "viewpoint:4293082150",
+    "label": "見晴らし台(横浜市・viewpoint:4293082150)",
+    "name": "見晴らし台"
+   },
+   {
+    "id": "viewpoint:4300294489",
+    "label": "汐入桟橋(横須賀市)",
+    "name": "汐入桟橋"
+   },
+   {
+    "id": "viewpoint:4310333797",
+    "label": "半月山展望台(日光市・viewpoint:4310333797)",
+    "name": "半月山展望台"
+   },
+   {
+    "id": "viewpoint:4314617889",
+    "label": "瀬戸合峡(日光市)",
+    "name": "瀬戸合峡"
+   },
+   {
+    "id": "viewpoint:4316519292",
+    "label": "Watch Shibuya Crossing(渋谷区)",
+    "name": "Watch Shibuya Crossing"
+   },
+   {
+    "id": "viewpoint:4326897066",
+    "label": "摩利支天塚古墳　国指定史跡(小山市)",
+    "name": "摩利支天塚古墳　国指定史跡"
+   },
+   {
+    "id": "viewpoint:4326948889",
+    "label": "琵琶塚古墳　国指定史跡(小山市)",
+    "name": "琵琶塚古墳　国指定史跡"
+   },
+   {
+    "id": "viewpoint:4326986591",
+    "label": "小金井一里塚(下野市)",
+    "name": "小金井一里塚"
+   },
+   {
+    "id": "viewpoint:4343867896",
+    "label": "連合艦隊司令部 日吉地下壕 入口(横浜市)",
+    "name": "連合艦隊司令部 日吉地下壕 入口"
+   },
+   {
+    "id": "viewpoint:4347286191",
+    "label": "雪女の地(青梅市)",
+    "name": "雪女の地"
+   },
+   {
+    "id": "viewpoint:4347737860",
+    "label": "草木ダム展望台(みどり市)",
+    "name": "草木ダム展望台"
+   },
+   {
+    "id": "viewpoint:4352378606",
+    "label": "八ヶ岳展望台(富士見町)",
+    "name": "八ヶ岳展望台"
+   },
+   {
+    "id": "viewpoint:4355179112",
+    "label": "吹合ノ岬(静岡市)",
+    "name": "吹合ノ岬"
+   },
+   {
+    "id": "viewpoint:4359474620",
+    "label": "三保の松原 参道入口(静岡市)",
+    "name": "三保の松原 参道入口"
+   },
+   {
+    "id": "viewpoint:4359477662",
+    "label": "三保の松原(静岡市)",
+    "name": "三保の松原"
+   },
+   {
+    "id": "viewpoint:4370613188",
+    "label": "大房岬第一展望台(南房総市)",
+    "name": "大房岬第一展望台"
+   },
+   {
+    "id": "viewpoint:4370613199",
+    "label": "展望塔(南房総市)",
+    "name": "展望塔"
+   },
+   {
+    "id": "viewpoint:4374080292",
+    "label": "桜川村生産物直売センター(稲敷市)",
+    "name": "桜川村生産物直売センター"
+   },
+   {
+    "id": "viewpoint:4375036765",
+    "label": "河津桜(河津町)",
+    "name": "河津桜"
+   },
+   {
+    "id": "viewpoint:4391368329",
+    "label": "城山・かたくりの里(相模原市)",
+    "name": "城山・かたくりの里"
+   },
+   {
+    "id": "viewpoint:4400631956",
+    "label": "三恵の大ケヤキ(南アルプス市)",
+    "name": "三恵の大ケヤキ"
+   },
+   {
+    "id": "viewpoint:4401247029",
+    "label": "平塚新港フィシャリーナ(平塚市)",
+    "name": "平塚新港フィシャリーナ"
+   },
+   {
+    "id": "viewpoint:4401938976",
+    "label": "観梅(鎌倉市)",
+    "name": "観梅"
+   },
+   {
+    "id": "viewpoint:4402110585",
+    "label": "富士見の丘(横浜市)",
+    "name": "富士見の丘"
+   },
+   {
+    "id": "viewpoint:4402130899",
+    "label": "横浜港シンボルタワー(横浜市)",
+    "name": "横浜港シンボルタワー"
+   },
+   {
+    "id": "viewpoint:4402394298",
+    "label": "影向の松(江戸川区)",
+    "name": "影向の松"
+   },
+   {
+    "id": "viewpoint:4403853920",
+    "label": "渋田川沿いの芝桜(伊勢原市)",
+    "name": "渋田川沿いの芝桜"
+   },
+   {
+    "id": "viewpoint:4403898067",
+    "label": "鳶尾山観光展望台(厚木市)",
+    "name": "鳶尾山観光展望台"
+   },
+   {
+    "id": "viewpoint:4407519001",
+    "label": "松風閣(横浜市)",
+    "name": "松風閣"
+   },
+   {
+    "id": "viewpoint:4407526136",
+    "label": "旧燈明寺三重塔(横浜市)",
+    "name": "旧燈明寺三重塔"
+   },
+   {
+    "id": "viewpoint:4435583889",
+    "label": "黒崎の鼻(三浦市)",
+    "name": "黒崎の鼻"
+   },
+   {
+    "id": "viewpoint:4435932693",
+    "label": "三湖台(富士河口湖町)",
+    "name": "三湖台"
+   },
+   {
+    "id": "viewpoint:4437654809",
+    "label": "トレインミュージアム(荒川区)",
+    "name": "トレインミュージアム"
+   },
+   {
+    "id": "viewpoint:4450424457",
+    "label": "いこいの丘(逗子市)",
+    "name": "いこいの丘"
+   },
+   {
+    "id": "viewpoint:4450751090",
+    "label": "芝桜まつり(富士河口湖町)",
+    "name": "芝桜まつり"
+   },
+   {
+    "id": "viewpoint:4456086389",
+    "label": "今熊神社(相模原市)",
+    "name": "今熊神社"
+   },
+   {
+    "id": "viewpoint:4456280289",
+    "label": "菰釣山(道志村)",
+    "name": "菰釣山"
+   },
+   {
+    "id": "viewpoint:4478959358",
+    "label": "穂積家住宅(高萩市)",
+    "name": "穂積家住宅"
+   },
+   {
+    "id": "viewpoint:4484888442",
+    "label": "展望台(川崎市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:4491766935",
+    "label": "上田城紅葉まつり(上田市)",
+    "name": "上田城紅葉まつり"
+   },
+   {
+    "id": "viewpoint:4496007891",
+    "label": "展望広場(横浜市)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:4498436489",
+    "label": "長瀞岩畳(長瀞町)",
+    "name": "長瀞岩畳"
+   },
+   {
+    "id": "viewpoint:4539793241",
+    "label": "展望テラス(小山町)",
+    "name": "展望テラス"
+   },
+   {
+    "id": "viewpoint:4544491796",
+    "label": "見晴らし台(横浜市・viewpoint:4544491796)",
+    "name": "見晴らし台"
+   },
+   {
+    "id": "viewpoint:4559396502",
+    "label": "大温室展望台(さいたま市)",
+    "name": "大温室展望台"
+   },
+   {
+    "id": "viewpoint:4568511598",
+    "label": "展望塔(甲斐市)",
+    "name": "展望塔"
+   },
+   {
+    "id": "viewpoint:4568511609",
+    "label": "富士山ビュー(甲斐市)",
+    "name": "富士山ビュー"
+   },
+   {
+    "id": "viewpoint:4581049589",
+    "label": "富士米の宮公園(富士市)",
+    "name": "富士米の宮公園"
+   },
+   {
+    "id": "viewpoint:4605641289",
+    "label": "御亭山(中央区)",
+    "name": "御亭山"
+   },
+   {
+    "id": "viewpoint:4644258835",
+    "label": "薩埵峠展望台(静岡市)",
+    "name": "薩埵峠展望台"
+   },
+   {
+    "id": "viewpoint:4663300533",
+    "label": "衣笠山公園展望台(横須賀市)",
+    "name": "衣笠山公園展望台"
+   },
+   {
+    "id": "viewpoint:4663300558",
+    "label": "パノラマ台(富士河口湖町)",
+    "name": "パノラマ台"
+   },
+   {
+    "id": "viewpoint:4665288973",
+    "label": "羽鮒山展望台(富士宮市)",
+    "name": "羽鮒山展望台"
+   },
+   {
+    "id": "viewpoint:4665288979",
+    "label": "烏帽子山展望台(松崎町)",
+    "name": "烏帽子山展望台"
+   },
+   {
+    "id": "viewpoint:4665455096",
+    "label": "展望デッキ(千葉市)",
+    "name": "展望デッキ"
+   },
+   {
+    "id": "viewpoint:4668232838",
+    "label": "展望台(富士市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:4678585175",
+    "label": "丸岳(箱根町)",
+    "name": "丸岳"
+   },
+   {
+    "id": "viewpoint:4678633729",
+    "label": "岩殿山展望台(大月市)",
+    "name": "岩殿山展望台"
+   },
+   {
+    "id": "viewpoint:4680152766",
+    "label": "松崎港を一望できる(松崎町)",
+    "name": "松崎港を一望できる"
+   },
+   {
+    "id": "viewpoint:4680152770",
+    "label": "パノラマ展望台(富士市)",
+    "name": "パノラマ展望台"
+   },
+   {
+    "id": "viewpoint:4680152771",
+    "label": "ちびっこ展望台(富士市)",
+    "name": "ちびっこ展望台"
+   },
+   {
+    "id": "viewpoint:4680152772",
+    "label": "張出しデッキ(富士市)",
+    "name": "張出しデッキ"
+   },
+   {
+    "id": "viewpoint:4681426541",
+    "label": "健康の森 展望台(沼津市)",
+    "name": "健康の森 展望台"
+   },
+   {
+    "id": "viewpoint:4681467617",
+    "label": "高烏谷山(伊那市)",
+    "name": "高烏谷山"
+   },
+   {
+    "id": "viewpoint:4686919660",
+    "label": "静岡県庁別館(静岡市)",
+    "name": "静岡県庁別館"
+   },
+   {
+    "id": "viewpoint:4695055197",
+    "label": "展望広場(秩父市)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:4703659177",
+    "label": "東京スカイツリー眺望処(飯能市)",
+    "name": "東京スカイツリー眺望処"
+   },
+   {
+    "id": "viewpoint:4712825637",
+    "label": "宝船(成田市)",
+    "name": "宝船"
+   },
+   {
+    "id": "viewpoint:4729988826",
+    "label": "見晴らし台(小田原市)",
+    "name": "見晴らし台"
+   },
+   {
+    "id": "viewpoint:4771045787",
+    "label": "桂木展望台(毛呂山町)",
+    "name": "桂木展望台"
+   },
+   {
+    "id": "viewpoint:4792273121",
+    "label": "憾満が淵(日光市)",
+    "name": "憾満が淵"
+   },
+   {
+    "id": "viewpoint:4796047724",
+    "label": "西伊豆の松島(西伊豆町)",
+    "name": "西伊豆の松島"
+   },
+   {
+    "id": "viewpoint:4796173496",
+    "label": "見晴らし山(横浜市)",
+    "name": "見晴らし山"
+   },
+   {
+    "id": "viewpoint:4802845734",
+    "label": "空港・石雲院展望台(牧之原市)",
+    "name": "空港・石雲院展望台"
+   },
+   {
+    "id": "viewpoint:4826704674",
+    "label": "霧香峠(沼津市)",
+    "name": "霧香峠"
+   },
+   {
+    "id": "viewpoint:4826704675",
+    "label": "長尾峠(箱根町)",
+    "name": "長尾峠"
+   },
+   {
+    "id": "viewpoint:4838416946",
+    "label": "辰ノ口展望台(常陸大宮市)",
+    "name": "辰ノ口展望台"
+   },
+   {
+    "id": "viewpoint:4839148921",
+    "label": "自由園(甲州市)",
+    "name": "自由園"
+   },
+   {
+    "id": "viewpoint:4843126082",
+    "label": "高台(昭和村)",
+    "name": "高台"
+   },
+   {
+    "id": "viewpoint:4843499529",
+    "label": "展望台(川場村)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:4879656021",
+    "label": "浅川ダム(長野市)",
+    "name": "浅川ダム"
+   },
+   {
+    "id": "viewpoint:4879656022",
+    "label": "湯ノ瀬ダム(長野市)",
+    "name": "湯ノ瀬ダム"
+   },
+   {
+    "id": "viewpoint:4879656121",
+    "label": "裾花ダム(長野市)",
+    "name": "裾花ダム"
+   },
+   {
+    "id": "viewpoint:4883312768",
+    "label": "見張場(箱根町)",
+    "name": "見張場"
+   },
+   {
+    "id": "viewpoint:4884031410",
+    "label": "はさき丸(銚子市)",
+    "name": "はさき丸"
+   },
+   {
+    "id": "viewpoint:4885667322",
+    "label": "茶ノ木平(日光市)",
+    "name": "茶ノ木平"
+   },
+   {
+    "id": "viewpoint:4895092861",
+    "label": "OSANBASHI VIEWPOINT(横浜市・viewpoint:4895092861)",
+    "name": "OSANBASHI VIEWPOINT"
+   },
+   {
+    "id": "viewpoint:4895092862",
+    "label": "OSANBASHI VIEWPOINT(横浜市・viewpoint:4895092862)",
+    "name": "OSANBASHI VIEWPOINT"
+   },
+   {
+    "id": "viewpoint:4920472759",
+    "label": "ＵＦＯ展望台(日立市)",
+    "name": "ＵＦＯ展望台"
+   },
+   {
+    "id": "viewpoint:4920567547",
+    "label": "貝野瀬ビューポイント(昭和村)",
+    "name": "貝野瀬ビューポイント"
+   },
+   {
+    "id": "viewpoint:4921465854",
+    "label": "華厳の滝(日光市・viewpoint:4921465854)",
+    "name": "華厳の滝"
+   },
+   {
+    "id": "viewpoint:4924035837",
+    "label": "象の鼻テラス(横浜市)",
+    "name": "象の鼻テラス"
+   },
+   {
+    "id": "viewpoint:4934763421",
+    "label": "静岡カントリー 浜岡コース(御前崎市)",
+    "name": "静岡カントリー 浜岡コース"
+   },
+   {
+    "id": "viewpoint:4937303125",
+    "label": "大生郷天満宮 天神山公園(常総市)",
+    "name": "大生郷天満宮 天神山公園"
+   },
+   {
+    "id": "viewpoint:4937308523",
+    "label": "風土博物館 坂野県住宅(常総市)",
+    "name": "風土博物館 坂野県住宅"
+   },
+   {
+    "id": "viewpoint:4937673021",
+    "label": "ファミリーランドむさしの村(加須市)",
+    "name": "ファミリーランドむさしの村"
+   },
+   {
+    "id": "viewpoint:4943511521",
+    "label": "竜神大吊り橋(常陸太田市)",
+    "name": "竜神大吊り橋"
+   },
+   {
+    "id": "viewpoint:4943511522",
+    "label": "もみじ谷大吊り橋(那須塩原市)",
+    "name": "もみじ谷大吊り橋"
+   },
+   {
+    "id": "viewpoint:4950200911",
+    "label": "森の丘(町田市)",
+    "name": "森の丘"
+   },
+   {
+    "id": "viewpoint:4951991221",
+    "label": "Okuniwa(鳴沢村)",
+    "name": "Okuniwa"
+   },
+   {
+    "id": "viewpoint:4956242822",
+    "label": "水郷潮来あやめ園(潮来市)",
+    "name": "水郷潮来あやめ園"
+   },
+   {
+    "id": "viewpoint:4964675023",
+    "label": "石戸蒲さくら(北本市)",
+    "name": "石戸蒲さくら"
+   },
+   {
+    "id": "viewpoint:4978705021",
+    "label": "大笹関所(嬬恋村)",
+    "name": "大笹関所"
+   },
+   {
+    "id": "viewpoint:4989837312",
+    "label": "みはらし台(甲府市)",
+    "name": "みはらし台"
+   },
+   {
+    "id": "viewpoint:4994440614",
+    "label": "展望テラス(甲府市)",
+    "name": "展望テラス"
+   },
+   {
+    "id": "viewpoint:5004042607",
+    "label": "ゆうひの丘(多摩市)",
+    "name": "ゆうひの丘"
+   },
+   {
+    "id": "viewpoint:5031634438",
+    "label": "富士宮鳴沢線展望台(富士河口湖町)",
+    "name": "富士宮鳴沢線展望台"
+   },
+   {
+    "id": "viewpoint:5062217166",
+    "label": "大田和 つつじの丘 駐車場(横須賀市)",
+    "name": "大田和 つつじの丘 駐車場"
+   },
+   {
+    "id": "viewpoint:5099888856",
+    "label": "銀山平展望台(日光市)",
+    "name": "銀山平展望台"
+   },
+   {
+    "id": "viewpoint:5167607955",
+    "label": "展望台(加須市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:5167610811",
+    "label": "展望舎(加須市)",
+    "name": "展望舎"
+   },
+   {
+    "id": "viewpoint:5196758124",
+    "label": "道の駅 富士川(富士川町)",
+    "name": "道の駅 富士川"
+   },
+   {
+    "id": "viewpoint:5213387402",
+    "label": "見晴らしの丘(行田市)",
+    "name": "見晴らしの丘"
+   },
+   {
+    "id": "viewpoint:5214703501",
+    "label": "みはらしの丘(杉戸町)",
+    "name": "みはらしの丘"
+   },
+   {
+    "id": "viewpoint:5239075322",
+    "label": "玉川橋(ときがわ町)",
+    "name": "玉川橋"
+   },
+   {
+    "id": "viewpoint:5239075323",
+    "label": "川の広場(ときがわ町)",
+    "name": "川の広場"
+   },
+   {
+    "id": "viewpoint:5239097621",
+    "label": "倉松落大口逆除(春日部市)",
+    "name": "倉松落大口逆除"
+   },
+   {
+    "id": "viewpoint:5239191432",
+    "label": "旧倉松落(春日部市)",
+    "name": "旧倉松落"
+   },
+   {
+    "id": "viewpoint:5243569121",
+    "label": "地層切断面(東京都)",
+    "name": "地層切断面"
+   },
+   {
+    "id": "viewpoint:5243622621",
+    "label": "くろしお丸(東京都)",
+    "name": "くろしお丸"
+   },
+   {
+    "id": "viewpoint:5246703521",
+    "label": "赤ダレ(東京都)",
+    "name": "赤ダレ"
+   },
+   {
+    "id": "viewpoint:5247974022",
+    "label": "養老渓谷(市原市)",
+    "name": "養老渓谷"
+   },
+   {
+    "id": "viewpoint:5249754721",
+    "label": "御殿(富士吉田市)",
+    "name": "御殿"
+   },
+   {
+    "id": "viewpoint:5251453721",
+    "label": "天神山 (1053m)(富士河口湖町)",
+    "name": "天神山 (1053m)"
+   },
+   {
+    "id": "viewpoint:5287961023",
+    "label": "ふるさと資料館(愛川町)",
+    "name": "ふるさと資料館"
+   },
+   {
+    "id": "viewpoint:5288486328",
+    "label": "清涼峡展望台(川根本町)",
+    "name": "清涼峡展望台"
+   },
+   {
+    "id": "viewpoint:5300311626",
+    "label": "屏風ケ浦 遊歩道(銚子市)",
+    "name": "屏風ケ浦 遊歩道"
+   },
+   {
+    "id": "viewpoint:5304279504",
+    "label": "あいあい岬(南伊豆町)",
+    "name": "あいあい岬"
+   },
+   {
+    "id": "viewpoint:5313261118",
+    "label": "黒山展望台(越生町)",
+    "name": "黒山展望台"
+   },
+   {
+    "id": "viewpoint:5318043371",
+    "label": "見晴台(下田市)",
+    "name": "見晴台"
+   },
+   {
+    "id": "viewpoint:5324959687",
+    "label": "丹野平(西伊豆町)",
+    "name": "丹野平"
+   },
+   {
+    "id": "viewpoint:5330309977",
+    "label": "田牛ハマオモト自生地(下田市)",
+    "name": "田牛ハマオモト自生地"
+   },
+   {
+    "id": "viewpoint:5346571710",
+    "label": "さざえ島(藤沢市)",
+    "name": "さざえ島"
+   },
+   {
+    "id": "viewpoint:5380749322",
+    "label": "ノルン水上スキー場(みなかみ町)",
+    "name": "ノルン水上スキー場"
+   },
+   {
+    "id": "viewpoint:5403558943",
+    "label": "東経138度展望台(掛川市)",
+    "name": "東経138度展望台"
+   },
+   {
+    "id": "viewpoint:5412443691",
+    "label": "46階展望スペース(港区)",
+    "name": "46階展望スペース"
+   },
+   {
+    "id": "viewpoint:5419526395",
+    "label": "坂公民館(三島市)",
+    "name": "坂公民館"
+   },
+   {
+    "id": "viewpoint:5420155100",
+    "label": "新町橋(三島市)",
+    "name": "新町橋"
+   },
+   {
+    "id": "viewpoint:5449713526",
+    "label": "Saint gobain(千代田区)",
+    "name": "Saint gobain"
+   },
+   {
+    "id": "viewpoint:5449728121",
+    "label": "Sach Ang(成田市)",
+    "name": "Sach Ang"
+   },
+   {
+    "id": "viewpoint:5483936621",
+    "label": "下滝田基地桜花カタパルト式滑走路跡(南房総市)",
+    "name": "下滝田基地桜花カタパルト式滑走路跡"
+   },
+   {
+    "id": "viewpoint:5483936821",
+    "label": "知恩院(南房総市)",
+    "name": "知恩院"
+   },
+   {
+    "id": "viewpoint:5502199921",
+    "label": "共栄向山トンネル(大多喜町)",
+    "name": "共栄向山トンネル"
+   },
+   {
+    "id": "viewpoint:5519588825",
+    "label": "碓氷峠見晴台(安中市)",
+    "name": "碓氷峠見晴台"
+   },
+   {
+    "id": "viewpoint:5540723068",
+    "label": "展望の丘(幸手市)",
+    "name": "展望の丘"
+   },
+   {
+    "id": "viewpoint:5566208331",
+    "label": "宝永山山頂(御殿場市)",
+    "name": "宝永山山頂"
+   },
+   {
+    "id": "viewpoint:5568509328",
+    "label": "柿木第二トンネル(市原市)",
+    "name": "柿木第二トンネル"
+   },
+   {
+    "id": "viewpoint:5568509329",
+    "label": "いちはらクオードの森(市原市)",
+    "name": "いちはらクオードの森"
+   },
+   {
+    "id": "viewpoint:5568509332",
+    "label": "伊藤大山(大多喜町)",
+    "name": "伊藤大山"
+   },
+   {
+    "id": "viewpoint:5568520532",
+    "label": "永昌寺トンネル(市原市)",
+    "name": "永昌寺トンネル"
+   },
+   {
+    "id": "viewpoint:5568520533",
+    "label": "柿木第一トンネル(市原市)",
+    "name": "柿木第一トンネル"
+   },
+   {
+    "id": "viewpoint:5568520623",
+    "label": "月崎トンネル(市原市)",
+    "name": "月崎トンネル"
+   },
+   {
+    "id": "viewpoint:5569258747",
+    "label": "やぼろじ(国立市)",
+    "name": "やぼろじ"
+   },
+   {
+    "id": "viewpoint:5570085868",
+    "label": "第2観瀑台(大子町)",
+    "name": "第2観瀑台"
+   },
+   {
+    "id": "viewpoint:5580334182",
+    "label": "富士見台(新宿区)",
+    "name": "富士見台"
+   },
+   {
+    "id": "viewpoint:5588413382",
+    "label": "山頂広場(藤枝市)",
+    "name": "山頂広場"
+   },
+   {
+    "id": "viewpoint:5591311222",
+    "label": "雷滝(高山村)",
+    "name": "雷滝"
+   },
+   {
+    "id": "viewpoint:5604222422",
+    "label": "富士山ビュースポット西浦江梨(沼津市)",
+    "name": "富士山ビュースポット西浦江梨"
+   },
+   {
+    "id": "viewpoint:5630760540",
+    "label": "平滑ノ滝展望台(檜枝岐村)",
+    "name": "平滑ノ滝展望台"
+   },
+   {
+    "id": "viewpoint:5632336612",
+    "label": "浮島弁財天(邑楽町)",
+    "name": "浮島弁財天"
+   },
+   {
+    "id": "viewpoint:5632336613",
+    "label": "桜スポット(邑楽町)",
+    "name": "桜スポット"
+   },
+   {
+    "id": "viewpoint:5632336614",
+    "label": "夕陽スポット(館林市)",
+    "name": "夕陽スポット"
+   },
+   {
+    "id": "viewpoint:5634750035",
+    "label": "古代蓮(鴻巣市)",
+    "name": "古代蓮"
+   },
+   {
+    "id": "viewpoint:5634750044",
+    "label": "ローズガーデン(鴻巣市)",
+    "name": "ローズガーデン"
+   },
+   {
+    "id": "viewpoint:5635301486",
+    "label": "展望広場(町田市・viewpoint:5635301486)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:5635309780",
+    "label": "須崎方面と伊豆諸島の眺望(下田市)",
+    "name": "須崎方面と伊豆諸島の眺望"
+   },
+   {
+    "id": "viewpoint:5635309782",
+    "label": "サンドスキー場を一望(下田市)",
+    "name": "サンドスキー場を一望"
+   },
+   {
+    "id": "viewpoint:5645106221",
+    "label": "ベルサイユのバラ シリーズ(中野市)",
+    "name": "ベルサイユのバラ シリーズ"
+   },
+   {
+    "id": "viewpoint:5646192868",
+    "label": "バラのトンネル(川島町)",
+    "name": "バラのトンネル"
+   },
+   {
+    "id": "viewpoint:5646192869",
+    "label": "ハナショウブ(川島町)",
+    "name": "ハナショウブ"
+   },
+   {
+    "id": "viewpoint:5646192983",
+    "label": "古代蓮(川島町)",
+    "name": "古代蓮"
+   },
+   {
+    "id": "viewpoint:5655638721",
+    "label": "くにたち はたけんぼ(国立市)",
+    "name": "くにたち はたけんぼ"
+   },
+   {
+    "id": "viewpoint:5661488351",
+    "label": "北展望所(熊谷市)",
+    "name": "北展望所"
+   },
+   {
+    "id": "viewpoint:5666868024",
+    "label": "紅葉絶景(佐久穂町)",
+    "name": "紅葉絶景"
+   },
+   {
+    "id": "viewpoint:5669757040",
+    "label": "福寿草(滑川町)",
+    "name": "福寿草"
+   },
+   {
+    "id": "viewpoint:5669757043",
+    "label": "蓮池(滑川町)",
+    "name": "蓮池"
+   },
+   {
+    "id": "viewpoint:5681368224",
+    "label": "黒髪平展望台(日光市)",
+    "name": "黒髪平展望台"
+   },
+   {
+    "id": "viewpoint:5690180122",
+    "label": "大銀杏(行方市)",
+    "name": "大銀杏"
+   },
+   {
+    "id": "viewpoint:5690203022",
+    "label": "西蓮寺仁王門(行方市)",
+    "name": "西蓮寺仁王門"
+   },
+   {
+    "id": "viewpoint:5690238921",
+    "label": "大銀杏二号(行方市)",
+    "name": "大銀杏二号"
+   },
+   {
+    "id": "viewpoint:5714644148",
+    "label": "展望広場(東秩父村)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:5729776205",
+    "label": "めがね橋からの眺め(安中市)",
+    "name": "めがね橋からの眺め"
+   },
+   {
+    "id": "viewpoint:5734640830",
+    "label": "展望広場(嵐山町)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:5739960621",
+    "label": "鹿苑(香取市)",
+    "name": "鹿苑"
+   },
+   {
+    "id": "viewpoint:5743457221",
+    "label": "まち蔵 藍(石岡市)",
+    "name": "まち蔵 藍"
+   },
+   {
+    "id": "viewpoint:5762467253",
+    "label": "川幅日本一(吉見町)",
+    "name": "川幅日本一"
+   },
+   {
+    "id": "viewpoint:5830742286",
+    "label": "サンライズ九十九里(九十九里町)",
+    "name": "サンライズ九十九里"
+   },
+   {
+    "id": "viewpoint:5857411287",
+    "label": "富士山(下諏訪町)",
+    "name": "富士山"
+   },
+   {
+    "id": "viewpoint:5868687826",
+    "label": "見晴らしの丘(塩尻市)",
+    "name": "見晴らしの丘"
+   },
+   {
+    "id": "viewpoint:5886892590",
+    "label": "矢立橋(草加市)",
+    "name": "矢立橋"
+   },
+   {
+    "id": "viewpoint:5886892620",
+    "label": "松原の散歩道(草加市)",
+    "name": "松原の散歩道"
+   },
+   {
+    "id": "viewpoint:5886894494",
+    "label": "桜並木(三郷市)",
+    "name": "桜並木"
+   },
+   {
+    "id": "viewpoint:5886897885",
+    "label": "百代橋(草加市)",
+    "name": "百代橋"
+   },
+   {
+    "id": "viewpoint:5893195289",
+    "label": "富嶽霜山景(富士河口湖町)",
+    "name": "富嶽霜山景"
+   },
+   {
+    "id": "viewpoint:5909444443",
+    "label": "第1展望台(茅野市)",
+    "name": "第1展望台"
+   },
+   {
+    "id": "viewpoint:5966711491",
+    "label": "見晴らし台(伊勢原市)",
+    "name": "見晴らし台"
+   },
+   {
+    "id": "viewpoint:5971603396",
+    "label": "大山(港区)",
+    "name": "大山"
+   },
+   {
+    "id": "viewpoint:6036364460",
+    "label": "海の見晴らし台(横須賀市)",
+    "name": "海の見晴らし台"
+   },
+   {
+    "id": "viewpoint:6051860785",
+    "label": "伊香保グリーン牧場(渋川市)",
+    "name": "伊香保グリーン牧場"
+   },
+   {
+    "id": "viewpoint:6089414518",
+    "label": "吟望台(静岡市)",
+    "name": "吟望台"
+   },
+   {
+    "id": "viewpoint:6091770887",
+    "label": "Gaiemmae Sta.(渋谷区)",
+    "name": "Gaiemmae Sta."
+   },
+   {
+    "id": "viewpoint:6091839586",
+    "label": "日の出展望台(鳴沢村)",
+    "name": "日の出展望台"
+   },
+   {
+    "id": "viewpoint:6091850289",
+    "label": "富士山ドラゴンタワー(富士市)",
+    "name": "富士山ドラゴンタワー"
+   },
+   {
+    "id": "viewpoint:6103491571",
+    "label": "塚山公園展望デッキ(横須賀市)",
+    "name": "塚山公園展望デッキ"
+   },
+   {
+    "id": "viewpoint:6126382952",
+    "label": "富士山ビュー(甲州市)",
+    "name": "富士山ビュー"
+   },
+   {
+    "id": "viewpoint:6131525885",
+    "label": "立花園ぶどう園(栃木市)",
+    "name": "立花園ぶどう園"
+   },
+   {
+    "id": "viewpoint:6138152586",
+    "label": "真壁トライアルランド(桜川市)",
+    "name": "真壁トライアルランド"
+   },
+   {
+    "id": "viewpoint:6234765185",
+    "label": "ハンターマウンテン塩原(那須塩原市)",
+    "name": "ハンターマウンテン塩原"
+   },
+   {
+    "id": "viewpoint:6256023506",
+    "label": "六角堂ViewPoint(北茨城市)",
+    "name": "六角堂ViewPoint"
+   },
+   {
+    "id": "viewpoint:6279340965",
+    "label": "ダイヤモンド筑波(筑西市)",
+    "name": "ダイヤモンド筑波"
+   },
+   {
+    "id": "viewpoint:6334952048",
+    "label": "富士見台(世田谷区)",
+    "name": "富士見台"
+   },
+   {
+    "id": "viewpoint:6348359889",
+    "label": "おろちの松(港区)",
+    "name": "おろちの松"
+   },
+   {
+    "id": "viewpoint:6348458487",
+    "label": "那珂川河畔公園(那須塩原市)",
+    "name": "那珂川河畔公園"
+   },
+   {
+    "id": "viewpoint:6354334589",
+    "label": "竜子城 城跡公園(高萩市)",
+    "name": "竜子城 城跡公園"
+   },
+   {
+    "id": "viewpoint:6361720208",
+    "label": "しあわせの鐘公園(長野市)",
+    "name": "しあわせの鐘公園"
+   },
+   {
+    "id": "viewpoint:6373301453",
+    "label": "馬王平(島田市)",
+    "name": "馬王平"
+   },
+   {
+    "id": "viewpoint:6403862296",
+    "label": "展望塔(神栖市)",
+    "name": "展望塔"
+   },
+   {
+    "id": "viewpoint:6440912286",
+    "label": "清水建設荏田ラグビー場(横浜市)",
+    "name": "清水建設荏田ラグビー場"
+   },
+   {
+    "id": "viewpoint:6450768297",
+    "label": "白羽山展望台(川根本町)",
+    "name": "白羽山展望台"
+   },
+   {
+    "id": "viewpoint:6453133385",
+    "label": "防鹿柵による植生回復試験地(東京都)",
+    "name": "防鹿柵による植生回復試験地"
+   },
+   {
+    "id": "viewpoint:6461983796",
+    "label": "キリン 富士御殿場蒸溜所(御殿場市)",
+    "name": "キリン 富士御殿場蒸溜所"
+   },
+   {
+    "id": "viewpoint:6462637885",
+    "label": "いやしの里 根場(富士河口湖町)",
+    "name": "いやしの里 根場"
+   },
+   {
+    "id": "viewpoint:6463028085",
+    "label": "合角ダム(秩父市)",
+    "name": "合角ダム"
+   },
+   {
+    "id": "viewpoint:6469148686",
+    "label": "荒井寛方記念館(さくら市)",
+    "name": "荒井寛方記念館"
+   },
+   {
+    "id": "viewpoint:6484627574",
+    "label": "小田代ヶ原(日光市)",
+    "name": "小田代ヶ原"
+   },
+   {
+    "id": "viewpoint:6499036686",
+    "label": "富士パノラマ台(富士吉田市)",
+    "name": "富士パノラマ台"
+   },
+   {
+    "id": "viewpoint:6528295794",
+    "label": "紅葉谷(小諸市)",
+    "name": "紅葉谷"
+   },
+   {
+    "id": "viewpoint:6536299284",
+    "label": "大コスモス園見晴台(佐久市)",
+    "name": "大コスモス園見晴台"
+   },
+   {
+    "id": "viewpoint:6546739450",
+    "label": "三舟山展望台(君津市)",
+    "name": "三舟山展望台"
+   },
+   {
+    "id": "viewpoint:6547806984",
+    "label": "沼山峠展望台(檜枝岐村)",
+    "name": "沼山峠展望台"
+   },
+   {
+    "id": "viewpoint:6552547685",
+    "label": "陸橋(大田区)",
+    "name": "陸橋"
+   },
+   {
+    "id": "viewpoint:6556453623",
+    "label": "中の島展望台(富津市)",
+    "name": "中の島展望台"
+   },
+   {
+    "id": "viewpoint:6594152288",
+    "label": "見晴し台(横須賀市・viewpoint:6594152288)",
+    "name": "見晴し台"
+   },
+   {
+    "id": "viewpoint:6601221385",
+    "label": "鍵掛峠(笛吹市)",
+    "name": "鍵掛峠"
+   },
+   {
+    "id": "viewpoint:6704809967",
+    "label": "猿橋(大月市)",
+    "name": "猿橋"
+   },
+   {
+    "id": "viewpoint:6788946286",
+    "label": "西沢つつじ園(世田谷区)",
+    "name": "西沢つつじ園"
+   },
+   {
+    "id": "viewpoint:6798109693",
+    "label": "塩沢展望広場(秩父市)",
+    "name": "塩沢展望広場"
+   },
+   {
+    "id": "viewpoint:6815465511",
+    "label": "展望デッキ(川崎市)",
+    "name": "展望デッキ"
+   },
+   {
+    "id": "viewpoint:6840774584",
+    "label": "ルーフテラス(藤沢市)",
+    "name": "ルーフテラス"
+   },
+   {
+    "id": "viewpoint:6847057900",
+    "label": "二瀬ダム 展望台(秩父市)",
+    "name": "二瀬ダム 展望台"
+   },
+   {
+    "id": "viewpoint:6859319785",
+    "label": "展望デッキ(富士吉田市)",
+    "name": "展望デッキ"
+   },
+   {
+    "id": "viewpoint:6901773291",
+    "label": "スカイタワー西東京(西東京市)",
+    "name": "スカイタワー西東京"
+   },
+   {
+    "id": "viewpoint:6929058200",
+    "label": "サクラの丘(小田原市)",
+    "name": "サクラの丘"
+   },
+   {
+    "id": "viewpoint:6929109423",
+    "label": "見晴らしの丘広場(小田原市)",
+    "name": "見晴らしの丘広場"
+   },
+   {
+    "id": "viewpoint:6952876785",
+    "label": "Shibuya Sky(渋谷区)",
+    "name": "Shibuya Sky"
+   },
+   {
+    "id": "viewpoint:6984040072",
+    "label": "相模湾眺望(鎌倉市)",
+    "name": "相模湾眺望"
+   },
+   {
+    "id": "viewpoint:7005259585",
+    "label": "白鳩鳩舎(千代田区)",
+    "name": "白鳩鳩舎"
+   },
+   {
+    "id": "viewpoint:7018628185",
+    "label": "ぐーちょきぱぁ(前橋市)",
+    "name": "ぐーちょきぱぁ"
+   },
+   {
+    "id": "viewpoint:7026101021",
+    "label": "塩嶺小野立公園 展望台(塩尻市)",
+    "name": "塩嶺小野立公園 展望台"
+   },
+   {
+    "id": "viewpoint:7056021979",
+    "label": "吉沢川紅葉(鎌倉市)",
+    "name": "吉沢川紅葉"
+   },
+   {
+    "id": "viewpoint:7101110941",
+    "label": "霊峰富士遥拝所(館山市)",
+    "name": "霊峰富士遥拝所"
+   },
+   {
+    "id": "viewpoint:7150302585",
+    "label": "道の駅 グランテラス筑西(筑西市)",
+    "name": "道の駅 グランテラス筑西"
+   },
+   {
+    "id": "viewpoint:7153806044",
+    "label": "Fuji View(伊豆市)",
+    "name": "Fuji View"
+   },
+   {
+    "id": "viewpoint:7166440685",
+    "label": "沖縄タウン(杉並区)",
+    "name": "沖縄タウン"
+   },
+   {
+    "id": "viewpoint:7215509985",
+    "label": "四街道市文化センター(四街道市)",
+    "name": "四街道市文化センター"
+   },
+   {
+    "id": "viewpoint:7246554988",
+    "label": "Observation Deck (South)(成田市)",
+    "name": "Observation Deck (South)"
+   },
+   {
+    "id": "viewpoint:7249343082",
+    "label": "Terminal 2 Observation Deck (South)(大田区)",
+    "name": "Terminal 2 Observation Deck (South)"
+   },
+   {
+    "id": "viewpoint:7249343083",
+    "label": "Terminal 2 Observation Deck (North)(大田区)",
+    "name": "Terminal 2 Observation Deck (North)"
+   },
+   {
+    "id": "viewpoint:7251287087",
+    "label": "Gulliver's Deck(大田区)",
+    "name": "Gulliver's Deck"
+   },
+   {
+    "id": "viewpoint:7275624324",
+    "label": "やまゆり展望台(厚木市)",
+    "name": "やまゆり展望台"
+   },
+   {
+    "id": "viewpoint:7301682302",
+    "label": "見晴らし台(東松山市)",
+    "name": "見晴らし台"
+   },
+   {
+    "id": "viewpoint:7372140404",
+    "label": "富士見台(横須賀市)",
+    "name": "富士見台"
+   },
+   {
+    "id": "viewpoint:7455595698",
+    "label": "黒檜山好展望地(沼田市)",
+    "name": "黒檜山好展望地"
+   },
+   {
+    "id": "viewpoint:7475904085",
+    "label": "照葉峡(みなかみ町)",
+    "name": "照葉峡"
+   },
+   {
+    "id": "viewpoint:7487724591",
+    "label": "展望広場(町田市・viewpoint:7487724591)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:7495791985",
+    "label": "Obahama Port(いわき市)",
+    "name": "Obahama Port"
+   },
+   {
+    "id": "viewpoint:7524965685",
+    "label": "青梅丘陵(青梅市・viewpoint:7524965685)",
+    "name": "青梅丘陵"
+   },
+   {
+    "id": "viewpoint:7524965785",
+    "label": "青梅丘陵(青梅市・viewpoint:7524965785)",
+    "name": "青梅丘陵"
+   },
+   {
+    "id": "viewpoint:7554662686",
+    "label": "服部牧場(愛川町)",
+    "name": "服部牧場"
+   },
+   {
+    "id": "viewpoint:7620337002",
+    "label": "富士芝桜展望広場(富士河口湖町)",
+    "name": "富士芝桜展望広場"
+   },
+   {
+    "id": "viewpoint:7639039085",
+    "label": "旧増田家住宅(佐倉市)",
+    "name": "旧増田家住宅"
+   },
+   {
+    "id": "viewpoint:7657655687",
+    "label": "小川と湿地(港区)",
+    "name": "小川と湿地"
+   },
+   {
+    "id": "viewpoint:7658590181",
+    "label": "お姫平(藤枝市)",
+    "name": "お姫平"
+   },
+   {
+    "id": "viewpoint:7658590288",
+    "label": "富士見平展望台(藤枝市)",
+    "name": "富士見平展望台"
+   },
+   {
+    "id": "viewpoint:7700866775",
+    "label": "小諸眺望百選No.7浅間連峰と田園(小諸市)",
+    "name": "小諸眺望百選No.7浅間連峰と田園"
+   },
+   {
+    "id": "viewpoint:7728004753",
+    "label": "富士山展望台(富士宮市)",
+    "name": "富士山展望台"
+   },
+   {
+    "id": "viewpoint:7732286685",
+    "label": "所沢ぶどう園(所沢市)",
+    "name": "所沢ぶどう園"
+   },
+   {
+    "id": "viewpoint:7772325797",
+    "label": "三浦半島　葉山町からの富士(葉山町)",
+    "name": "三浦半島　葉山町からの富士"
+   },
+   {
+    "id": "viewpoint:7797704333",
+    "label": "姨石(千曲市)",
+    "name": "姨石"
+   },
+   {
+    "id": "viewpoint:7800482886",
+    "label": "ゴジラ岩(西伊豆町)",
+    "name": "ゴジラ岩"
+   },
+   {
+    "id": "viewpoint:7802247399",
+    "label": "鎌北湖展望台(毛呂山町)",
+    "name": "鎌北湖展望台"
+   },
+   {
+    "id": "viewpoint:7802253329",
+    "label": "大田子海岸　夕日展望所(西伊豆町)",
+    "name": "大田子海岸　夕日展望所"
+   },
+   {
+    "id": "viewpoint:7802253711",
+    "label": "恋人岬　金の鐘(伊豆市)",
+    "name": "恋人岬　金の鐘"
+   },
+   {
+    "id": "viewpoint:7802253902",
+    "label": "船積み湾(松崎町)",
+    "name": "船積み湾"
+   },
+   {
+    "id": "viewpoint:7802253916",
+    "label": "門脇吊り橋(伊東市)",
+    "name": "門脇吊り橋"
+   },
+   {
+    "id": "viewpoint:7802253997",
+    "label": "世界一の花時計(伊豆市)",
+    "name": "世界一の花時計"
+   },
+   {
+    "id": "viewpoint:7802261090",
+    "label": "ライオン岩(東伊豆町)",
+    "name": "ライオン岩"
+   },
+   {
+    "id": "viewpoint:7803765685",
+    "label": "むらさき山 三つ葉つつじ園(越生町)",
+    "name": "むらさき山 三つ葉つつじ園"
+   },
+   {
+    "id": "viewpoint:7828166585",
+    "label": "Nakanokura Pass View Point(身延町)",
+    "name": "Nakanokura Pass View Point"
+   },
+   {
+    "id": "viewpoint:7836559787",
+    "label": "野尻湖テラス(信濃町)",
+    "name": "野尻湖テラス"
+   },
+   {
+    "id": "viewpoint:7875527540",
+    "label": "北斎神奈川沖浪裏景観(横浜市)",
+    "name": "北斎神奈川沖浪裏景観"
+   },
+   {
+    "id": "viewpoint:7886120710",
+    "label": "富士見台(鎌倉市)",
+    "name": "富士見台"
+   },
+   {
+    "id": "viewpoint:7924754682",
+    "label": "花鳥山展望台(笛吹市)",
+    "name": "花鳥山展望台"
+   },
+   {
+    "id": "viewpoint:7924775122",
+    "label": "坊ケ峯展望台(笛吹市)",
+    "name": "坊ケ峯展望台"
+   },
+   {
+    "id": "viewpoint:7972571994",
+    "label": "コナラ林(港区)",
+    "name": "コナラ林"
+   },
+   {
+    "id": "viewpoint:7972637473",
+    "label": "もみじの新緑・紅葉(港区)",
+    "name": "もみじの新緑・紅葉"
+   },
+   {
+    "id": "viewpoint:7975951211",
+    "label": "旅立ちの丘(秩父市)",
+    "name": "旅立ちの丘"
+   },
+   {
+    "id": "viewpoint:8108770617",
+    "label": "石切山脈(笠間市)",
+    "name": "石切山脈"
+   },
+   {
+    "id": "viewpoint:8326604658",
+    "label": "見晴らしの丘(鳩山町)",
+    "name": "見晴らしの丘"
+   },
+   {
+    "id": "viewpoint:8510458517",
+    "label": "吉高の大桜(印西市)",
+    "name": "吉高の大桜"
+   },
+   {
+    "id": "viewpoint:8513058923",
+    "label": "コボちゃん増(新宿区)",
+    "name": "コボちゃん増"
+   },
+   {
+    "id": "viewpoint:8591259794",
+    "label": "地球が丸く見える展望台(富津市)",
+    "name": "地球が丸く見える展望台"
+   },
+   {
+    "id": "viewpoint:8663739109",
+    "label": "丹霞郷(飯綱町)",
+    "name": "丹霞郷"
+   },
+   {
+    "id": "viewpoint:8686096056",
+    "label": "富士見平(静岡市)",
+    "name": "富士見平"
+   },
+   {
+    "id": "viewpoint:8690812651",
+    "label": "西側展望デッキ(市川市)",
+    "name": "西側展望デッキ"
+   },
+   {
+    "id": "viewpoint:8690812652",
+    "label": "東側展望デッキ(市川市)",
+    "name": "東側展望デッキ"
+   },
+   {
+    "id": "viewpoint:8692078354",
+    "label": "五稜郭展望台(佐久市)",
+    "name": "五稜郭展望台"
+   },
+   {
+    "id": "viewpoint:8692142449",
+    "label": "第1休憩所(青梅市)",
+    "name": "第1休憩所"
+   },
+   {
+    "id": "viewpoint:8692142450",
+    "label": "第2休憩所(青梅市)",
+    "name": "第2休憩所"
+   },
+   {
+    "id": "viewpoint:8692142480",
+    "label": "矢倉台(青梅市)",
+    "name": "矢倉台"
+   },
+   {
+    "id": "viewpoint:8693169917",
+    "label": "薬師山展望台(千曲市)",
+    "name": "薬師山展望台"
+   },
+   {
+    "id": "viewpoint:8808600835",
+    "label": "秋葉峠(藤岡市)",
+    "name": "秋葉峠"
+   },
+   {
+    "id": "viewpoint:8808600838",
+    "label": "塩沢峠(神流町)",
+    "name": "塩沢峠"
+   },
+   {
+    "id": "viewpoint:8815678319",
+    "label": "栃本関所跡(秩父市)",
+    "name": "栃本関所跡"
+   },
+   {
+    "id": "viewpoint:8815678720",
+    "label": "法善寺のしだれ桜(長瀞町)",
+    "name": "法善寺のしだれ桜"
+   },
+   {
+    "id": "viewpoint:8816838920",
+    "label": "金蔵落しの渓流(秩父市)",
+    "name": "金蔵落しの渓流"
+   },
+   {
+    "id": "viewpoint:8816838921",
+    "label": "神庭鍾乳洞(秩父市)",
+    "name": "神庭鍾乳洞"
+   },
+   {
+    "id": "viewpoint:8816839220",
+    "label": "橋倉川第二ダム(神流町)",
+    "name": "橋倉川第二ダム"
+   },
+   {
+    "id": "viewpoint:8816841118",
+    "label": "三十槌の氷柱(秩父市)",
+    "name": "三十槌の氷柱"
+   },
+   {
+    "id": "viewpoint:8816841720",
+    "label": "神庭洞窟(秩父市)",
+    "name": "神庭洞窟"
+   },
+   {
+    "id": "viewpoint:8817647418",
+    "label": "まほーばの森展望台(上野村)",
+    "name": "まほーばの森展望台"
+   },
+   {
+    "id": "viewpoint:8820090023",
+    "label": "御池クレーター展望台(飯田市)",
+    "name": "御池クレーター展望台"
+   },
+   {
+    "id": "viewpoint:8823202717",
+    "label": "茶ノ木平展望所(日光市)",
+    "name": "茶ノ木平展望所"
+   },
+   {
+    "id": "viewpoint:8826682920",
+    "label": "古路瀬渓谷 紅葉の名所(桐生市)",
+    "name": "古路瀬渓谷 紅葉の名所"
+   },
+   {
+    "id": "viewpoint:8826682921",
+    "label": "城下トンネル(桐生市)",
+    "name": "城下トンネル"
+   },
+   {
+    "id": "viewpoint:8826683219",
+    "label": "船渡し跡地(みどり市)",
+    "name": "船渡し跡地"
+   },
+   {
+    "id": "viewpoint:8826683321",
+    "label": "栗谷沢ダム(宇都宮市)",
+    "name": "栗谷沢ダム"
+   },
+   {
+    "id": "viewpoint:8827247899",
+    "label": "茶草場農法ビューポイント(掛川市・viewpoint:8827247899)",
+    "name": "茶草場農法ビューポイント"
+   },
+   {
+    "id": "viewpoint:8827247902",
+    "label": "茶草場農法ビューポイント(掛川市・viewpoint:8827247902)",
+    "name": "茶草場農法ビューポイント"
+   },
+   {
+    "id": "viewpoint:8850245789",
+    "label": "草津白根山火口展望台(草津町)",
+    "name": "草津白根山火口展望台"
+   },
+   {
+    "id": "viewpoint:8867256285",
+    "label": "SORA terrace(山ノ内町)",
+    "name": "SORA terrace"
+   },
+   {
+    "id": "viewpoint:8893776716",
+    "label": "吉田町展望台小山城(吉田町)",
+    "name": "吉田町展望台小山城"
+   },
+   {
+    "id": "viewpoint:8997384014",
+    "label": "FUJIYAMAツインテラス（ファースト）(笛吹市)",
+    "name": "FUJIYAMAツインテラス（ファースト）"
+   },
+   {
+    "id": "viewpoint:8997392417",
+    "label": "FUJIYAMAツインテラス（セカンド）(笛吹市)",
+    "name": "FUJIYAMAツインテラス（セカンド）"
+   },
+   {
+    "id": "viewpoint:9007956778",
+    "label": "どんぐりの広場(入間市)",
+    "name": "どんぐりの広場"
+   },
+   {
+    "id": "viewpoint:9235142128",
+    "label": "雲見想い出岬(松崎町)",
+    "name": "雲見想い出岬"
+   },
+   {
+    "id": "viewpoint:9242911179",
+    "label": "一国坂展望ポイント(横須賀市)",
+    "name": "一国坂展望ポイント"
+   },
+   {
+    "id": "viewpoint:9262697400",
+    "label": "都筑中央公園　展望広場(横浜市)",
+    "name": "都筑中央公園　展望広場"
+   },
+   {
+    "id": "viewpoint:9297842500",
+    "label": "見晴し台(横須賀市・viewpoint:9297842500)",
+    "name": "見晴し台"
+   },
+   {
+    "id": "viewpoint:9300492969",
+    "label": "南無谷崎(南房総市)",
+    "name": "南無谷崎"
+   },
+   {
+    "id": "viewpoint:9311816105",
+    "label": "常磐富士見台(鎌倉市)",
+    "name": "常磐富士見台"
+   },
+   {
+    "id": "viewpoint:9365051412",
+    "label": "見晴らしのくつろぎデッキ(酒々井町)",
+    "name": "見晴らしのくつろぎデッキ"
+   },
+   {
+    "id": "viewpoint:9365280921",
+    "label": "佐原PA展望台(香取市)",
+    "name": "佐原PA展望台"
+   },
+   {
+    "id": "viewpoint:9383404890",
+    "label": "展望の丘(三鷹市)",
+    "name": "展望の丘"
+   },
+   {
+    "id": "viewpoint:9385117418",
+    "label": "大野良ラジ場(愛川町)",
+    "name": "大野良ラジ場"
+   },
+   {
+    "id": "viewpoint:9414312518",
+    "label": "古代蓮 群生地(白岡市)",
+    "name": "古代蓮 群生地"
+   },
+   {
+    "id": "viewpoint:9556266075",
+    "label": "富士山と丹沢山地(横浜市)",
+    "name": "富士山と丹沢山地"
+   },
+   {
+    "id": "viewpoint:9602294634",
+    "label": "しらびそ高原サンセットポイント（信州の夕日百選）(飯田市)",
+    "name": "しらびそ高原サンセットポイント（信州の夕日百選）"
+   },
+   {
+    "id": "viewpoint:9602381772",
+    "label": "夕立神サンセットポイント（信州の夕日百選）(大鹿村)",
+    "name": "夕立神サンセットポイント（信州の夕日百選）"
+   },
+   {
+    "id": "viewpoint:9602399416",
+    "label": "大池高原サンセットポイント（信州の夕日百選）(大鹿村)",
+    "name": "大池高原サンセットポイント（信州の夕日百選）"
+   },
+   {
+    "id": "viewpoint:9722271958",
+    "label": "風の展望台(町田市)",
+    "name": "風の展望台"
+   },
+   {
+    "id": "viewpoint:9793797565",
+    "label": "展望台(船橋市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:9802072285",
+    "label": "滝田城址(南房総市)",
+    "name": "滝田城址"
+   },
+   {
+    "id": "viewpoint:9819743052",
+    "label": "八幡富士展望台(島田市)",
+    "name": "八幡富士展望台"
+   },
+   {
+    "id": "viewpoint:9906006348",
+    "label": "見物海岸 展望デッキ(館山市)",
+    "name": "見物海岸 展望デッキ"
+   },
+   {
+    "id": "viewpoint:9969055017",
+    "label": "三島スカイウォーク(三島市)",
+    "name": "三島スカイウォーク"
+   },
+   {
+    "id": "viewpoint:9981723902",
+    "label": "奥庭展望台(鳴沢村)",
+    "name": "奥庭展望台"
+   },
+   {
+    "id": "viewpoint:9992417021",
+    "label": "結城城址公園(結城市)",
+    "name": "結城城址公園"
+   },
+   {
+    "id": "viewpoint:9992417321",
+    "label": "涸沼(日光市)",
+    "name": "涸沼"
+   },
+   {
+    "id": "viewpoint:9996466523",
+    "label": "塩原ビジターセンター(那須塩原市)",
+    "name": "塩原ビジターセンター"
+   },
+   {
+    "id": "viewpoint:10006253717",
+    "label": "八景の棚(相模原市)",
+    "name": "八景の棚"
+   },
+   {
+    "id": "viewpoint:10023360522",
+    "label": "佐久間ダム湖親水公園(鋸南町)",
+    "name": "佐久間ダム湖親水公園"
+   },
+   {
+    "id": "viewpoint:10067540047",
+    "label": "50メートル展望タワー(行田市)",
+    "name": "50メートル展望タワー"
+   },
+   {
+    "id": "viewpoint:10086202814",
+    "label": "澗満瀧展望台(山ノ内町)",
+    "name": "澗満瀧展望台"
+   },
+   {
+    "id": "viewpoint:10132699425",
+    "label": "牛久大仏展望台(牛久市)",
+    "name": "牛久大仏展望台"
+   },
+   {
+    "id": "viewpoint:10153795518",
+    "label": "Mt Fuji View Otoge Pass(御殿場市)",
+    "name": "Mt Fuji View Otoge Pass"
+   },
+   {
+    "id": "viewpoint:10230157669",
+    "label": "山桜のおか(町田市)",
+    "name": "山桜のおか"
+   },
+   {
+    "id": "viewpoint:10230157670",
+    "label": "段木入のおか(町田市)",
+    "name": "段木入のおか"
+   },
+   {
+    "id": "viewpoint:10239511820",
+    "label": "カモシカ展望台(秩父市)",
+    "name": "カモシカ展望台"
+   },
+   {
+    "id": "viewpoint:10262113591",
+    "label": "丘の輪(下諏訪町)",
+    "name": "丘の輪"
+   },
+   {
+    "id": "viewpoint:10649576605",
+    "label": "白浜城跡第二展望台(南房総市)",
+    "name": "白浜城跡第二展望台"
+   },
+   {
+    "id": "viewpoint:10649576634",
+    "label": "白浜城跡第一展望台(南房総市)",
+    "name": "白浜城跡第一展望台"
+   },
+   {
+    "id": "viewpoint:10770488306",
+    "label": "四ヶ岳(富士河口湖町)",
+    "name": "四ヶ岳"
+   },
+   {
+    "id": "viewpoint:10825682983",
+    "label": "歌舞伎の里川蔵展望台(大鹿村)",
+    "name": "歌舞伎の里川蔵展望台"
+   },
+   {
+    "id": "viewpoint:10825683089",
+    "label": "大西公園赤石岳展望台(大鹿村)",
+    "name": "大西公園赤石岳展望台"
+   },
+   {
+    "id": "viewpoint:10837027334",
+    "label": "見晴台(小笠池)(掛川市)",
+    "name": "見晴台(小笠池)"
+   },
+   {
+    "id": "viewpoint:10866467374",
+    "label": "ロックテラス(沼津市)",
+    "name": "ロックテラス"
+   },
+   {
+    "id": "viewpoint:10869647490",
+    "label": "坂本ダム(安中市)",
+    "name": "坂本ダム"
+   },
+   {
+    "id": "viewpoint:10907882888",
+    "label": "富士見橋(掛川市)",
+    "name": "富士見橋"
+   },
+   {
+    "id": "viewpoint:10931689469",
+    "label": "展望台(藤沢市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:10978221558",
+    "label": "西地区ビューポイント(大鹿村)",
+    "name": "西地区ビューポイント"
+   },
+   {
+    "id": "viewpoint:11035286691",
+    "label": "西丹那駐車場(函南町)",
+    "name": "西丹那駐車場"
+   },
+   {
+    "id": "viewpoint:11035286701",
+    "label": "玄岳駐車場(函南町)",
+    "name": "玄岳駐車場"
+   },
+   {
+    "id": "viewpoint:11045661354",
+    "label": "駿木城跡展望台(大鹿村)",
+    "name": "駿木城跡展望台"
+   },
+   {
+    "id": "viewpoint:11047504121",
+    "label": "見晴台(海老名市)",
+    "name": "見晴台"
+   },
+   {
+    "id": "viewpoint:11051153795",
+    "label": "洋光台西公園見晴台(横浜市)",
+    "name": "洋光台西公園見晴台"
+   },
+   {
+    "id": "viewpoint:11064202654",
+    "label": "Lookout point(長野市)",
+    "name": "Lookout point"
+   },
+   {
+    "id": "viewpoint:11098568070",
+    "label": "陣鐘堂ビューポイント(大鹿村)",
+    "name": "陣鐘堂ビューポイント"
+   },
+   {
+    "id": "viewpoint:11158073272",
+    "label": "展望台(座間市)",
+    "name": "展望台"
+   },
+   {
+    "id": "viewpoint:11240207317",
+    "label": "大西山大崩壊ビューポイント(大鹿村)",
+    "name": "大西山大崩壊ビューポイント"
+   },
+   {
+    "id": "viewpoint:11276644013",
+    "label": "月テラス(湯河原町)",
+    "name": "月テラス"
+   },
+   {
+    "id": "viewpoint:11276655797",
+    "label": "川テラス(湯河原町)",
+    "name": "川テラス"
+   },
+   {
+    "id": "viewpoint:11276657935",
+    "label": "滝テラス(熱海市)",
+    "name": "滝テラス"
+   },
+   {
+    "id": "viewpoint:11288138836",
+    "label": "Great view above Tokyo (on the 26th floor)(世田谷区)",
+    "name": "Great view above Tokyo (on the 26th floor)"
+   },
+   {
+    "id": "viewpoint:11296264564",
+    "label": "342m見晴し良好(掛川市)",
+    "name": "342m見晴し良好"
+   },
+   {
+    "id": "viewpoint:11340513889",
+    "label": "溝口露頭ビューポイント(伊那市)",
+    "name": "溝口露頭ビューポイント"
+   },
+   {
+    "id": "viewpoint:11374673023",
+    "label": "月見台(江東区)",
+    "name": "月見台"
+   },
+   {
+    "id": "viewpoint:11389475161",
+    "label": "姨捨の棚田･ 善光寺平の展望台(千曲市)",
+    "name": "姨捨の棚田･ 善光寺平の展望台"
+   },
+   {
+    "id": "viewpoint:11411593364",
+    "label": "上蔵ビューポイント(大鹿村)",
+    "name": "上蔵ビューポイント"
+   },
+   {
+    "id": "viewpoint:11464420938",
+    "label": "逆さ燧(片品村)",
+    "name": "逆さ燧"
+   },
+   {
+    "id": "viewpoint:11478111872",
+    "label": "東展望デッキ(木更津市)",
+    "name": "東展望デッキ"
+   },
+   {
+    "id": "viewpoint:11500037820",
+    "label": "Fuji View(横浜市)",
+    "name": "Fuji View"
+   },
+   {
+    "id": "viewpoint:11669259008",
+    "label": "球体展望室(港区)",
+    "name": "球体展望室"
+   },
+   {
+    "id": "viewpoint:11711834728",
+    "label": "富士山の見える展望台(甲州市)",
+    "name": "富士山の見える展望台"
+   },
+   {
+    "id": "viewpoint:11727641387",
+    "label": "北とぴあ(北区)",
+    "name": "北とぴあ"
+   },
+   {
+    "id": "viewpoint:11823167116",
+    "label": "沢戸集落ビューポイント(大鹿村)",
+    "name": "沢戸集落ビューポイント"
+   },
+   {
+    "id": "viewpoint:11881558006",
+    "label": "長島ダム展望台(川根本町)",
+    "name": "長島ダム展望台"
+   },
+   {
+    "id": "viewpoint:11896359569",
+    "label": "第二展望台(三浦市)",
+    "name": "第二展望台"
+   },
+   {
+    "id": "viewpoint:11896906400",
+    "label": "黒目川の桜堤(朝霞市・viewpoint:11896906400)",
+    "name": "黒目川の桜堤"
+   },
+   {
+    "id": "viewpoint:11896906586",
+    "label": "黒目川の桜堤(朝霞市・viewpoint:11896906586)",
+    "name": "黒目川の桜堤"
+   },
+   {
+    "id": "viewpoint:11902780376",
+    "label": "二十曲峠(忍野村)",
+    "name": "二十曲峠"
+   },
+   {
+    "id": "viewpoint:11929789274",
+    "label": "細久保見晴舞台(大鹿村)",
+    "name": "細久保見晴舞台"
+   },
+   {
+    "id": "viewpoint:11938786802",
+    "label": "中央構造線谷ビューポイント(大鹿村)",
+    "name": "中央構造線谷ビューポイント"
+   },
+   {
+    "id": "viewpoint:11966015678",
+    "label": "ハートの丘(中井町)",
+    "name": "ハートの丘"
+   },
+   {
+    "id": "viewpoint:12059958249",
+    "label": "GINZA SIX ガーデン(中央区)",
+    "name": "GINZA SIX ガーデン"
+   },
+   {
+    "id": "viewpoint:12067181245",
+    "label": "Sunshine observatory(豊島区)",
+    "name": "Sunshine observatory"
+   },
+   {
+    "id": "viewpoint:12151295691",
+    "label": "丸の内ハウス(千代田区)",
+    "name": "丸の内ハウス"
+   },
+   {
+    "id": "viewpoint:12152854072",
+    "label": "中央構造線板山展望台(伊那市)",
+    "name": "中央構造線板山展望台"
+   },
+   {
+    "id": "viewpoint:12158762452",
+    "label": "御柱展望台(茅野市)",
+    "name": "御柱展望台"
+   },
+   {
+    "id": "viewpoint:12164890071",
+    "label": "高遠ダム展望台(伊那市)",
+    "name": "高遠ダム展望台"
+   },
+   {
+    "id": "viewpoint:12208862374",
+    "label": "東京交通会館コリーヌ(千代田区)",
+    "name": "東京交通会館コリーヌ"
+   },
+   {
+    "id": "viewpoint:12212937891",
+    "label": "南アルプス展望所(身延町)",
+    "name": "南アルプス展望所"
+   },
+   {
+    "id": "viewpoint:12219880764",
+    "label": "滝見岩(大鹿村)",
+    "name": "滝見岩"
+   },
+   {
+    "id": "viewpoint:12245785001",
+    "label": "Gorge viewpoint(長瀞町)",
+    "name": "Gorge viewpoint"
+   },
+   {
+    "id": "viewpoint:12300562886",
+    "label": "こがねすと展望台(西伊豆町)",
+    "name": "こがねすと展望台"
+   },
+   {
+    "id": "viewpoint:12303563079",
+    "label": "薩埵峠(静岡市)",
+    "name": "薩埵峠"
+   },
+   {
+    "id": "viewpoint:12336892201",
+    "label": "唐沢線終点(清川村)",
+    "name": "唐沢線終点"
+   },
+   {
+    "id": "viewpoint:12347186205",
+    "label": "幕岩展望台(越生町)",
+    "name": "幕岩展望台"
+   },
+   {
+    "id": "viewpoint:12347407656",
+    "label": "黒山三滝 天狗滝(越生町)",
+    "name": "黒山三滝 天狗滝"
+   },
+   {
+    "id": "viewpoint:12389800460",
+    "label": "大の字(富岡市)",
+    "name": "大の字"
+   },
+   {
+    "id": "viewpoint:12401339013",
+    "label": "高麗平(飯能市)",
+    "name": "高麗平"
+   },
+   {
+    "id": "viewpoint:12417634001",
+    "label": "Crossing View & Rooftop Lounge MAG8(渋谷区)",
+    "name": "Crossing View & Rooftop Lounge MAG8"
+   },
+   {
+    "id": "viewpoint:12452733531",
+    "label": "Shōnan Monorail(藤沢市)",
+    "name": "Shōnan Monorail"
+   },
+   {
+    "id": "viewpoint:12452733552",
+    "label": "富士山(鎌倉市)",
+    "name": "富士山"
+   },
+   {
+    "id": "viewpoint:12478149403",
+    "label": "休場展望台(大子町)",
+    "name": "休場展望台"
+   },
+   {
+    "id": "viewpoint:12591794901",
+    "label": "View of Mt. Fuji(笛吹市)",
+    "name": "View of Mt. Fuji"
+   },
+   {
+    "id": "viewpoint:12599162701",
+    "label": "Mirador Lake Tanuki (muelle)(富士宮市)",
+    "name": "Mirador Lake Tanuki (muelle)"
+   },
+   {
+    "id": "viewpoint:12599162901",
+    "label": "Fujisan Yumeno Ohashi(富士市)",
+    "name": "Fujisan Yumeno Ohashi"
+   },
+   {
+    "id": "viewpoint:12603830501",
+    "label": "Mt. Fuji Viewpoint(藤沢市)",
+    "name": "Mt. Fuji Viewpoint"
+   },
+   {
+    "id": "viewpoint:12603830601",
+    "label": "Mt. Fuji Beach Viewpoint(藤沢市)",
+    "name": "Mt. Fuji Beach Viewpoint"
+   },
+   {
+    "id": "viewpoint:12603830701",
+    "label": "Waterfront(藤沢市)",
+    "name": "Waterfront"
+   },
+   {
+    "id": "viewpoint:12606699905",
+    "label": "Tokyo Station & Cat face Viewpoint 6F(千代田区)",
+    "name": "Tokyo Station & Cat face Viewpoint 6F"
+   },
+   {
+    "id": "viewpoint:12606700203",
+    "label": "Tokyo Station train tracks Viewpoint 6F(千代田区)",
+    "name": "Tokyo Station train tracks Viewpoint 6F"
+   },
+   {
+    "id": "viewpoint:12690667989",
+    "label": "勝峰山林道展望広場(東京都)",
+    "name": "勝峰山林道展望広場"
+   },
+   {
+    "id": "viewpoint:12725113629",
+    "label": "茜台展望台(飯能市)",
+    "name": "茜台展望台"
+   },
+   {
+    "id": "viewpoint:12749537701",
+    "label": "大岳山 観測所(青梅市)",
+    "name": "大岳山 観測所"
+   },
+   {
+    "id": "viewpoint:12769684234",
+    "label": "錦田一里塚(三島市)",
+    "name": "錦田一里塚"
+   },
+   {
+    "id": "viewpoint:12791577205",
+    "label": "見晴茶屋(箱根町)",
+    "name": "見晴茶屋"
+   },
+   {
+    "id": "viewpoint:12818393896",
+    "label": "立野緑地(秦野市)",
+    "name": "立野緑地"
+   },
+   {
+    "id": "viewpoint:12863669501",
+    "label": "JAXA 美笹深宇宙探査用地上局(佐久市)",
+    "name": "JAXA 美笹深宇宙探査用地上局"
+   },
+   {
+    "id": "viewpoint:12863968101",
+    "label": "箕輪ダム(箕輪町)",
+    "name": "箕輪ダム"
+   },
+   {
+    "id": "viewpoint:12901478461",
+    "label": "第1観瀑台(大子町)",
+    "name": "第1観瀑台"
+   },
+   {
+    "id": "viewpoint:12961247576",
+    "label": "見晴台(八王子市)",
+    "name": "見晴台"
+   },
+   {
+    "id": "viewpoint:13014001330",
+    "label": "cu―mo テラス(箱根町)",
+    "name": "cu―mo テラス"
+   },
+   {
+    "id": "viewpoint:13110344737",
+    "label": "寝姿展望台(下田市)",
+    "name": "寝姿展望台"
+   },
+   {
+    "id": "viewpoint:13114803301",
+    "label": "蛇骨橋(箱根町)",
+    "name": "蛇骨橋"
+   },
+   {
+    "id": "viewpoint:13114811801",
+    "label": "ミナカ小田原 展望足湯庭園(小田原市)",
+    "name": "ミナカ小田原 展望足湯庭園"
+   },
+   {
+    "id": "viewpoint:13130350697",
+    "label": "堂山展望台(沼津市)",
+    "name": "堂山展望台"
+   },
+   {
+    "id": "viewpoint:13135538801",
+    "label": "馬場ヶ崎展望台(下田市)",
+    "name": "馬場ヶ崎展望台"
+   },
+   {
+    "id": "viewpoint:13135579801",
+    "label": "お茶ヶ崎展望台(下田市)",
+    "name": "お茶ヶ崎展望台"
+   },
+   {
+    "id": "viewpoint:13135586701",
+    "label": "志太ヶ浦展望台(下田市)",
+    "name": "志太ヶ浦展望台"
+   },
+   {
+    "id": "viewpoint:13165479601",
+    "label": "夢の大橋(江東区)",
+    "name": "夢の大橋"
+   },
+   {
+    "id": "viewpoint:13165487701",
+    "label": "旧江戸川展望台(江戸川区)",
+    "name": "旧江戸川展望台"
+   },
+   {
+    "id": "viewpoint:13172101301",
+    "label": "ドレミファ橋(飯能市)",
+    "name": "ドレミファ橋"
+   },
+   {
+    "id": "viewpoint:13185796888",
+    "label": "やんば見放台(長野原町)",
+    "name": "やんば見放台"
+   },
+   {
+    "id": "viewpoint:13189735515",
+    "label": "天空テラス(足利市)",
+    "name": "天空テラス"
+   },
+   {
+    "id": "viewpoint:13228143151",
+    "label": "馬ノ背見晴台(富士市)",
+    "name": "馬ノ背見晴台"
+   },
+   {
+    "id": "viewpoint:13282358425",
+    "label": "鳥倉ビューポイント(大鹿村)",
+    "name": "鳥倉ビューポイント"
+   },
+   {
+    "id": "viewpoint:13323554615",
+    "label": "展望デッキ(横須賀市)",
+    "name": "展望デッキ"
+   },
+   {
+    "id": "viewpoint:13340401001",
+    "label": "扇崎(富士河口湖町)",
+    "name": "扇崎"
+   },
+   {
+    "id": "viewpoint:13359160501",
+    "label": "View of Tokyo Skytree across Sumida river(台東区)",
+    "name": "View of Tokyo Skytree across Sumida river"
+   },
+   {
+    "id": "viewpoint:13359165601",
+    "label": "View of Tokyo Skytree from Sumida River Walk(台東区)",
+    "name": "View of Tokyo Skytree from Sumida River Walk"
+   },
+   {
+    "id": "viewpoint:13360999501",
+    "label": "View of trains at Ueno Station, and Ameyayokocho(台東区・viewpoint:13360999501)",
+    "name": "View of trains at Ueno Station, and Ameyayokocho"
+   },
+   {
+    "id": "viewpoint:13360999502",
+    "label": "View of trains at Ueno Station, and Ameyayokocho(台東区・viewpoint:13360999502)",
+    "name": "View of trains at Ueno Station, and Ameyayokocho"
+   },
+   {
+    "id": "viewpoint:13411455280",
+    "label": "今宮渓谷(嬬恋村)",
+    "name": "今宮渓谷"
+   },
+   {
+    "id": "viewpoint:13413969885",
+    "label": "三石山展望台(君津市)",
+    "name": "三石山展望台"
+   },
+   {
+    "id": "viewpoint:13429854601",
+    "label": "新幹線から見た富士山の眺め(富士市)",
+    "name": "新幹線から見た富士山の眺め"
+   },
+   {
+    "id": "viewpoint:13431587101",
+    "label": "見晴台(千曲市)",
+    "name": "見晴台"
+   },
+   {
+    "id": "viewpoint:13432198601",
+    "label": "渋谷駅の歩道橋から見た渋谷交差点(渋谷区)",
+    "name": "渋谷駅の歩道橋から見た渋谷交差点"
+   },
+   {
+    "id": "viewpoint:13530463743",
+    "label": "カラマツの丘(嬬恋村)",
+    "name": "カラマツの丘"
+   },
+   {
+    "id": "viewpoint:13531576207",
+    "label": "みはらし広場(三浦市)",
+    "name": "みはらし広場"
+   },
+   {
+    "id": "viewpoint:13592495533",
+    "label": "富士山ビューポイント(鎌倉市・viewpoint:13592495533)",
+    "name": "富士山ビューポイント"
+   },
+   {
+    "id": "viewpoint:13592495539",
+    "label": "富士山ビューポイント(鎌倉市・viewpoint:13592495539)",
+    "name": "富士山ビューポイント"
+   },
+   {
+    "id": "viewpoint:13691642672",
+    "label": "槍展望台(韮崎市)",
+    "name": "槍展望台"
+   },
+   {
+    "id": "viewpoint:13751694487",
+    "label": "展望広場(青梅市)",
+    "name": "展望広場"
+   },
+   {
+    "id": "viewpoint:13751694488",
+    "label": "マツボックリ山展望台(三町分岐点)(青梅市)",
+    "name": "マツボックリ山展望台(三町分岐点)"
+   },
+   {
+    "id": "viewpoint:13751694489",
+    "label": "リスの展望広場(青梅市)",
+    "name": "リスの展望広場"
+   },
+   {
+    "id": "viewpoint:13752410482",
+    "label": "大淵笹場(富士市)",
+    "name": "大淵笹場"
+   },
+   {
+    "id": "viewpoint:13792009285",
+    "label": "Viewpoint of Mt. Fuji and Sakura Wanitsuka(韮崎市)",
+    "name": "Viewpoint of Mt. Fuji and Sakura Wanitsuka"
+   },
+   {
+    "id": "viewpoint:13993858906",
+    "label": "光徳の丘(日光市)",
+    "name": "光徳の丘"
+   },
+   {
+    "id": "viewpoint:14096912968",
+    "label": "砦山(多摩市)",
+    "name": "砦山"
+   },
+   {
+    "id": "viewpoint:14098027199",
+    "label": "見晴広場(多摩市)",
+    "name": "見晴広場"
+   },
+   {
+    "id": "viewpoint:14138701361",
+    "label": "見晴らし台(多摩市)",
+    "name": "見晴らし台"
+   },
+   {
+    "id": "viewpoint:14141777101",
+    "label": "水中のしだれ桜(高山村)",
+    "name": "水中のしだれ桜"
+   },
+   {
+    "id": "viewpoint:14141779401",
+    "label": "弁天さんのしだれ桜(須坂市)",
+    "name": "弁天さんのしだれ桜"
+   },
+   {
+    "id": "viewpoint:14148774303",
+    "label": "山新田 見晴らし公園 藤棚(長野市)",
+    "name": "山新田 見晴らし公園 藤棚"
+   }
+  ],
+  "highlights": {
+   "basis": "基準の地点・平らな地平線の目安(地形・雲は見ていない)",
+   "facts": [
+    {
+     "id": "H1",
+     "date": "2026-12-05",
+     "weekday": "土",
+     "label": "12月5日(土)の夜",
+     "kind": "star_highlight",
+     "object_id": "saturn",
+     "name": "土星",
+     "object_kind": "惑星",
+     "slots": [
+      {
+       "key": "evening",
+       "label": "宵",
+       "order": 0,
+       "start": "2026-12-05T18:03:08.494063+09:00",
+       "end": "2026-12-05T22:00:00+09:00",
+       "peak_time": "2026-12-05T19:18:08.494063+09:00",
+       "peak_alt": 56.1872716525312,
+       "say": [
+        "18:03〜22:00",
+        "18:03",
+        "22:00",
+        "19:18",
+        "高度約56度",
+        "約56度"
+       ]
+      },
+      {
+       "key": "midnight",
+       "label": "夜半",
+       "order": 2,
+       "start": "2026-12-05T22:00:00+09:00",
+       "end": "2026-12-06T00:00:00+09:00",
+       "peak_time": "2026-12-05T22:00:00+09:00",
+       "peak_alt": 39.76001517574366,
+       "say": [
+        "22:00〜翌0:00",
+        "22:00",
+        "翌0:00",
+        "22:00",
+        "高度約40度",
+        "約40度"
+       ]
+      }
+     ],
+     "say": [
+      "土星",
+      "12月5日(土)の夜",
+      "5日(土)の夜",
+      "宵",
+      "夜半",
+      "18:03〜22:00",
+      "18:03",
+      "22:00",
+      "19:18",
+      "高度約56度",
+      "約56度",
+      "22:00〜翌0:00",
+      "翌0:00",
+      "高度約40度",
+      "約40度"
+     ]
+    },
+    {
+     "id": "H2",
+     "date": "2026-12-05",
+     "weekday": "土",
+     "label": "12月5日(土)の夜",
+     "kind": "star_highlight",
+     "object_id": "orion",
+     "name": "オリオン座",
+     "object_kind": null,
+     "slots": [
+      {
+       "key": "evening",
+       "label": "宵",
+       "order": 1,
+       "start": "2026-12-05T19:48:08.494063+09:00",
+       "end": "2026-12-05T22:00:00+09:00",
+       "peak_time": "2026-12-05T22:00:00+09:00",
+       "peak_alt": 40.71058198516023,
+       "say": [
+        "19:48〜22:00",
+        "19:48",
+        "22:00",
+        "22:00",
+        "高度約41度",
+        "約41度"
+       ]
+      },
+      {
+       "key": "midnight",
+       "label": "夜半",
+       "order": 3,
+       "start": "2026-12-05T22:00:00+09:00",
+       "end": "2026-12-06T01:00:00+09:00",
+       "peak_time": "2026-12-06T00:30:00+09:00",
+       "peak_alt": 54.1893195345845,
+       "say": [
+        "22:00〜翌1:00",
+        "22:00",
+        "翌1:00",
+        "翌0:30",
+        "高度約54度",
+        "約54度"
+       ]
+      }
+     ],
+     "say": [
+      "オリオン座",
+      "12月5日(土)の夜",
+      "5日(土)の夜",
+      "宵",
+      "夜半",
+      "19:48〜22:00",
+      "19:48",
+      "22:00",
+      "高度約41度",
+      "約41度",
+      "22:00〜翌1:00",
+      "翌1:00",
+      "翌0:30",
+      "高度約54度",
+      "約54度"
+     ]
+    },
+    {
+     "id": "H3",
+     "date": "2026-12-05",
+     "weekday": "土",
+     "label": "12月5日(土)の夜",
+     "kind": "star_highlight",
+     "object_id": "summer_triangle",
+     "name": "夏の大三角",
+     "object_kind": null,
+     "slots": [
+      {
+       "key": "evening",
+       "label": "宵",
+       "order": 2,
+       "start": "2026-12-05T18:03:08.494063+09:00",
+       "end": "2026-12-05T20:33:08.494063+09:00",
+       "peak_time": "2026-12-05T18:03:08.494063+09:00",
+       "peak_alt": 45.997519196881925,
+       "say": [
+        "18:03〜20:33",
+        "18:03",
+        "20:33",
+        "18:03",
+        "高度約46度",
+        "約46度"
+       ]
+      }
+     ],
+     "say": [
+      "夏の大三角",
+      "12月5日(土)の夜",
+      "5日(土)の夜",
+      "宵",
+      "18:03〜20:33",
+      "18:03",
+      "20:33",
+      "高度約46度",
+      "約46度"
+     ]
+    },
+    {
+     "id": "H4",
+     "date": "2026-12-05",
+     "weekday": "土",
+     "label": "12月5日(土)の夜",
+     "kind": "star_highlight",
+     "object_id": "pleiades",
+     "name": "すばる",
+     "object_kind": "星団",
+     "slots": [
+      {
+       "key": "evening",
+       "label": "宵",
+       "order": 3,
+       "start": "2026-12-05T18:03:08.494063+09:00",
+       "end": "2026-12-05T22:00:00+09:00",
+       "peak_time": "2026-12-05T22:00:00+09:00",
+       "peak_alt": 76.95279975995938,
+       "say": [
+        "18:03〜22:00",
+        "18:03",
+        "22:00",
+        "22:00",
+        "高度約77度",
+        "約77度"
+       ]
+      },
+      {
+       "key": "midnight",
+       "label": "夜半",
+       "order": 5,
+       "start": "2026-12-05T22:00:00+09:00",
+       "end": "2026-12-06T01:00:00+09:00",
+       "peak_time": "2026-12-05T22:30:00+09:00",
+       "peak_alt": 79.51231830576133,
+       "say": [
+        "22:00〜翌1:00",
+        "22:00",
+        "翌1:00",
+        "22:30",
+        "高度約80度",
+        "約80度"
+       ]
+      }
+     ],
+     "say": [
+      "すばる",
+      "12月5日(土)の夜",
+      "5日(土)の夜",
+      "宵",
+      "夜半",
+      "18:03〜22:00",
+      "18:03",
+      "22:00",
+      "高度約77度",
+      "約77度",
+      "22:00〜翌1:00",
+      "翌1:00",
+      "22:30",
+      "高度約80度",
+      "約80度"
+     ]
+    },
+    {
+     "id": "H5",
+     "date": "2026-12-05",
+     "weekday": "土",
+     "label": "12月5日(土)の夜",
+     "kind": "star_highlight",
+     "object_id": "mars",
+     "name": "火星",
+     "object_kind": "惑星",
+     "slots": [
+      {
+       "key": "midnight",
+       "label": "夜半",
+       "order": 0,
+       "start": "2026-12-06T00:00:00+09:00",
+       "end": "2026-12-06T01:00:00+09:00",
+       "peak_time": null,
+       "peak_alt": null,
+       "say": [
+        "翌0:00〜翌1:00",
+        "翌0:00",
+        "翌1:00"
+       ]
+      }
+     ],
+     "say": [
+      "火星",
+      "12月5日(土)の夜",
+      "5日(土)の夜",
+      "夜半",
+      "翌0:00〜翌1:00",
+      "翌0:00",
+      "翌1:00"
+     ]
+    },
+    {
+     "id": "H6",
+     "date": "2026-12-05",
+     "weekday": "土",
+     "label": "12月5日(土)の夜",
+     "kind": "star_highlight",
+     "object_id": "jupiter",
+     "name": "木星",
+     "object_kind": "惑星",
+     "slots": [
+      {
+       "key": "midnight",
+       "label": "夜半",
+       "order": 1,
+       "start": "2026-12-05T23:30:00+09:00",
+       "end": "2026-12-06T01:00:00+09:00",
+       "peak_time": null,
+       "peak_alt": null,
+       "say": [
+        "23:30〜翌1:00",
+        "23:30",
+        "翌1:00"
+       ]
+      }
+     ],
+     "say": [
+      "木星",
+      "12月5日(土)の夜",
+      "5日(土)の夜",
+      "夜半",
+      "23:30〜翌1:00",
+      "23:30",
+      "翌1:00"
+     ]
+    },
+    {
+     "id": "H7",
+     "date": "2026-12-05",
+     "weekday": "土",
+     "label": "12月5日(土)の夜",
+     "kind": "star_highlight",
+     "object_id": "winter_triangle",
+     "name": "冬の大三角",
+     "object_kind": null,
+     "slots": [
+      {
+       "key": "midnight",
+       "label": "夜半",
+       "order": 4,
+       "start": "2026-12-05T22:00:00+09:00",
+       "end": "2026-12-06T01:00:00+09:00",
+       "peak_time": null,
+       "peak_alt": null,
+       "say": [
+        "22:00〜翌1:00",
+        "22:00",
+        "翌1:00"
+       ]
+      }
+     ],
+     "say": [
+      "冬の大三角",
+      "12月5日(土)の夜",
+      "5日(土)の夜",
+      "夜半",
+      "22:00〜翌1:00",
+      "22:00",
+      "翌1:00"
+     ]
+    },
+    {
+     "id": "H8",
+     "date": "2026-12-05",
+     "weekday": "土",
+     "label": "12月5日(土)の夜",
+     "kind": "star_hidden",
+     "object_id": "galactic_center",
+     "name": "天の川銀河中心",
+     "object_kind": null,
+     "slots": [],
+     "say": [
+      "天の川銀河中心",
+      "12月5日(土)の夜",
+      "5日(土)の夜",
+      "今の時期は見えない"
+     ]
+    }
+   ],
+   "showers": [],
+   "objects": [
+    "ふたご座流星群",
+    "オリオン大星雲",
+    "天の川銀河中心",
+    "アルデバラン",
+    "ベテルギウス",
+    "アルタイル",
+    "オリオン座",
+    "プロキオン",
+    "ポルックス",
+    "冬の大三角",
+    "夏の大三角",
+    "おうし座",
+    "さそり座",
+    "ふたご座",
+    "カストル",
+    "シリウス",
+    "レグルス",
+    "しし座",
+    "すばる",
+    "デネブ",
+    "リゲル",
+    "ベガ",
+    "土星",
+    "木星",
+    "火星",
+    "金星"
+   ],
+   "unverified": [
+    "さそり座",
+    "アルタイル",
+    "アルデバラン",
+    "オリオン大星雲",
+    "カストル",
+    "シリウス",
+    "デネブ",
+    "プロキオン",
+    "ベガ",
+    "ベテルギウス",
+    "ポルックス",
+    "リゲル",
+    "レグルス"
+   ],
+   "unverified_count": 19,
+   "null_nights": []
+  }
+ },
+ "generator": {
+  "name": "biyori-concierge",
+  "version": "0.1.0",
+  "commit": null,
+  "dirty": null,
+  "generated_at": "2026-12-03T08:05:00+09:00"
+ }
+}
