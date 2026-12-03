@@ -1,7 +1,7 @@
 """段階 4 のあとの直し(2026-11-30。指示書 biyori-stage4-followup)。通信しない・子プロセスを呼ばない。"""
 import unittest
 
-from concierge_helpers import NOW, base_with_shelf
+from concierge_helpers import NOW, base_with_shelf, plan_form
 
 from concierge import brief as B
 from concierge.common import parse_now
@@ -248,6 +248,7 @@ class FlowerNames(unittest.TestCase):
     """3-3: 花は名前で。名前の無い花の候補は、生きものが起点の案にしない。"""
 
     def setUp(self):
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         self.doc = build(self, "明日なにかおすすめある?", ALL, "tomorrow-1130", when="明日")
 
     def test_names_state_and_date(self):

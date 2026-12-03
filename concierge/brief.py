@@ -506,6 +506,84 @@ PLAN_LAYOUT_RULES = [                     # P1・P2(利用者の決定 2026-12-0
 ]
 
 
+DIGEST_FORM = "答えの形(開いた質問のダイジェスト。2026-12-04):"
+
+
+def digest_wanted(ints, star_keys, asked_nature, named_specs, c):
+    """開いた質問(ダイジェストで答える質問)か。引数だけで決める(棚・星・生きものの資料が使えるかでは変えない)。
+    山の語と星の語があり、config の digest.open_nature_keys の生きものの語が全部あり、名指しの山が無いとき。"""
+    dc = c["concierge"].get("digest") or {}
+    if not dc.get("enabled", True):
+        return False
+    need = set(dc.get("open_nature_keys") or [])
+    return bool(ints) and bool(star_keys) and need <= set(asked_nature) and not named_specs
+
+
+def _round_robin(groups, n, key):
+    """日(夜)ごとの並び(groups: [[事実…] …] を日の順)から、日をまたいで 1 件ずつ順に n 件まで。key が同じもの(同じ山・同じ地点)は 1 回だけ。"""
+    out, seen, i = [], set(), 0
+    while len(out) < n and any(i < len(g) for g in groups):
+        for g in groups:
+            if i < len(g) and len(out) < n and key(g[i]) not in seen:
+                seen.add(key(g[i]))
+                out.append(g[i])
+        i += 1
+    return out
+
+
+def _digest(facts, star_doc, plans, nature_doc, stale, c):
+    """ダイジェストの答えに使う事実の id(資料の digest)。どれも資料の今の並びから選ぶだけ(コンシェルで点数を作らない)。
+    山のベスト: 主役の枠(selected_by top。main_key の並び)から、日をまたいで 1 件ずつ(fallback.picks と同じ選び方。順位は日ごとにしか無いため)。
+    星空のベスト: 夜ごとの星の地点の上位(selected_by top。ホシビヨリの順位 → その夜の中の順位 → 距離の並び)から、夜をまたいで 1 件ずつ。山とは独立に選ぶ。
+    合わせるなら: 一日の流れの案のうち、朝〜日中の山と夜の星がそろう案(案の並びのまま。同じ山・同じ地点は 1 回)。
+    花・紅葉・野鳥: 生きものが使えるときだけ、生きものが起点の候補(selected_by top)の並びのまま。"""
+    dc = c["concierge"]["digest"]
+    n = dc["best_max"]
+    days = sorted({f["date"] for f in facts})
+    mtn = _round_robin([[f for f in facts if f["date"] == d and f["selected_by"] == "top" and f["main_ok"]] for d in days], n, lambda f: f["mountain_id"])
+    sfs = (star_doc or {}).get("facts") or []
+    nights = sorted({f["date"] for f in sfs})
+    stars = _round_robin([[f for f in sfs if f["date"] == d and f["selected_by"] == "top" and f["main_ok"]] for d in nights], n, lambda f: f["site_id"])
+    combos, used = [], set()
+    for p in plans:
+        fr = {x["kind"]: x["fact"] for x in p.get("frames") or []}
+        if not (fr.get("mountain") and fr.get("stars")) or len(combos) >= dc["combo_max"]:
+            continue
+        if {fr["mountain"], fr["stars"]} & used:
+            continue
+        used |= {fr["mountain"], fr["stars"]}
+        combos.append(p["id"])
+    nat = []
+    if nature_doc and nature_doc.get("available"):
+        nat = [f["id"] for f in nature_doc["facts"] if f["selected_by"] == "top"][:n]
+    return {"best_max": n, "combo_max": dc["combo_max"], "numbers_per_line": dc["numbers_per_line"],
+            "pick_rule": "per_day_round_robin", "heads": dict(dc["stale_heads"] if stale else dc["heads"]),
+            "mountains": [f["id"] for f in mtn], "stars": [f["id"] for f in stars], "combos": combos, "nature": nat}
+
+
+def digest_rules(dg, lines_out):
+    """ダイジェストの答えの書くときの決まり(答えの形を、ダイジェストの形に替える)。"""
+    h = dg["heads"]
+    more, none = lines_out.get("digest_more"), lines_out.get("digest_no_combo")
+    out = [
+        f"{DIGEST_FORM} 結論の 1 文(印なしで、ダイジェストで答えること)→ 予報の時点の 1 行(data_time の [L…])→ 段の見出し「{h['mountains']}」の行 → 山を 1 件 1 行で "
+        f"{dg['best_max']} 件まで → 見出し「{h['stars']}」の行 → 星の地点を 1 件 1 行で {dg['best_max']} 件まで → 見出し「{h['combos']}」の行 → 一日の流れの案を {dg['combo_max']} 件まで"
+        + (f"(そろう案が無いときは、見出しの次の行に決まった文 [{none['id']}] を写す)" if none else "")
+        + (f" → 生きものの見出し「{h['nature']}」の行 → 名所を 1 件 1 行で {dg['best_max']} 件まで" if dg["nature"] else "")
+        + f" → 決まった文 [{more['id']}](気になるものを聞いてもらう 1 行)→ 先の予報・ECMWF の夜などの決まった文 → 注記 → 分からないこと〜出典(末尾の 1 つの段落。今までどおり)。"
+        "見出しは、その文字列だけを 1 行に書く(前後に記号を付けない)。",
+        f"「{h['mountains']}」に書けるのは、資料のダイジェストの山({'・'.join(dg['mountains']) or 'なし'})だけ。1 件 1 行: 日・山の名前・理由を短く(予報の数字は "
+        f"{dg['numbers_per_line']} 個まで。点数・順位は数えない)・危険信号があればその語。危険信号のある山をすすめたら、その危険信号の決まった文を次の行に写す(今までどおり)。",
+        f"「{h['stars']}」に書けるのは、資料のダイジェストの星の地点({'・'.join(dg['stars']) or 'なし'})だけ。山とは独立に選んである(山の近くでなくてよい)。"
+        "1 件 1 行: 夜(「6日(土)の夜」)・地点の名前・理由を短く(晴れ間の時間帯か月の無い時間帯)。すすめた地点の晴れ間が終わる理由の決まった文は、次の行に写す(今までどおり)。暗さ(光害)の値は資料に無いので書かない。",
+        f"「{h['combos']}」に書けるのは、資料のダイジェストの案({'・'.join(dg['combos']) or 'なし'})だけ。番号を付け、今までの一日の流れの案の書き方(枠ごとに 1 行)で書く。",
+        "ダイジェストには詳しい話を書かない: 夜に見られる星や惑星(見どころ [H…]・流星群 [M…])・時間ごとの雲や風・展望は書かない。聞かれたら、山や地点の名前の質問として答える。",
+    ]
+    if dg["nature"]:
+        out.append(f"「{h['nature']}」に書けるのは、資料のダイジェストの名所({'・'.join(dg['nature'])})だけ。1 件 1 行で、今までの生きものの書き方(時点と発信元・見込み)で書く。")
+    return out
+
+
 def _rules(named):
     """書くときの決まり。山を名指しした質問では、答えの形と、見送りのまとめの文の決まりを、名指しの決まりに替える。"""
     if not named:
@@ -625,6 +703,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     star_target = ([date.fromisoformat(W["tonight"]["date"])] if W.get("tonight") else []) + target      # 今日を外したとき、今夜の星は候補にしてよい
     org, origin_unknown = resolve_origin(origin, c)
     ints, other_ints, unknown_ints = resolve_interests(interest, c)
+    asked_nature = NT.keys_of(other_ints)                                     # 聞かれた生きものの語(開いた質問かを決める。2026-12-04)
     sh = S.load(base)
     star_keys = [k for k in other_ints if k in ST.INTERESTS]                  # 星の興味の語(あるときだけ星の棚を読む)
     other_ints = [k for k in other_ints if k not in ST.INTERESTS]
@@ -903,6 +982,15 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         if n_line:
             n += 1
             lines_out["nature_attribution"] = {"id": f"L{n}", "text": n_line}
+    digest = None
+    if sh["ok"] and digest_wanted(ints, star_keys, asked_nature, named_specs, c):      # 開いた質問のダイジェスト(2026-12-04)。番号は前からある文のあと、星の何日先の文の前(星の何日先の文をいちばんあとにする決まりのまま)
+        dc = c["concierge"]["digest"]
+        digest = _digest(facts, star_doc, plans, nature_doc, bool(shelf_info.get("stale")), c)
+        n += 1
+        lines_out["digest_more"] = {"id": f"L{n}", "text": dc["more"]}
+        if star_doc and not digest["combos"]:
+            n += 1
+            lines_out["digest_no_combo"] = {"id": f"L{n}", "text": dc["no_combo"]}
     if "star_lead_time" in lines:                 # 星の何日先の文(2026-12-01 返事 12 イ)。前からある文の番号を変えないよう、いちばんあと(生きものの出典の文のあと)。無い資料にはキーも入れない
         n += 1
         lines_out["star_lead_time"] = {"id": f"L{n}", "text": lines["star_lead_time"], "dates": [ds for ds, _ in star_far]}
@@ -929,6 +1017,11 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         doc["rules"] += PLAN_LAYOUT_RULES
     if not star:                                                              # D: 案の外の文の決まり(星の資料は星の決まりの前に入れた)。山だけの資料にも入れる(返事の反映 2026-12-01 決定 2 イ)
         doc["rules"].append(OUTSIDE_PLANS_RULE)
+    if digest is not None:                                                    # 開いた質問: 答えの形をダイジェストの形に替える(ほかの決まりはそのまま。2026-12-04)
+        doc["digest"] = digest
+        rr = [r for r in doc["rules"] if not r.startswith(("答えの形:", "星の答えの形:"))]
+        k = 1 if lines_out.get("when_notice") else 0
+        doc["rules"] = rr[:k] + digest_rules(digest, lines_out) + rr[k:]
     h = hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]
     doc["id"] = f"b{now.astimezone(JST).strftime('%Y%m%d-%H%M%S')}-{h}"
     doc["generator"] = generator_info(now)                                    # 2026-12-03: 資料を作った版。id の計算には入れない(いちばんあと)
@@ -1009,6 +1102,27 @@ def generator_info(now, run=None):
     return {"name": "biyori-concierge", "version": __version__, "commit": commit, "dirty": dirty, "generated_at": iso(t)}
 
 
+def render_digest(b):
+    """資料の Markdown の「ダイジェスト」の節(開いた質問だけ。2026-12-04)。"""
+    dg, h = b["digest"], b["digest"]["heads"]
+    names = {f["id"]: f"{f['label']}の{f['name']}" for f in b["facts"]}
+    names |= {f["id"]: f"{f['label']}の{f['name']}" for f in (b.get("stars") or {}).get("facts") or []}
+    names |= {f["id"]: f["name"] for f in (b.get("nature") or {}).get("facts") or []}
+    plans = {p["id"]: p for p in b["plans"]}
+
+    def plan_say(pid):
+        fr = {x["kind"]: x["fact"] for x in plans[pid]["frames"]}
+        return f"{pid}: {fr['mountain']}({names.get(fr['mountain'], '')})→ {fr['stars']}({names.get(fr['stars'], '')})"
+    out = ["", f"## ダイジェスト(開いた質問。答えの形は「書くときの決まり」の最初。{dg['best_max']} 件までは仮の値)", "",
+           f"- 見出し「{h['mountains']}」: " + (" / ".join(f"{i}({names[i]})" for i in dg["mountains"]) or "(なし)"),
+           f"- 見出し「{h['stars']}」: " + (" / ".join(f"{i}({names[i]})" for i in dg["stars"]) or "(なし)"),
+           f"- 見出し「{h['combos']}」: " + (" / ".join(plan_say(p) for p in dg["combos"]) or "(なし)")]
+    if dg["nature"]:
+        out.append(f"- 見出し「{h['nature']}」: " + " / ".join(f"{i}({names[i]})" for i in dg["nature"]))
+    out.append("- 選び方: 山は主役の枠の並び、星はホシビヨリの順位の並びから、日(夜)をまたいで 1 件ずつ。同じ山・同じ地点は 1 回。点数・順位はコンシェルで作らない")
+    return out
+
+
 def render_md(b):
     out = [f"# 資料 {b['id']}", "", "## 質問", "", f"> {b['question']}", "",
            f"- 今: {b['now']} / 対象の日: {'・'.join(d['label'] for d in b['when']['days'])}({b['when']['spec']})"
@@ -1044,6 +1158,12 @@ def render_md(b):
             out.append(f"- [{L[key]['id']}]({tail_note[key]}) {L[key]['text']}")
     if L.get("nature_attribution"):
         out.append(f"- [{L['nature_attribution']['id']}](生きものの出典。生きものの印を使ったら、出典の段に写す。送る文では verify が、答えで使った名所の発信元だけに直す) {L['nature_attribution']['text']}")
+    for key, note in (("digest_more", "ダイジェストの最後の 1 行。段を書き終えたあと、末尾の段落の前に写す"),
+                      ("digest_no_combo", "「合わせるなら」の見出しの次の行に写す(山と星がそろう案が無い)")):
+        if L.get(key):
+            out.append(f"- [{L[key]['id']}]({note}) {L[key]['text']}")
+    if b.get("digest"):
+        out += render_digest(b)
     out += ["", "## 候補(日ごと)", "",
             "(書き手への注: 「雲量」は、ヤマビヨリが採点に使う実効雲量(較正後)の値。答えには「雲量」とだけ書く)",
             "(書き手への注: 風は点数に入らない。「稜線風速」は稜線帯(日の出の 1 時間後ごろ〜12 時)の平均で、体感温度のもと。強風の危険信号は「行動時間帯のピークの風速」(日の出の 1 時間前〜日没の 30 分後の、1 時間ごとの山頂風速の最大)から作られる)", ""]

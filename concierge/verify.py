@@ -70,7 +70,7 @@ class Ctx:
                 self.ids[x["id"]] = ("T", x)
             for f in self.star.hl.values():          # 見どころ(新しい出力だけ)
                 self.ids[f["id"]] = ("M" if f["kind"] == "star_shower" else "H", f)
-        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
+        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution"), L.get("digest_more"), L.get("digest_no_combo")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
         self.nat = None                          # 生きものの部分の索引(段階 4。生きものの無い資料では None)
         if (brief.get("nature") or {}).get("available"):
             from .nature_verify import Index as NIndex
@@ -909,6 +909,8 @@ def check(draft, brief):
             if m.group(0) not in lodging_ok:
                 errs.append(_err("lodging_name", s, f"宿・山小屋の名前らしい語「{m.group(0)}」", "宿・山小屋の名前を書かない(「泊まりにすると」まで)"))
     # 全体
+    body0 = body                                 # 段の行の番号は、文(sents)と同じ本文で数える(ダイジェスト。2026-12-04)
+    X.digest_combo_line = digest_combo_start(X, body0)
     free = mountain_free(X, sents, mtn_names, present, picks or [])
     star_used = any(X.ids.get(i, ("",))[0] in ("S", "T", "H", "M") for s in sents for i in s["ids"])
 
@@ -926,6 +928,7 @@ def check(draft, brief):
     _check_line_layout(X, body, mre, errs)
     _check_cloud(X, sents, errs)
     _check_named(X, body, mre, errs)
+    _check_digest(X, body0, sents, present, mre, errs)
     L = brief["lines"]
     for key in ("data_time", "coverage", "attribution"):
         if L[key] and L[key]["id"] not in present and needed(key):
@@ -1003,6 +1006,122 @@ def check(draft, brief):
         errs.append(_err("too_long", None, f"{len(final)} 字({mx} 字まで)", "短くする"))
     return {"ok": not errs, "errors": errs, "final": final, "picks": picks_, "checked": len(sents),
             "marked": sum(1 for s in sents if s["ids"])}
+
+
+DIGEST_ORDER = ("mountains", "stars", "combos", "nature")
+DIGEST_UNITS = re.compile(r"\d+(?:\.\d+)?\s*(?:m/s|℃|%|mm)")      # ベストの 1 行で数える予報の数字(点数・順位・日付・時刻・距離は数えない)
+
+
+def digest_sections(X, body):
+    """ダイジェストの段 → {段: (見出しの行, 段の行の番号のリスト)}(行は 1 から)。段は見出しの次の行から、次の見出し・空行の前まで。
+    見出しは、行の文字列(前後の空白・「#」「*」「【】」「■」を外したもの)が資料の digest.heads と同じ行。資料に digest が無ければ {}。"""
+    dg = X.b.get("digest")
+    if not dg:
+        return {}
+    heads = {v: k for k, v in dg["heads"].items()}
+    rows = body.split(NL)
+    at = {}
+    for ln, row in enumerate(rows, 1):
+        k = heads.get(row.strip().strip("#*【】■ \t　").strip())
+        if k and k not in at:
+            at[k] = ln
+    out = {}
+    for k, ln in at.items():
+        span = []
+        for n in range(ln + 1, len(rows) + 1):
+            r = rows[n - 1]
+            if not r.strip() or n in at.values():
+                break
+            span.append(n)
+        out[k] = (ln, span)
+    return out
+
+
+def _check_digest(X, body, sents, present, mre, errs):
+    """ダイジェストの答えの形(開いた質問。2026-12-04)。資料に digest があるときだけ見る。今ある検査はそのまま効く(ここは足すだけ)。
+    digest_shape: 段の見出しが無い・順番が違う / 最後の 1 行(digest_more)が段より前にある。
+    digest_count: 段の件数が上限を超える。digest_not_top: 段に、資料のダイジェストの一覧に無い山・地点・案・名所を書いた。
+    digest_outside: 段の外に、山・星の地点・名所の事実の印を付けた文がある(決まった文・足りないものの文は別)。
+    digest_detail: 詳しい話(見どころ [H…]・流星群 [M…]・見どころの基準の文)を書いた / ベストの山の 1 行の予報の数字が多い。"""
+    dg = X.b.get("digest")
+    if not dg:
+        return
+    L = X.b["lines"]
+    sec = digest_sections(X, body)
+    need = [k for k in DIGEST_ORDER if (dg[k] if k != "combos" else (dg["combos"] or L.get("digest_no_combo")))]
+    for k in need:
+        if k not in sec:
+            errs.append(_err("digest_shape", None, f"段の見出し「{dg['heads'][k]}」がない", f"見出し「{dg['heads'][k]}」を 1 行に書き、その段を書く(資料の「書くときの決まり」の最初の答えの形)"))
+    order = [sec[k][0] for k in DIGEST_ORDER if k in sec]
+    if order != sorted(order):
+        errs.append(_err("digest_shape", None, "段の見出しの順番が違う", "山 → 星空 → 合わせるなら → 花・紅葉・野鳥 の順に書く"))
+    more = L.get("digest_more")
+    if more:
+        rows = body.split(NL)
+        at = next((n for n, r in enumerate(rows, 1) if more["text"] in r), None)
+        if at is None:
+            errs.append(_err("line_missing", None, f"決まった文 digest_more([{more['id']}])がない", f"段を書き終えたあとに [{more['id']}] の文をそのまま写す"))
+        elif order and at < max(order):
+            errs.append(_err("digest_shape", None, f"[{more['id']}] の文が段より前にある", f"段を書き終えたあとに [{more['id']}] の文を写す"))
+    none = L.get("digest_no_combo")
+    if none and none["id"] not in present:
+        errs.append(_err("line_missing", None, f"決まった文 digest_no_combo([{none['id']}])がない", f"「{dg['heads']['combos']}」の見出しの次の行に [{none['id']}] の文をそのまま写す"))
+    kind_of = {"mountains": "Y", "stars": "S", "nature": "E"}
+    notes = {x["id"]: x for x in X.b.get("rank_notes") or []}
+    def own(s):                                   # 点数が 1 位の山との違いの文([C…] rank_note)が求める 1 位の山の印は、この段の照らしでは数えない
+        free = {i for c in s["ids"] if c in notes for i in notes[c]["among"]}
+        return [i for i in s["ids"] if i not in free]
+    by_line = {}
+    for s in sents:
+        by_line.setdefault(s["line"], []).append(s)
+    inside = set()
+    for k, (ln, span) in sec.items():
+        inside |= set(span)
+        ids = [i for n in span for s in by_line.get(n, []) for i in own(s) if i in X.ids]
+        if k in kind_of:
+            got = list(dict.fromkeys(i for i in ids if X.ids[i][0] == kind_of[k]))
+            if len(got) > dg["best_max"]:
+                errs.append(_err("digest_count", None, f"「{dg['heads'][k]}」に {len(got)} 件({dg['best_max']} 件まで)", f"{dg['best_max']} 件までにする"))
+            for i in got:
+                if i not in dg[k]:
+                    errs.append(_err("digest_not_top", None, f"「{dg['heads'][k]}」の {i} が、資料のダイジェストの一覧({'・'.join(dg[k]) or 'なし'})にない",
+                                     "資料のダイジェストの一覧にあるものだけを書く"))
+        else:
+            heads_ = [n for n in span if NUMBER_HEAD.match(body.split(NL)[n - 1])]
+            if len(heads_) > dg["combo_max"]:
+                errs.append(_err("digest_count", None, f"「{dg['heads'][k]}」の案が {len(heads_)} 件({dg['combo_max']} 件まで)", f"{dg['combo_max']} 件までにする"))
+            plans = {p["id"]: {x["kind"]: x["fact"] for x in p["frames"]} for p in X.b["plans"] if p["id"] in dg["combos"]}
+            ok_y = {fr["mountain"] for fr in plans.values()}
+            ok_s = {fr["stars"] for fr in plans.values()}
+            for i in dict.fromkeys(ids):
+                if (X.ids[i][0] == "Y" and i not in ok_y) or (X.ids[i][0] == "S" and i not in ok_s):
+                    errs.append(_err("digest_not_top", None, f"「{dg['heads'][k]}」の {i} が、資料のダイジェストの案({'・'.join(dg['combos']) or 'なし'})にない",
+                                     "資料のダイジェストの案の山と地点だけを書く"))
+        if k == "mountains":
+            for n in span:
+                row = body.split(NL)[n - 1]
+                for x in X.lines:                      # 決まった文(危険信号の文など)の中の数字は数えない
+                    row = row.replace(x["text"], " ")
+                k_ = len(DIGEST_UNITS.findall(_norm(mre.sub("", row))))
+                if k_ > dg["numbers_per_line"]:
+                    errs.append(_err("digest_detail", {"line": n, "clean": row.strip()}, f"ベストの 1 行に予報の数字が {k_} 個({dg['numbers_per_line']} 個まで)",
+                                     "理由は予報の数字 1〜2 個で短く書く(詳しい話は、聞かれたら答える)"))
+    for s in sents:
+        if s["line"] in inside:
+            continue
+        bad = [i for i in own(s) if X.ids.get(i, ("",))[0] in ("Y", "S", "E", "W")]
+        if bad:
+            errs.append(_err("digest_outside", s, f"段の外に {', '.join(bad)} の文がある", "山・星の地点・名所は、ベストと「合わせるなら」の段の中にだけ書く"))
+    hm = sorted({i for s in sents for i in s["ids"] if X.ids.get(i, ("",))[0] in ("H", "M")})
+    basis = L.get("star_basis")
+    if hm or (basis and basis["id"] in present):
+        errs.append(_err("digest_detail", None, "ダイジェストに、夜に見られる星や惑星(見どころ)を書いている", "見どころは書かない(聞かれたら、地点の名前の質問として答える)"))
+
+
+def digest_combo_start(X, body):
+    """ダイジェストの「合わせるなら」の段の見出しの行(無ければ None)。時刻の順の検査(flow_order)の組の照らしを、この段の中だけにする。"""
+    sec = digest_sections(X, body)
+    return sec["combos"][0] if "combos" in sec else None
 
 
 def _check_rank_note(X, sents, picks, errs):

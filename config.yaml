@@ -63,6 +63,36 @@ concierge:
     mountain_interests: [hiking, mountains, clear_sky_summit, landscape_photo]
     # 資料の generator(2026-12-03): commit を読む git の待ち時間の上限(秒)。仮の値(出典はない。イキモノビヨリの concierge_fields.git.timeout_s と同じ考え)
     generator_git_timeout_s: 5
+  # 開いた質問のダイジェストの答え(2026-12-04。利用者の要望「山の良いところを何件か、星の良いところを何件か、合わせるならこのコース」)。
+  # 資料の digest と決まった文 digest_more・digest_no_combo に出る(docs/brief-fields.md「ダイジェスト」)。どれも仮の値(出典はない)。
+  digest:
+    # 開いた質問をダイジェストで答えるか(false なら、開いた質問も今までの一日の流れの案の形。資料に digest が入らない)。
+    enabled: true
+    # 開いた質問とみなす興味の語の組(AGENTS.md §2 の「することを決めていない質問」に渡す 5 つの語)。山の語(brief.mountain_interests のどれか)と
+    # 星の語(stars の興味の語のどれか)があり、ここに並べた生きものの語が全部あり、名指しの山(--mountain)が無いときだけダイジェストにする。
+    # 空にすると、山の語と星の語があって名指しが無い質問の全部がダイジェストになる(「山に登って夜は星を見たい」も。決めてほしいこと)。
+    open_nature_keys: [autumn_leaves, flowers, birds]
+    # 山のベスト・星空のベスト・生きもののベストの件数の上限(利用者の指示書の仮の値 3)。
+    best_max: 3
+    # 「合わせるなら」の件数の上限(利用者の指示書の 1〜2 件)。
+    combo_max: 2
+    # ベストの 1 行に書いてよい予報の数字の数(利用者の指示書「予報の数字 1〜2 個」。単位のある数を数える。点数・順位・日付・距離は数えない)。
+    numbers_per_line: 2
+    # 段の見出し(1 行に、この文字列だけを書く)。予報が古いときは「ベスト」と言い切らない見出し(stale_heads)を使う。
+    heads:
+      mountains: 山のベスト
+      stars: 星空のベスト
+      combos: 合わせるなら
+      nature: 花・紅葉・野鳥のベスト
+    stale_heads:
+      mountains: 山の候補(古い予報)
+      stars: 星空の候補(古い予報)
+      combos: 合わせるなら
+      nature: 花・紅葉・野鳥の候補(古い予報)
+    # 最後の 1 行(決まった文 digest_more)。利用者の指示書の文のまま。
+    more: 気になるものがあれば、山や地点の名前で聞いてください。詳しくお答えします。
+    # 山と星が同じ日にそろわないときの 1 行(決まった文 digest_no_combo)。
+    no_combo: 今回は、同じ日に山と星空がそろう組み合わせはありません。
   stars:
     # 夜ごとに資料へ入れる、条件を通った星の地点の数(この枠と別に、主役にできる山の近くの地点も入る)。仮置き。
     # 並びは 主軸の地点を先 → ホシビヨリの順位(候補の夜だけにある rank)→ その夜の中の順位(night_rank。新しい出力だけ。rank の無い地点に効く)

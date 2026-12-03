@@ -201,3 +201,27 @@
 - 形はイキモノビヨリの資料の `generator`(`ikimonobiyori/schemas/guide-brief.schema.json`)と同じ(ホシビヨリの出力は同じ 4 つの値 `version`・`commit`・`dirty`・`generated_at` を最上位に持つ)。
 - 資料のいちばんあとに置き、資料の id の計算には入れない(同じ質問・同じ `now`・同じ棚なら同じ id)。項目を足すだけなので、資料の版は `biyori-brief/1` のまま(スキーマの互換性規則)。
 - 資料の Markdown の先頭に「作った版(答えに書かない)」の 1 行。照合(`verify`)は見ない。答えに版を書かない。
+
+## ダイジェスト(`digest`・`lines.digest_more`・`lines.digest_no_combo`。2026-12-04)
+
+開いた質問(「今週末のおすすめは?」「週末どこに行こう」)の答えの形(山のベスト → 星空のベスト → 合わせるなら → 花・紅葉・野鳥 → 最後の 1 行)に使う事実の id。
+**開いた質問のときだけ入る**(それ以外の資料は 1 バイトも変わらない)。開いた質問とみなすのは、山の語(`concierge.brief.mountain_interests`)と星の語があり、
+`config.yaml` の `concierge.digest.open_nature_keys`(紅葉・花・野鳥。`AGENTS.md` §2 の「することを決めていない質問」に渡す 5 つの語の残り)が全部あり、名指しの山(`--mountain`)が無いとき(引数だけで決める。棚・星・生きものが使えるかでは変えない。山の棚が使えない回は入れない)。
+事実そのものは足さない(今ある `facts`・`stars.facts`・`plans`・`nature.facts` の id を指すだけ。点数・順位はコンシェルで作らない)。
+
+| 項目 | 中身 |
+|---|---|
+| `digest.best_max`・`combo_max`・`numbers_per_line` | 段の件数の上限(仮の値 3・2)と、山の段の 1 行に書いてよい予報の数字の数(仮の値 2)。`config.yaml` の `concierge.digest` |
+| `digest.pick_rule` | 選び方。今は `per_day_round_robin` だけ(日・夜をまたいで 1 件ずつ) |
+| `digest.heads` | 段の見出し(山・星空・合わせるなら・花・紅葉・野鳥)。予報が古いときは「ベスト」と言い切らない見出し(`stale_heads`) |
+| `digest.mountains` | 山のベスト `[Y…]`。主役の枠(`selected_by: top`。`main_key` の並び)から、日をまたいで 1 件ずつ(控えの文の `picks` と同じ選び方。順位は日ごとにしか無いので、日をまたいだ点数の比べ方を作らない)。同じ山は 1 回 |
+| `digest.stars` | 星空のベスト `[S…]`。夜ごとの星の地点の上位(`stars.facts` の `selected_by: top`。ホシビヨリの順位 `rank` → その夜の中の順位 `night_rank` → 直線距離の並び)から、夜をまたいで 1 件ずつ。**山とは独立に選ぶ**(山の近くの地点に限らない)。同じ地点は 1 回 |
+| `digest.combos` | 合わせるなら `P…`。一日の流れの案(`plans`)のうち、朝〜日中の山と夜の星の枠がそろう案を、案の並びのまま `combo_max` 件まで(同じ山・同じ地点は 1 回) |
+| `digest.nature` | 花・紅葉・野鳥 `[E…]`。生きものが使えるときだけ、生きものが起点の候補(`selected_by: top`)の並びのまま `best_max` 件まで |
+| `lines.digest_more` | 最後の 1 行「気になるものがあれば、山や地点の名前で聞いてください。詳しくお答えします。」(`concierge.digest.more`)。番号は前からある文のあと |
+| `lines.digest_no_combo` | 星の部分があって、山と星がそろう案が無いときだけ。「今回は、同じ日に山と星空がそろう組み合わせはありません。」(`concierge.digest.no_combo`) |
+
+- 「夜ごとの星の地点の上位」は、前から資料にあった(`stars.facts` の `selected_by: top`。夜ごとに `concierge.stars.top_per_night` 件)。足したのは、その中から答えに出す id の一覧だけ。
+- 星の理由に書けるのは、晴れ間の時間帯・晴れ間の長さ・月の無い時間帯(と、晴れ間が終わる理由の決まった文)。暗さ(光害。ホシビヨリの `lp_index`)は資料に出していない(「出していない値」)ので書けない。
+- 資料の Markdown に「ダイジェスト」の節(段ごとの id と名前)。書くときの決まりの最初の「答えの形」が、ダイジェストの形に替わる(ほかの決まりはそのまま)。
+- 照らし方は `docs/answer-checks.md`「ダイジェストの答え」。

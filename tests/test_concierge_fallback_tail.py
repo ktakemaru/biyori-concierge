@@ -4,7 +4,7 @@ C イ: 控えの文も、末尾(足りないもの〜出典)を 1 つの段落�
 import shutil
 import unittest
 
-from concierge_helpers import build
+from concierge_helpers import build, plan_form
 from helpers import FIX, tmpdir
 from test_concierge_nature import ALL
 from test_concierge_nature import build as n_build
@@ -117,6 +117,7 @@ class FallbackTailOneParagraph(unittest.TestCase):
                     self.assertNotIn(NL + NL + doc["lines"]["attribution"]["text"], final)      # 出典の前に空行を入れない
 
     def test_plan_with_stars_and_nature(self):
+        plan_form(self)                 # 一日の流れの案の形を見る(ダイジェストを入れない。2026-12-04)
         for name, now in (("plan", None), ("plan", "2026-11-24T09:00:00+09:00"), ("takao", None)):
             q = "今週末のおすすめプランは?" if name == "plan" else "今週末、高尾山で紅葉を見たい"
             ints = ALL if name == "plan" else ["紅葉"]

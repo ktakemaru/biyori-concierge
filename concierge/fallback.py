@@ -432,7 +432,7 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
     ys, ss = {f["id"]: f for f in brief["facts"]}, {f["id"]: f for f in brief["stars"]["facts"]}
     hz = {h["fact"]: h for h in L["hazards"]}
     stale = bool(brief["shelf"].get("stale"))
-    nm, snm = Namer(), SiteNamer(brief)
+    nm, snm = Namer(), (SiteNamer(brief) if brief.get("stars") else None)
     plans = day_picks(brief, compact, limit)
     out = [_ln(L["data_time"])] if stale and L["data_time"] else []
     pairs = []
@@ -529,8 +529,118 @@ def _named_stars(brief, picks_):
     return out + _star_notes(brief, used) + _star_skips(brief), used
 
 
+def _digest_mountain(y, nm):
+    """山のベストの 1 行: 日・山の名前・点数と、予報の数字 2 つまで(稜線風速・体感温度。生の雲量が 0 % の山は言葉で)。"""
+    vals = {v["key"]: v for v in y["values"]}
+    nums = [f"{vals[k]['name']}は{vals[k]['say'][0]}" for k in ("ridge_wind_ms", "chill") if k in vals]
+    out = f"{y['label']}の{nm(y)}は{_n(y['score'])}点" + (f"で、{'、'.join(nums)}の見込みです。" if nums else "です。") + f"[{y['id']}]"
+    if y.get("cloud_clear"):
+        out += f"{CLOUD_CLEAR_SAY}です。[{y['id']}]"
+    return out
+
+
+def _draft_digest(brief, compact, n_best=None, n_nature=None):
+    """開いた質問のダイジェストの控えの文(2026-12-04): 山のベスト → 星空のベスト → 合わせるなら → 花・紅葉・野鳥 → 最後の 1 行 → 決まった文の段。"""
+    L, dg = brief["lines"], brief["digest"]
+    h = dg["heads"]
+    stale = bool(brief["shelf"].get("stale"))
+    Y = {f["id"]: f for f in brief["facts"]}
+    S = {f["id"]: f for f in (brief.get("stars") or {}).get("facts") or []}
+    E = {f["id"]: f for f in (brief.get("nature") or {}).get("facts") or []}
+    P = {p["id"]: p for p in brief["plans"]}
+    hz = {x["fact"]: x for x in L["hazards"]}
+    nm, snm = Namer(), (SiteNamer(brief) if brief.get("stars") else None)
+    k = n_best or dg["best_max"]
+    ys, ss = [Y[i] for i in dg["mountains"][:k]], [S[i] for i in dg["stars"][:k]]
+    es = [E[i] for i in dg["nature"][:(n_nature if n_nature is not None else k)]]
+    combos = [P[i] for i in dg["combos"][:1 if compact else dg["combo_max"]]]
+    out = [_ln(L["data_time"])] if stale and L["data_time"] else []
+    out.append("古い予報で、山と星空の候補と、合わせるならのコースをまとめます。" if stale else "山と星空の良いところと、合わせるならのコースをまとめます。")
+    if L["data_time"] and not stale:
+        out.append(_ln(L["data_time"]))
+    if (stale or not L.get("data_runs")) and L["coverage"]:
+        out.append(_ln(L["coverage"]))
+    if brief.get("stars"):
+        out += _star_head(brief)
+    out.append("")
+    shown_y, shown_s = list(ys), list(ss)
+    if ys:
+        out.append(h["mountains"])
+        for y in ys:
+            out.append("・" + _digest_mountain(y, nm))
+            if y["id"] in hz:
+                out.append(_ln(hz[y["id"]]))
+        out.append("")
+    if ss:
+        out.append(h["stars"])
+        for s in ss:
+            out.append("・" + _star_sentences(s, None, nm, snm))
+            out += _window_end(brief, s)
+        out.append("")
+    if combos or L.get("digest_no_combo"):
+        out.append(h["combos"])
+        if not combos:
+            out.append(_ln(L["digest_no_combo"]))
+        for i, p in enumerate(combos, 1):
+            fr = {x["kind"]: x["fact"] for x in p["frames"]}
+            y, s = Y[fr["mountain"]], S[fr["stars"]]
+            out.append(f"{i}. 朝〜日中(山): " + _digest_mountain(y, nm))          # ダイジェストでは案の山も短い 1 行(詳しい話は聞かれたら)
+            if y["id"] in hz:
+                out.append(_ln(hz[y["id"]]))
+            out.append("夜(星): " + _star_sentences(s, y, nm, snm))
+            out += _window_end(brief, s)
+            shown_y.append(y)
+            shown_s.append(s)
+        out.append("")
+    if es:
+        out.append(h["nature"])
+        out += ["・" + _nature_sentence(e) for e in es]
+        out.append("")
+    out.append(_ln(L["digest_more"]))
+    notes = []
+    if L["lead_time"] and any(not y["reliable"] for y in shown_y):
+        notes.append(_ln(L["lead_time"]))
+    notes += _star_notes(brief, shown_s) if brief.get("stars") else []
+    skips = _star_skips(brief) if brief.get("stars") else []
+    shown_skips = _skips_shown(brief, [y["id"] for y in shown_y])
+    days = [] if compact or not shown_skips else _skip_days(brief)[:1]
+    many = [] if shown_skips else _many_counts(brief)[:1]
+    rest = notes + skips + (["次の山は、今回は見送りとしています。"] if days else []) + [_ln(x) + (_count_sentence(c) if c else "") for x, c in days] + many
+    if rest:
+        out += [""] + rest
+    out.append("")
+    if L.get("hazard_note") and any(x["text"] in r for x in L["hazards"] + (L.get("skips") or []) for r in out):
+        out.append(_ln(L["hazard_note"]))
+    keep = ("no_safety_info", "shelf_unavailable", "day_not_in_forecast", "star_not_examined", "nature_unavailable")
+    gaps = [g for g in brief["gaps"] if g["kind"] not in ("visibility_not_view", "star_none_near", "no_star_objects") and (not compact or g["kind"] in keep)]
+    out += [_ln(g) for g in _asked_gaps(brief, gaps)]
+    if not stale and L.get("data_runs"):
+        out += _tail(brief)
+    if L.get("refresh"):
+        out.append(_ln(L["refresh"]))
+    out += [_ln(x) for x in (L["attribution"],) if x]
+    if es and L.get("nature_attribution"):
+        out.append(_ln(L["nature_attribution"]))
+    if brief.get("stars"):
+        out.append(_ln(_star_attr(brief, shown_s)))
+    ids = [f["id"] for f in shown_y + shown_s + es]
+    out += ["", "[おすすめ] " + (", ".join(dict.fromkeys(ids)) or "なし")]
+    return NL.join(_dedup(out)) + NL
+
+
+def _digest_draft(brief, compact):
+    """ダイジェストの控えの文。長すぎるときは、ベストを 2 件 → 生きものを 1 件 → 1 件ずつ、の順に短くする(仮置き)。"""
+    for kw in ({}, {"n_best": 2}, {"n_best": 2, "n_nature": 1}, {"n_best": 1, "n_nature": 1}):
+        text = _draft_digest(brief, compact, **kw)
+        if not _final_too_long(brief, text):
+            return text
+    return text
+
+
 def draft(brief, compact=False):
     """compact=True: 字数の上限を超えたときの短い形(見送り・足りないものの一部を省く)。生きもの(段階 4)の行は、出典の段の前に足す。"""
+    if brief.get("digest"):                                # 開いた質問はダイジェストの形(2026-12-04)
+        return _digest_draft(brief, compact)
     text = _draft_core(brief, compact)
     if (brief.get("nature") or {}).get("available"):
         text = _with_nature(text, brief, compact)
