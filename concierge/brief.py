@@ -924,6 +924,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         gap("visibility_not_view", VISIBILITY_GAP)
     if point is not None:                         # 登録外の場所: 決まった文(時点・座標の出典・出典)と足りないものを合わせる
         LP.adjust(point, lines, gaps, star_keys, org, now, c, gap)
+        LP.unrank(facts)
+        examined = None                           # 1 座だけの棚: 「警戒以上の山が多い日」の件数の文を出さない
     # id を振る
     for i, f in enumerate(facts, 1):
         f["id"] = f"Y{i:03d}"

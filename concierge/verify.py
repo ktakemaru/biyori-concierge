@@ -929,6 +929,7 @@ def check(draft, brief):
     _check_cloud(X, sents, errs)
     _check_named(X, body, mre, errs)
     _check_digest(X, body0, sents, present, mre, errs)
+    _check_point(X, body0, errs)
     L = brief["lines"]
     for key in ("data_time", "coverage", "attribution"):
         if L[key] and L[key]["id"] not in present and needed(key):
@@ -1116,6 +1117,17 @@ def _check_digest(X, body, sents, present, mre, errs):
     basis = L.get("star_basis")
     if hm or (basis and basis["id"] in present):
         errs.append(_err("digest_detail", None, "ダイジェストに、夜に見られる星や惑星(見どころ)を書いている", "見どころは書かない(聞かれたら、地点の名前の質問として答える)"))
+
+
+def _check_point(X, body, errs):
+    """登録外の場所(資料に point があるとき。2026-12-04): 取り直せなかった・範囲の外・夜空は取り直せない、の足りないもの(point_*)は必ず写す。
+    座標の出典の文は lines.coverage なので、今までの line_missing が見る。"""
+    if not X.b.get("point"):
+        return
+    from .livepoint import GAP_KINDS
+    for g in X.b["gaps"]:
+        if g["kind"] in GAP_KINDS and g["text"] not in body:
+            errs.append(_err("point_gap_missing", None, f"登録外の場所の足りないもの [{g['id']}] がない", f"[{g['id']}] の文(「{g['text']}」)をそのまま写す"))
 
 
 def digest_combo_start(X, body):

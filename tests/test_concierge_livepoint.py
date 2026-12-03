@@ -312,6 +312,42 @@ class Stars(unittest.TestCase):
         self.assertEqual(out.getvalue(), "")
 
 
+class HazardAndGaps(unittest.TestCase):
+    """警戒・危険の日のある場所、足りないものの文が必ず要ること。"""
+
+    def setUp(self):
+        self.e = Env(self)
+
+    def test_danger_day(self):
+        rep = json.loads(REPORT.read_text(encoding="utf-8"))
+        for d in rep["days"]:
+            if d["date"] in ("2026-12-05", "2026-12-06"):
+                d["hazards"] = {"thunder": "-", "wind": "危険", "cold": "-", "any": True}
+        src = self.e.base / "danger.json"
+        src.write_text(json.dumps(rep, ensure_ascii=False), encoding="utf-8")
+        doc = self.e.build(self.e.prepare(self.e.point(), run=FakeRun(report=src)))
+        self.assertTrue(all(f["rank"] is None and not f["main_ok"] for f in doc["facts"]))
+        self.assertFalse([x for f in doc["facts"] for x in f["say"] if x.endswith("位") or "番目" in x])   # 1 座だけの順位は書けない
+        self.assertFalse(any(n["many"] for n in doc["hazard_counts"]))                      # 「警戒以上の山が多い日」にしない
+        final = final_of(self, doc)
+        self.assertIn("強風危険", final)
+        self.assertNotIn("座", final.replace("76座", ""))                                  # 件数の文を書かない
+
+    def test_point_gaps_are_required(self):
+        cases = ((self.e.point(), FakeRun(code=1), False, ["登山・ハイキング"]),
+                 (self.e.point("作り物の北の場所,43.06,141.35,20"), None, False, ["登山・ハイキング"]),
+                 (self.e.point(), None, True, ["星空"]))
+        for pt, run, so, ints in cases:
+            prep = self.e.prepare(pt, run=run, stars_only=so)
+            with self.subTest(prep["action"]):
+                doc = self.e.build(prep, interest=ints)
+                g = next(x for x in doc["gaps"] if x["kind"] in LP.GAP_KINDS)
+                text = F.draft(doc)
+                self.assertTrue(V.check(text, doc)["ok"])
+                bad = text.replace(f"{g['text']}[{g['id']}]", "")
+                self.assertIn("point_gap_missing", {e["code"] for e in V.check(bad, doc)["errors"]})
+
+
 class ShelfState(unittest.TestCase):
     """取り直した場所の資料は、手元の棚の状態(無い・古い)に左右されない(1 座だけの棚で作るため)。"""
 

@@ -307,6 +307,15 @@ def adjust(prep, lines, gaps, star_keys, origin, now, c, gap):
         gap("point_no_stars", x["no_stars"])
 
 
+def unrank(facts):
+    """1 座だけの棚の順位(いつも「1位」)は意味が無いので、順位と、その書いてよい表記を外す(build の中、番号を振る前に呼ぶ)。"""
+    from .brief import rank_say
+    for f in facts:
+        drop = set(rank_say(f))
+        f["rank"], f["rank_ties"] = None, None
+        f["say"] = [x for x in f["say"] if x not in drop]
+
+
 def section(prep):
     """資料の point(登録外の場所。答えに出さない記録。docs/brief-fields.md「登録外の場所」)。"""
     p, res = prep["point"], prep.get("result") or {}

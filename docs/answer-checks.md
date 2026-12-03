@@ -266,7 +266,11 @@ Stop フックも同じ判定で止める(`concierge/stop_hook.py` の `named`)�
 
 ## 登録外の場所の答え(2026-12-04)
 
-検査は足していない。資料に `point` があるとき、座標の出典の文は `lines.coverage` に入るので、今までの `line_missing`(`data_time`・`coverage`・`attribution` は必ず要る)が、出典の文の無い答えを止める。その場所は名指しの山として扱うので、名指しの山の検査(`docs/answer-checks.md` の名指しの山の段)がそのまま効く。取り直せなかったときの 1 行(`point_failed`)は、足りないものの文として写す。
+資料に `point` があるとき、座標の出典の文は `lines.coverage` に入るので、今までの `line_missing`(`data_time`・`coverage`・`attribution` は必ず要る)が、出典の文の無い答えを止める。その場所は名指しの山として扱うので、名指しの山の検査がそのまま効く。
+
+| コード | 何を止めるか | 直し方 |
+|---|---|---|
+| `point_gap_missing` | 登録外の場所の足りないもの(`point_failed` 取り直せませんでした・`point_out_of_range` 範囲の外・`point_no_stars` 夜空は取り直せない)の文が無い | 資料の文をそのまま写す |
 
 ## 全体
 
