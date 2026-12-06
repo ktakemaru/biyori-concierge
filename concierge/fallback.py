@@ -10,7 +10,7 @@ from datetime import date
 from . import named as N
 from . import stars as ST
 from . import nature as NT
-from .brief import CLOUD_CLEAR_SAY, LEVEL_RANK, main_key, skip_key
+from .brief import CLOUD_CLEAR_SAY, LEVEL_RANK, main_key, skip_key, wet_must
 from .common import NL
 from .texts import RUNS_MARK
 
@@ -162,6 +162,12 @@ def _named_verdict(fs, stale):
     return f"{head}{lab}は{_joined(best)}{tail}、点数と危険信号の段階では差がつきません。{_marks(best)}", best
 
 
+def _wet_pct():
+    """雨天割合を必ず書く境目(config.yaml の concierge.brief.wet_mention_pct。2026-12-07 第1部)。"""
+    from .common import config
+    return config()["concierge"]["brief"].get("wet_mention_pct")
+
+
 def _named_block(f, hz, compact):
     """名指しの山 1 座(1 日ぶん): 点数・風・体感・雲の様子・危険信号を、どの山も同じ順で書く。"""
     m = f"[{f['id']}]"
@@ -170,7 +176,8 @@ def _named_block(f, hz, compact):
     if f["detail_level"] == "score_only":
         s.append(("点数が低く、" if "below_threshold" in f["main_ng"] else "") + f"くわしい値はありません。{m}")
     elif not compact:
-        vals = [v for v in f["values"] if v["key"] in ("ridge_wind_ms", "day_peak_wind_ms", "chill") or v["key"] == "cloud_pct" and not f.get("cloud_clear")]
+        vals = [v for v in f["values"] if v["key"] in ("ridge_wind_ms", "day_peak_wind_ms", "chill") or v["key"] == "cloud_pct" and not f.get("cloud_clear")
+                or v["key"] == "precip_wet_pct" and f["main_ok"] and wet_must(f, _wet_pct())]      # 雨天割合は、書く決まりの山だけ(2026-12-07 第1部)
         if vals:
             s.append("、".join(f"{v['name']}は{v['say'][0]}" for v in vals) + f"の見込みです。{m}")
         if f.get("cloud_clear"):
@@ -461,7 +468,7 @@ def _draft_day_hl(brief, compact, per_slot, limit=None):
     if stale or not L.get("data_runs"):                    # 古い予報(今までどおり、結論のそばに)
         if L["coverage"]:
             out.append(_ln(L["coverage"]))
-    out += _star_head(brief) + [""]
+    out += _star_head(brief) + ([_ln(L["day_compare"])] if L.get("day_compare") and any(y for _, y, _ in pairs) else []) + [""]
     hl_days, hl_ids, hl_text = set(), [], []
     h = brief["stars"].get("highlights")
     hfs = ST.recut(h["facts"], [s for _, _, s in pairs if s]) if h else None      # 見どころは、すすめた地点の晴れ間の中だけ(返事の反映2)
@@ -529,10 +536,13 @@ def _named_stars(brief, picks_):
     return out + _star_notes(brief, used) + _star_skips(brief), used
 
 
-def _digest_mountain(y, nm):
-    """山のベストの 1 行: 日・山の名前・点数と、予報の数字 2 つまで(稜線風速・体感温度。生の雲量が 0 % の山は言葉で)。"""
+def _digest_mountain(y, nm, wet_pct=None):
+    """山のベストの 1 行: 日・山の名前・点数と、予報の数字 2 つまで(稜線風速・体感温度。生の雲量が 0 % の山は言葉で)。
+    雨天割合が wet_pct % 以上の山は、雨天割合を先に入れて 2 つまで(2026-12-07 第1部)。"""
+    from .brief import wet_must
     vals = {v["key"]: v for v in y["values"]}
-    nums = [f"{vals[k]['name']}は{vals[k]['say'][0]}" for k in ("ridge_wind_ms", "chill") if k in vals]
+    keys = ("precip_wet_pct", "ridge_wind_ms") if wet_must(y, wet_pct) else ("ridge_wind_ms", "chill")
+    nums = [f"{vals[k]['name']}は{vals[k]['say'][0]}" for k in keys if k in vals]
     out = f"{y['label']}の{nm(y)}は{_n(y['score'])}点" + (f"で、{'、'.join(nums)}の見込みです。" if nums else "です。") + f"[{y['id']}]"
     if y.get("cloud_clear"):
         out += f"{CLOUD_CLEAR_SAY}です。[{y['id']}]"
@@ -550,6 +560,7 @@ def _draft_digest(brief, compact, n_best=None, n_nature=None):
     P = {p["id"]: p for p in brief["plans"]}
     hz = {x["fact"]: x for x in L["hazards"]}
     nm, snm = Namer(), (SiteNamer(brief) if brief.get("stars") else None)
+    wet = brief["limits"].get("wet_mention_pct")
     k = n_best or dg["best_max"]
     ys, ss = [Y[i] for i in dg["mountains"][:k]], [S[i] for i in dg["stars"][:k]]
     es = [E[i] for i in dg["nature"][:(n_nature if n_nature is not None else k)]]
@@ -558,6 +569,8 @@ def _draft_digest(brief, compact, n_best=None, n_nature=None):
     out.append("古い予報で、山と星空の候補と、合わせるならのコースをまとめます。" if stale else "山と星空の良いところと、合わせるならのコースをまとめます。")
     if L["data_time"] and not stale:
         out.append(_ln(L["data_time"]))
+    if L.get("day_compare"):                               # 日どうしの比べ(2026-12-07 第1部): 予報の時点の行の次の行
+        out.insert(out.index(_ln(L["data_time"])) + 1 if L["data_time"] else len(out), _ln(L["day_compare"]))
     if (stale or not L.get("data_runs")) and L["coverage"]:
         out.append(_ln(L["coverage"]))
     if brief.get("stars"):
@@ -567,7 +580,7 @@ def _draft_digest(brief, compact, n_best=None, n_nature=None):
     if ys:
         out.append(h["mountains"])
         for y in ys:
-            out.append("・" + _digest_mountain(y, nm))
+            out.append("・" + _digest_mountain(y, nm, wet))
             if y["id"] in hz:
                 out.append(_ln(hz[y["id"]]))
         out.append("")
@@ -584,7 +597,7 @@ def _draft_digest(brief, compact, n_best=None, n_nature=None):
         for i, p in enumerate(combos, 1):
             fr = {x["kind"]: x["fact"] for x in p["frames"]}
             y, s = Y[fr["mountain"]], S[fr["stars"]]
-            out.append(f"{i}. 朝〜日中(山): " + _digest_mountain(y, nm))          # ダイジェストでは案の山も短い 1 行(詳しい話は聞かれたら)
+            out.append(f"{i}. 朝〜日中(山): " + _digest_mountain(y, nm, wet))          # ダイジェストでは案の山も短い 1 行(詳しい話は聞かれたら)
             if y["id"] in hz:
                 out.append(_ln(hz[y["id"]]))
             out.append("夜(星): " + _star_sentences(s, y, nm, snm))
@@ -842,6 +855,8 @@ def _draft_core(brief, compact=False):
     for key in ("data_time", "coverage"):
         if L[key] and not (stale and key == "data_time") and not (tail and key == "coverage"):
             out.append(f"{L[key]['text']}[{L[key]['id']}]")
+    if L.get("day_compare") and chosen:                    # 日どうしの比べ(2026-12-07 第1部): 結論のすぐあと(最初の段落の中)
+        out.append(_ln(L["day_compare"]))
     out.append("")
     for i, f in enumerate(chosen, 1):
         out.append((f"{i}. " if len(chosen) > 1 else "") + "".join(_fact_sentences(f, nm)))      # 番号は、並べる山が 2 つ以上のときだけ
