@@ -93,6 +93,42 @@ concierge:
     more: 気になるものがあれば、山や地点の名前で聞いてください。詳しくお答えします。
     # 山と星が同じ日にそろわないときの 1 行(決まった文 digest_no_combo)。
     no_combo: 今回は、同じ日に山と星空がそろう組み合わせはありません。
+  # 登録外の場所(棚の 76 座・星の地点に無い場所)の取り直し(2026-12-04。concierge/livepoint.py。docs/brief-fields.md「登録外の場所」)。文と値は仮の値。
+  livepoint:
+    # ヤマビヨリの診断モードの子プロセスの時間の上限(秒)。仮の値。ヤマビヨリの実測は 1 座 4.6〜4.8 秒(予報の保存なし。ヤマビヨリの AGENTS.md の所要時間の表)。
+    # Open-Meteo の 1 分の上限(HTTP 429)では 65 秒待って取り直す(ヤマビヨリの AGENTS.md)ので、1 回ぶんの待ちが入る長さにした。
+    timeout_s: 120
+    # 予告の 1 行(最初の長いコマンドの前。30 秒かからない見込みでも出す。利用者の要望 2026-12-04。docs/wait-notice.md 2 章の例外)。
+    # 時間の目安 notice_time は表から引いた値(自分で見積もらない): 取り直しはヤマビヨリの AGENTS.md の所要時間の表「診断モード 1 座 約 10 秒」、
+    # 答えるまでは AGENTS.md §6 の表「山・週末の行き先の 1 問に答える 1 分ほど」。
+    notice: "{name}は登録の無い場所なので、最新の予報を取り直します。{time}"
+    notice_time: 取り直しに 10 秒ほど、答えるまで 1 分ほどかかります。
+    # 座標の出典を渡されなかったとき(質問・会話に緯度・経度があったとき)の出典の言い方。
+    source_default: 会話で示された値
+    # 答えに必ず出す、座標(と標高)の出典の決まった文(point_source)。
+    source_line: "{name}の緯度・経度は、{source}で調べました。"
+    elevation_line: "標高は{elevation}mで、{source}です。"
+    # 予報の時点の決まった文(data_time の代わり)。
+    time_line: "{name}の予報は、{when} にヤマビヨリの診断モードで取り直したもの{age}です。"
+    # 出典の決まった文(attribution の代わり)。
+    attribution: "気象データ: Weather data by Open-Meteo.com(CC BY 4.0)。元の予報は気象庁 MSM と ECMWF IFS で、ヤマビヨリ {version} が指定の地点と標高に合わせて計算した値です。"
+    # 取り直せなかったときの 1 行(足りないもの point_failed)と理由の言い方。
+    failed: "{name}の予報は、取り直せませんでした({why})。"
+    problems:
+      no_elevation: 標高が分からないため。ヤマビヨリの登録外の山の入口は標高を必ず求めます
+      not_found: ヤマビヨリが見つからないため
+      timeout: 時間内に終わらなかったため
+      under_test: テストの中では取り直さないため
+      exit_2: ヤマビヨリが引数を受け付けなかったため
+      schema: ヤマビヨリの出力を読めなかったため
+      no_days: ヤマビヨリの出力に日ごとの予報が無かったため
+      other: ヤマビヨリの診断がうまくいかなかったため
+    # 出発地から直線 250km より遠い場所(origin.max_straight_line_km。今の決まりどおり範囲の外)。
+    out_of_range: "{name}は、出発地({origin})から直線 {km}km より遠いため、予報を取り直していません。"
+    # 星の地点に無い場所の夜空を聞かれたとき(今回は取り直さない。ホシビヨリの対応は別の作業)。
+    no_stars: この場所の夜空の予報は、まだ取り直せません。
+    # 取り直した予報に、対象の日が無いとき。
+    no_day: "{days}の{name}の予報は、取り直した予報の範囲にありません。"
   stars:
     # 夜ごとに資料へ入れる、条件を通った星の地点の数(この枠と別に、主役にできる山の近くの地点も入る)。仮置き。
     # 並びは 主軸の地点を先 → ホシビヨリの順位(候補の夜だけにある rank)→ その夜の中の順位(night_rank。新しい出力だけ。rank の無い地点に効く)
@@ -130,6 +166,13 @@ concierge:
     flowers_max: 5
     # 資料に写す知識カードの数。
     cards_max: 6
+
+yamabiyori:
+  # ヤマビヨリの場所(登録外の場所の取り直し。2026-12-04)。手元で違う場所に置いたときは config.local.yaml で上書きする。
+  path: C:/yamabiyori
+  # ヤマビヨリを動かす python。空なら、ヤマビヨリの venv の python(Windows は venv/Scripts/python.exe、ほかは venv/bin/python)、
+  # それも無ければコンシェルの python。ヤマビヨリの CLI は numpy を使い、コンシェルの python には入っていないことがあるため(2026-12-04 に確認)。
+  python:
 
 ikimonobiyori:
   # イキモノビヨリの場所(開発指示書 6.4)。手元で違う場所に置いたときは config.local.yaml で上書きする。
