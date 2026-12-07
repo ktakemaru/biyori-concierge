@@ -607,10 +607,48 @@ def _day_compare(facts, counts_, all_by_day, days_in_forecast, c):
             "rain_gap_points": dc["rain_gap_points"], "text": text}
 
 
-def _digest(facts, star_doc, plans, nature_doc, stale, c, lead=None):
+def star_digest_key(f):
+    """星空のベストの clear_then_near の並び(2026-12-07 第2部): 晴れ間の長さ(1 時間単位に切り捨て)の長い順 → 出発地からの直線距離の近い順
+    → 今までの並び(ST.site_key)。晴れ間の長さの無い地点は 0 時間。"""
+    h = next((v["value"] for v in f["values"] if v["key"] == "clear_hours"), None) or 0
+    return (-int(h), f["distance_km"], ST.site_key(f, f["distance_km"]))
+
+
+def digest_star_picks(star, c):
+    """星空のベスト(star_order が clear_then_near のとき。2026-12-07 第2部)。ST.finish の前に呼ぶ(id はまだ無い)。
+    夜ごとの、条件を通った地点の全部(star["pool"])から、リフト要の地点を外し(skip_lift)、star_digest_key の並びで、
+    夜をまたいで 1 件ずつ best_max 件まで。同じ地点と、選んだ地点から直線 dedup_km 以内の地点は飛ばす(夜が違っても)。
+    資料に無い地点は selected_by digest で star["facts"] に足す(番号はあと)。→ 選んだ事実のリスト。night_rank のときは None(今までの選び方)。"""
+    dc = c["concierge"]["digest"]
+    if dc.get("star_order", "night_rank") != "clear_then_near":
+        return None
+    so = dc.get("star_clear_then_near") or {}
+    groups = [sorted([f for f in star["pool"][ds] if f["main_ok"] and not (so.get("skip_lift", True) and f["requires_lift_access"])],
+                     key=star_digest_key) for ds in sorted(star["pool"])]
+    out, at, n = [], [0] * len(groups), dc["best_max"]
+
+    def ok(f):
+        return not any(x["site_id"] == f["site_id"] or distance_km(f["lat"], f["lon"], x["lat"], x["lon"]) <= so.get("dedup_km", 20) for x in out)
+    while len(out) < n and any(at[k] < len(g) for k, g in enumerate(groups)):
+        for k, g in enumerate(groups):
+            while at[k] < len(g) and not ok(g[at[k]]):
+                at[k] += 1
+            if at[k] < len(g) and len(out) < n:
+                out.append(g[at[k]])
+                at[k] += 1
+    have = {id(f) for f in star["facts"]}
+    for f in out:
+        if id(f) not in have:
+            f["selected_by"] = "digest"
+            star["facts"].append(f)
+    return out
+
+
+def _digest(facts, star_doc, plans, nature_doc, stale, c, lead=None, star_picks=None):
     """ダイジェストの答えに使う事実の id(資料の digest)。どれも資料の今の並びから選ぶだけ(コンシェルで点数を作らない)。
     山のベスト: 主役の枠(selected_by top。main_key の並び)から、日をまたいで 1 件ずつ(fallback.picks と同じ選び方。順位は日ごとにしか無いため)。
-    星空のベスト: 夜ごとの星の地点の上位(selected_by top。ホシビヨリの順位 → その夜の中の順位 → 距離の並び)から、夜をまたいで 1 件ずつ。山とは独立に選ぶ。
+    星空のベスト: star_order が night_rank なら、夜ごとの星の地点の上位(selected_by top。ホシビヨリの順位 → その夜の中の順位 → 距離の並び)から、
+    夜をまたいで 1 件ずつ。clear_then_near(2026-12-07 第2部)なら digest_star_picks で選んだもの(star_picks)。どちらも山とは独立に選ぶ。
     合わせるなら: 一日の流れの案のうち、朝〜日中の山と夜の星がそろう案(案の並びのまま。同じ山・同じ地点は 1 回)。
     花・紅葉・野鳥: 生きものが使えるときだけ、生きものが起点の候補(selected_by top)の並びのまま。"""
     dc = c["concierge"]["digest"]
@@ -621,7 +659,8 @@ def _digest(facts, star_doc, plans, nature_doc, stale, c, lead=None):
     mtn = _round_robin([[f for f in facts if f["date"] == d and f["selected_by"] == "top" and f["main_ok"]] for d in days], n, lambda f: f["mountain_id"])
     sfs = (star_doc or {}).get("facts") or []
     nights = sorted({f["date"] for f in sfs})
-    stars = _round_robin([[f for f in sfs if f["date"] == d and f["selected_by"] == "top" and f["main_ok"]] for d in nights], n, lambda f: f["site_id"])
+    stars = (star_picks if star_picks is not None else
+             _round_robin([[f for f in sfs if f["date"] == d and f["selected_by"] == "top" and f["main_ok"]] for d in nights], n, lambda f: f["site_id"]))
     combos, used = [], set()
     for p in plans:
         fr = {x["kind"]: x["fact"] for x in p.get("frames") or []}
@@ -635,7 +674,8 @@ def _digest(facts, star_doc, plans, nature_doc, stale, c, lead=None):
     if nature_doc and nature_doc.get("available"):
         nat = [f["id"] for f in nature_doc["facts"] if f["selected_by"] == "top"][:n]
     return {"best_max": n, "combo_max": dc["combo_max"], "numbers_per_line": dc["numbers_per_line"],
-            "pick_rule": "per_day_round_robin", "heads": dict(dc["stale_heads"] if stale else dc["heads"]),
+            "pick_rule": "per_day_round_robin", "star_order": "clear_then_near" if star_picks is not None else "night_rank",
+            "heads": dict(dc["stale_heads"] if stale else dc["heads"]),
             "mountains": [f["id"] for f in mtn], "stars": [f["id"] for f in stars], "combos": combos, "nature": nat}
 
 
@@ -653,7 +693,7 @@ def digest_rules(dg, lines_out):
         f"「{h['mountains']}」に書けるのは、資料のダイジェストの山({'・'.join(dg['mountains']) or 'なし'})だけ。1 件 1 行: 日・山の名前・理由を短く(予報の数字は "
         f"{dg['numbers_per_line']} 個まで。点数・順位は数えない)・危険信号があればその語。危険信号のある山をすすめたら、その危険信号の決まった文を次の行に写す(今までどおり)。",
         f"「{h['stars']}」に書けるのは、資料のダイジェストの星の地点({'・'.join(dg['stars']) or 'なし'})だけ。山とは独立に選んである(山の近くでなくてよい)。"
-        "1 件 1 行: 夜(「6日(土)の夜」)・地点の名前・理由を短く(晴れ間の時間帯か月の無い時間帯)。すすめた地点の晴れ間が終わる理由の決まった文は、次の行に写す(今までどおり)。暗さ(光害)の値は資料に無いので書かない。",
+        "1 件 1 行: 夜(「6日(土)の夜」)・地点の名前・理由を短く(晴れ間の時間帯か月の無い時間帯)。出発地からの直線距離(「直線で約45km」。その地点の書いてよい表記)も書いてよい。すすめた地点の晴れ間が終わる理由の決まった文は、次の行に写す(今までどおり)。暗さ(光害)の値は資料に無いので書かない。",
         f"「{h['combos']}」に書けるのは、資料のダイジェストの案({'・'.join(dg['combos']) or 'なし'})だけ。番号を付け、今までの一日の流れの案の書き方(枠ごとに 1 行)で書く。",
         "ダイジェストには詳しい話を書かない: 夜に見られる星や惑星(見どころ [H…]・流星群 [M…])・時間ごとの雲や風・展望は書かない。聞かれたら、山や地点の名前の質問として答える。",
     ]
@@ -1060,6 +1100,9 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         else:
             lines_out[l_["key"]] = item
     star_doc = None
+    star_picks = None
+    if star and sh["ok"] and digest_wanted(ints, star_keys, asked_nature, named_specs, c):      # 星空のベストの地点(2026-12-07 第2部)。番号を振る前に足す
+        star_picks = digest_star_picks(star, c)
     if star:
         star_doc, star_lines, plans = ST.finish(star, day_plans, len(L) + 1, sys.modules[__name__], c)
         lines_out |= ST.lines_out(star_lines)
@@ -1084,7 +1127,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     digest = None
     if sh["ok"] and digest_wanted(ints, star_keys, asked_nature, named_specs, c):      # 開いた質問のダイジェスト(2026-12-04)。番号は前からある文のあと、星の何日先の文の前(星の何日先の文をいちばんあとにする決まりのまま)
         dc = c["concierge"]["digest"]
-        digest = _digest(facts, star_doc, plans, nature_doc, bool(shelf_info.get("stale")), c, (day_cmp or {}).get("lead"))
+        digest = _digest(facts, star_doc, plans, nature_doc, bool(shelf_info.get("stale")), c, (day_cmp or {}).get("lead"), star_picks)
         n += 1
         lines_out["digest_more"] = {"id": f"L{n}", "text": dc["more"]}
         if star_doc and not digest["combos"]:
@@ -1231,7 +1274,9 @@ def render_digest(b):
     if dg["nature"]:
         out.append(f"- 見出し「{h['nature']}」: " + " / ".join(f"{i}({names[i]})" for i in dg["nature"]))
     lead = (b.get("day_compare") or {}).get("lead")
-    out.append("- 選び方: 山は主役の枠の並び、星はホシビヨリの順位の並びから、日(夜)をまたいで 1 件ずつ"
+    star_how = ("星は、夜ごとの条件を通った地点の全部から、晴れ間の長さ(1 時間単位に切り捨て)の長い順 → 出発地からの直線距離の近い順 → ホシビヨリの順位の並び"
+                "(リフト要の地点は入れない。互いに近い地点は 1 件だけ)" if dg.get("star_order") == "clear_then_near" else "星はホシビヨリの順位の並び")
+    out.append(f"- 選び方: 山は主役の枠の並び、{star_how}から、日(夜)をまたいで 1 件ずつ"
                + (f"(山は、日どうしの比べですすめた {lead} の山から)" if lead else "") + "。同じ山・同じ地点は 1 回。点数・順位はコンシェルで作らない")
     return out
 

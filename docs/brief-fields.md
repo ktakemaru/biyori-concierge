@@ -213,15 +213,17 @@
 |---|---|
 | `digest.best_max`・`combo_max`・`numbers_per_line` | 段の件数の上限(仮の値 3・2)と、山の段の 1 行に書いてよい予報の数字の数(仮の値 2)。`config.yaml` の `concierge.digest` |
 | `digest.pick_rule` | 選び方。今は `per_day_round_robin` だけ(日・夜をまたいで 1 件ずつ) |
+| `digest.star_order` | 星空のベストの並び(2026-12-07 に追加)。`clear_then_near`(今の既定。仮置き)/ `night_rank`(今までの並び)。`config.yaml` の `concierge.digest.star_order` |
 | `digest.heads` | 段の見出し(山・星空・合わせるなら・花・紅葉・野鳥)。予報が古いときは「ベスト」と言い切らない見出し(`stale_heads`) |
 | `digest.mountains` | 山のベスト `[Y…]`。主役の枠(`selected_by: top`。`main_key` の並び)から、日をまたいで 1 件ずつ(控えの文の `picks` と同じ選び方。順位は日ごとにしか無いので、日をまたいだ点数の比べ方を作らない)。同じ山は 1 回 |
-| `digest.stars` | 星空のベスト `[S…]`。夜ごとの星の地点の上位(`stars.facts` の `selected_by: top`。ホシビヨリの順位 `rank` → その夜の中の順位 `night_rank` → 直線距離の並び)から、夜をまたいで 1 件ずつ。**山とは独立に選ぶ**(山の近くの地点に限らない)。同じ地点は 1 回 |
+| `digest.stars` | 星空のベスト `[S…]`。夜をまたいで 1 件ずつ。**山とは独立に選ぶ**(山の近くの地点に限らない)。同じ地点は 1 回。並びは `star_order` で: `clear_then_near` は、夜ごとの条件を通った地点の全部から、晴れ間の長さ(1 時間単位に切り捨て)の長い順 → 出発地からの直線距離の近い順 → 今までの並び。リフト要の地点は入れず(`skip_lift`)、選んだ地点から直線 20 km(`dedup_km`)以内の地点は夜が違っても入れない(どれも仮置き。`concierge.digest.star_clear_then_near`)。資料に無かった地点は `stars.facts` に `selected_by: digest` で足す(番号は前からある地点のあと)。`night_rank` は夜ごとの星の地点の上位(`selected_by: top`。ホシビヨリの順位 `rank` → その夜の中の順位 `night_rank` → 直線距離の並び) |
 | `digest.combos` | 合わせるなら `P…`。一日の流れの案(`plans`)のうち、朝〜日中の山と夜の星の枠がそろう案を、案の並びのまま `combo_max` 件まで(同じ山・同じ地点は 1 回) |
 | `digest.nature` | 花・紅葉・野鳥 `[E…]`。生きものが使えるときだけ、生きものが起点の候補(`selected_by: top`)の並びのまま `best_max` 件まで |
 | `lines.digest_more` | 最後の 1 行「気になるものがあれば、山や地点の名前で聞いてください。詳しくお答えします。」(`concierge.digest.more`)。番号は前からある文のあと |
 | `lines.digest_no_combo` | 星の部分があって、山と星がそろう案が無いときだけ。「今回は、同じ日に山と星空がそろう組み合わせはありません。」(`concierge.digest.no_combo`) |
 
-- 「夜ごとの星の地点の上位」は、前から資料にあった(`stars.facts` の `selected_by: top`。夜ごとに `concierge.stars.top_per_night` 件)。足したのは、その中から答えに出す id の一覧だけ。
+- 「夜ごとの星の地点の上位」は、前から資料にあった(`stars.facts` の `selected_by: top`。夜ごとに `concierge.stars.top_per_night` 件)。`night_rank` のときに足したのは、その中から答えに出す id の一覧だけ。`clear_then_near` のときは、上位の外の地点を `selected_by: digest` で足すことがある(一日の流れの案・名指しの質問の選び方は変えない)。
+- 星空のベストの 1 行には、出発地からの直線距離(地点の書いてよい表記「直線で約80km」)も書ける(2026-12-07)。
 - 星の理由に書けるのは、晴れ間の時間帯・晴れ間の長さ・月の無い時間帯(と、晴れ間が終わる理由の決まった文)。暗さ(光害。ホシビヨリの `lp_index`)は資料に出していない(「出していない値」)ので書けない。
 - 資料の Markdown に「ダイジェスト」の節(段ごとの id と名前)。書くときの決まりの最初の「答えの形」が、ダイジェストの形に替わる(ほかの決まりはそのまま)。
 - 照らし方は `docs/answer-checks.md`「ダイジェストの答え」。

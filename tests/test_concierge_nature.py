@@ -112,7 +112,8 @@ class Plans(unittest.TestCase):
         self.assertEqual(json.dumps(a, ensure_ascii=False, sort_keys=True), json.dumps(b, ensure_ascii=False, sort_keys=True))
         plain = build(self, "今週末のおすすめプランは?", ["登山・ハイキング", "星空"], nature=None)
         self.assertEqual(a["facts"], plain["facts"])                                    # 山の事実は生きものを足しても同じ
-        self.assertEqual(a["stars"], plain["stars"])
+        stars = a["stars"] | {"facts": [f for f in a["stars"]["facts"] if f["selected_by"] != "digest"]}      # 開いた質問の星空のベストで足した地点(2026-12-07)は除いて比べる
+        self.assertEqual(stars, plain["stars"])
         mains = [(p["date"], p["main"], [x for x in p["adds"] if x["kind"] in ("stars", "mountain")]) for p in a["plans"] if p["main"]["kind"] != "nature"]
         self.assertEqual(mains, [(p["date"], p["main"], p["adds"]) for p in plain["plans"]])
 

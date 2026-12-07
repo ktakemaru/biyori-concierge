@@ -67,6 +67,8 @@
 - コンシェルでの使い方(`concierge/stars.py` の `site_key`): 星の地点の並びは「主軸の地点を先 → `rank`(あれば)→ `night_rank`(あれば)→ 直線距離 → `site_id`」。
   候補の夜で `rank` がある地点は、今までどおり `rank` で並べる(ホシビヨリの画面と同じ並び。MSM の夜の食い違いは、このとき `rank` が勝つ。仮置き)。`rank` が無い地点にだけ `night_rank` を使う。
   どちらも無い出力(1.2.0)では、今までの並び(距離 → `site_id`)のまま。
+- ダイジェストの星空のベスト(2026-12-07): `concierge.digest.star_order` が `clear_then_near`(今の既定。仮置き)のときは、上の並びの前に「晴れ間の長さ(`requested_nights[].sites[].clear_hours` を 1 時間単位に切り捨て)の長い順 → 出発地からの直線距離の近い順」で並べ、
+  リフト要の地点(`site_index[].requires_lift_access`)を外し、互いに直線 20 km 以内の地点は 1 件だけにする(`concierge/brief.py` の `digest_star_picks`)。ホシビヨリの出力は変えていない(使う項目はどれも前から読んでいる)。
 
 ## 3. 理由のコード(実物とスキーマから)
 

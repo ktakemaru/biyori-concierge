@@ -54,7 +54,8 @@ class Selection(unittest.TestCase):
             mine = [f["id"] for f in picked if f["date"] == d]
             self.assertEqual(mine, [i for i in order if i in mine])
         ss = {f["id"]: f for f in doc["stars"]["facts"]}
-        self.assertTrue(all(ss[i]["selected_by"] == "top" for i in dg["stars"]))           # ホシビヨリの順の、夜ごとの上位から
+        self.assertEqual(dg["star_order"], "clear_then_near")                              # 2026-12-07 第2部の既定(夜ごとの上位の外からも選ぶ)
+        self.assertTrue(all(ss[i]["main_ok"] and not ss[i]["requires_lift_access"] for i in dg["stars"]))
         self.assertEqual(len({ss[i]["site_id"] for i in dg["stars"]}), len(dg["stars"]))
         plans = {p["id"]: p for p in doc["plans"]}
         for pid in dg["combos"]:
