@@ -695,7 +695,9 @@ def rank_reason(brief, f, note, numbers=True):
     numbers=False(ダイジェストの 1 行。予報の数字は 2 個まで)では、風の数字を書かない。"""
     Y = {x["id"]: x for x in brief["facts"]}
     tops = [Y[i] for i in note["among"] if i in Y]
-    head = f"{note['say'][-1]}ですが、点数の差が小さいため、"
+    rk = next((s for s in (tops[0]["say"] if tops else []) if s.startswith("1位")), "1位")     # 同点があれば「1位(同点 12 座)」の形(rank_tie_hidden)
+    lead = f"{rk}の" + "・".join(f"{t['name']}({_n(t['score'])}点)" for t in tops)      # 相手の山は点数つき(決定 8・12。2026-12-07 夜 第3部)
+    head = f"{lead}とは点数の差が小さいため、"
     marks = f"[{note['id']}][{f['id']}]" + "".join(f"[{t['id']}]" for t in tops)
     lv = LEVEL_RANK.get(f["hazard_level"], 0)
     if all(lv < LEVEL_RANK.get(t["hazard_level"], 0) for t in tops):
@@ -705,13 +707,14 @@ def rank_reason(brief, f, note, numbers=True):
     if w and all(x and w["value"] < x["value"] for x in tw) and all(lv == LEVEL_RANK.get(t["hazard_level"], 0) for t in tops):
         if numbers:
             nums = "、".join([f"{f['name']}が{w['say'][0]}"] + [f"{t['name']}が{x['say'][0]}" for t, x in zip(tops, tw)])
-            return f"{note['say'][-1]}ですが、稜線風速は{nums}なので、風の弱い{f['name']}を先に挙げています。{marks}"
-        return f"{note['say'][-1]}ですが、稜線の風が弱い{f['name']}を先に挙げています。{marks}"      # 「点数の差が小さい」と並べると風の差の言い方に読まれる(gap_unmarked)
+            return f"{lead}ではなく、稜線風速は{nums}なので、風の弱い{f['name']}を先に挙げています。{marks}"
+        return f"{lead}ではなく、稜線の風が弱い{f['name']}を先に挙げています。{marks}"      # 「点数の差が小さい」と並べると風の差の言い方に読まれる(gap_unmarked)
     return f"{head}出発地から近い{f['name']}を先に挙げています。{marks}"
 
 
 def _with_rank_reason(brief, text):
-    """下書きで 1 番目にすすめた山に「点数が 1 位の山との違い」[C…] があり、その印の文が無ければ、その山の印が最初に出る行の終わりに理由の 1 文を足す
+    """下書きで 1 番目にすすめた山に「点数が 1 位の山との違い」[C…] があり、その印の文が無ければ、その山の印が最初に出る行のすぐ次に、理由の 1 文を別の行で足す
+    (山の行は、ほかの山の行と同じく雨の検査を受ける。2026-12-07 夜 第3部 3-2)
     (verify の rank_reason_missing と同じ条件で。山を名指しした質問・星が起点の質問では足さない)。"""
     notes = {x["fact"]: x for x in brief.get("rank_notes") or []}
     fl = brief.get("filters") or {}
@@ -725,8 +728,10 @@ def _with_rank_reason(brief, text):
         return text
     f = next(x for x in brief["facts"] if x["id"] == first)
     rows = text.split(NL)
-    k = next(i for i, r in enumerate(rows) if f"[{first}]" in r)
-    rows[k] += rank_reason(brief, f, n, numbers=not brief.get("digest"))
+    has = [i for i, r in enumerate(rows) if f"[{first}]" in r]
+    # その山をすすめる行(予報の数字のある行。結論の 1 文の行は飛ばす)の次。無ければその山の印の最後の行の次
+    k = next((i for i in has if re.search(r"\d+(?:\.\d+)?\s*(?:m/s|℃|%|mm)", re.sub(r"\[[A-Z]+\d+\]", " ", rows[i]))), has[-1])
+    rows.insert(k + 1, rank_reason(brief, f, n, numbers=not brief.get("digest")))
     return NL.join(rows)
 
 
