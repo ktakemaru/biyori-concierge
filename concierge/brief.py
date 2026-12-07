@@ -286,6 +286,7 @@ def _fact(p, mtn, origin, data_day, c, *, named, selected_by=None):
     if score_only and "below_threshold" not in ng:
         ng.append("score_only")
     f = {"id": None, "kind": "mountain_day", "mountain_id": mtn["id"], "name": mtn["name"], "elevation_m": mtn["elevation_m"],
+         "lat": mtn["lat"], "lon": mtn["lon"],                     # 答えの地図に置くため(2026-12-07。棚の山の一覧の値のまま)
          "region": mtn.get("region"), "access": mtn.get("access"), "date": d.isoformat(), "weekday": WEEKDAY_JA[d.weekday()],
          "label": md_label(d), "score": sc["value"], "threshold": GO_THRESHOLD,
          "rank": None, "rank_ties": None,

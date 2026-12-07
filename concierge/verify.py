@@ -1447,20 +1447,21 @@ def run(draft_text, bid, base, now):
     r = check(draft_text, b)
     rewrites = st["attempts"] - 1
     mx = max_rewrites()
+    picks = None
     if r["ok"]:
-        status, text = "PASS", r["final"]
+        status, text, picks = "PASS", r["final"], r.get("picks")
     elif rewrites >= mx:
         fb = check(F.draft(b), b)
         if not fb["ok"]:                         # 長すぎるなどで控えの文が通らなければ、短い形にする(必ず答えを出す)
             fb = check(F.draft(b, compact=True), b)
-        status, text = "FALLBACK", fb["final"]
+        status, text, picks = "FALLBACK", fb["final"], fb.get("picks")
     else:
         status, text = "FAIL", None
     st["history"].append({"attempt": st["attempts"], "status": status, "errors": sorted({e["code"] for e in r["errors"]})})
     write_text(st_path, dump_json(st))
     if text:
         write_text(B.brief_dir(base) / f"{bid}.final.txt", text)
-        write_text(Path(base) / LAST_ANSWER, dump_json({"brief": bid, "at": iso(now), "text": text}))      # Stop フックが読む
+        write_text(Path(base) / LAST_ANSWER, dump_json({"brief": bid, "at": iso(now), "text": text, "picks": picks}))      # Stop フックが読む。picks は答えの地図が読む(2026-12-07)
     row = {"brief": bid, "at": iso(now), "result": {"PASS": "合格", "FAIL": "不合格", "FALLBACK": "控え"}[status],
            "rewrites": rewrites, "failed": sorted({e["code"] for e in r["errors"]})}
     p = Path(base) / "logs" / "answers.jsonl"

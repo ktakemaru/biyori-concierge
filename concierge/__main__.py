@@ -75,6 +75,10 @@ def main(argv=None):
     p.add_argument("draft")
     p.add_argument("--brief", required=True)
     p.add_argument("--now")
+    p = sub.add_parser("map", help="答えですすめた場所の地図(1 つで完結した SVG)を作る(通信しない。docs/answer-map.md)")
+    p.add_argument("--brief", required=True)
+    p.add_argument("--ids", help="すすめた事実の id(「Y001,S003,E001」)。無ければ最後に verify を通った答えの id")
+    p.add_argument("--out", help="書き出すファイル(無ければ標準出力)")
     a = ap.parse_args(argv)
     try:
         base = data_dir()
@@ -152,6 +156,29 @@ def main(argv=None):
         if res["status"] == "FALLBACK":
             sys.stderr.write(verify.report(res) + "3 回目も不合格のため、控えの文を出しました。\n")
         sys.stdout.write(res["text"])
+        return 0
+    if a.cmd == "map":
+        from . import brief as B
+        from . import map as MP
+        b = B.load(a.brief, base)
+        if b is None:
+            print(f"資料 {a.brief} がありません(brief を先に実行する)", file=sys.stderr)
+            return 2
+        ids, why = MP.picks_for(a.brief, base, a.ids)
+        if why:
+            print(why, file=sys.stderr)
+            return 2
+        svg, info = MP.render(b, ids, MP.load_land())
+        if a.out:
+            Path(a.out).write_text(svg, encoding="utf-8", newline="\n")
+            print(a.out)
+        else:
+            sys.stdout.write(svg)
+        for k, msg in (("none", "地図に出せない場所(座標が無い)"), ("odd", "紅葉・花・野鳥のどれでもない種類(花のマークにした)")):
+            if info[k]:
+                print(f"{msg}: {'・'.join(info[k])}", file=sys.stderr)
+        if not info["background"]:
+            print("陸地のデータが無い(または範囲の外)ため、背景なしの模式図にしました", file=sys.stderr)
         return 0
     return 2
 
