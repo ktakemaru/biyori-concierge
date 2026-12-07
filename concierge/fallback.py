@@ -652,14 +652,37 @@ def _digest_draft(brief, compact):
 
 def draft(brief, compact=False):
     """compact=True: 字数の上限を超えたときの短い形(見送り・足りないものの一部を省く)。生きもの(段階 4)の行は、出典の段の前に足す。
-    1 番目にすすめた山が点数の 1 位でないときは、先に挙げる理由の 1 文を足す(_with_rank_reason。2026-12-07 第4部)。"""
+    1 番目にすすめた山が点数の 1 位でないときは、先に挙げる理由の 1 文を足す(_with_rank_reason。2026-12-07 第4部)。
+    冬の通行止めの決まった文(2026-12-07 夜 第1部)は、対象の事実の印を使ったときだけ、末尾の段落の最初に足す(_with_winter)。"""
     body = _draft_body(brief, compact)
     text = _with_rank_reason(brief, body)
     if not compact and text != body and _final_too_long(brief, text) and not _final_too_long(brief, body):      # 理由の 1 文で字数を超えたときだけ、短い形
         short = _with_rank_reason(brief, _draft_body(brief, True))
         if not _final_too_long(brief, short):
+            return _with_winter(brief, short)
+    out = _with_winter(brief, text)
+    if not compact and (brief["lines"].get("winter") or []) and _final_too_long(brief, out):      # 冬の文で字数を超えたときは短い形(2026-12-07 夜 第1部)
+        short = _with_winter(brief, _with_rank_reason(brief, _draft_body(brief, True)))
+        if not _final_too_long(brief, short):
             return short
-    return text
+    return out
+
+
+def _with_winter(brief, text):
+    """冬の通行止めの決まった文(一部だけ・分からない・冬の道路)を、印を使った事実があるときだけ、末尾の段落の前に 1 回ずつ足す。"""
+    W = [x for x in (brief["lines"].get("winter") or []) if x["facts"] and x["key"] != "winter_generic"]      # 冬の道路の文は verify が置く
+    if not W:
+        return text
+    used = set(re.findall(r"\[([A-Z]+\d+)\]", text))
+    add = [f"{x['text']}[{x['id']}]" for x in W if set(x["facts"]) & used and x["text"] not in text]
+    if not add:
+        return text
+    rows = text.rstrip(NL).split(NL)
+    k = max(i for i, r in enumerate(rows) if r.startswith("[おすすめ]"))
+    j = k - 1 if k > 0 and rows[k - 1] == "" else k
+    while j > 0 and rows[j - 1] != "":                     # 末尾の段落(足りないもの〜出典)の最初に置く(新しくする方法の文を最後のままにする)
+        j -= 1
+    return NL.join(rows[:j] + add + rows[j:]) + NL
 
 
 def _wind(f):
@@ -722,13 +745,14 @@ def _draft_body(brief, compact=False):
 
 
 def _too_long(brief, text):
+    text = _with_winter(brief, text)                       # 冬の通行止めの決まった文も入れた長さで見る(2026-12-07 夜 第1部)
     return len(re.sub(r"\[[A-Z]\d{1,3}\]", "", text)) > brief["limits"]["max_chars"]
 
 
 def _final_too_long(brief, text):
     """送る文(verify が注記・モデルの回などを置き直したあと)の長さで見る(2026-11-30 夜。野鳥の記録の文・案のあとの空行で長くなったため)。"""
     from .verify import check
-    return len(check(text, brief)["final"]) > brief["limits"]["max_chars"]
+    return len(check(_with_winter(brief, text), brief)["final"]) > brief["limits"]["max_chars"]
 
 
 def _nature_sentence(e):

@@ -1,0 +1,19 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.2「立山(雄山)」・1.3「立山室堂平・立山弥陀ヶ原・ホテル立山」の行(公式で確認)。
+# 始まり: 公式の発表は「2026年度の営業を終了しました」で、終了の日付が無い。読んだ日(2026-12-07)には終わっていたので、読んだ日から効かせる。
+id: closure-alpen-route-tateyama
+road: 立山黒部アルペンルート
+section: 全線
+period:
+  start: '2026-12-07T00:00'
+  end: '2027-04-15T00:00'     # 2027年の営業は 4月15日から(予定)
+reason: 立山黒部アルペンルートの冬の営業休止
+text: 立山黒部アルペンルートは 2026年度の営業を終えています。次の営業は 2027年4月15日からの予定です(立山黒部アルペンルート)。
+places:
+  - {type: mountain, id: m065, name: 立山(雄山), decision: closed}
+  - {type: site, id: 'curated:066', name: 立山室堂平, decision: closed}
+  - {type: site, id: 'curated:067', name: 立山弥陀ヶ原, decision: closed}
+  - {type: site, id: 'curated:068', name: ホテル立山, decision: closed}
+source:
+  name: 立山黒部アルペンルート
+  url: https://www.alpen-route.com/_wp/information/154483
+checked: '2026-12-07'

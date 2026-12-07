@@ -1,0 +1,13 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.1「乗鞍岳スカイライン(平湯峠)」の行(未確認。区間は公式、今季の期間なし)。
+# 作業指示書の付録C のとおり unknown のカードにした。期間は冬の期間(config。仮置き)。
+id: closure-gifu-hirayu-pass
+road: 岐阜県道5号 乗鞍公園線・県道485号 平湯久手線
+section: 久手地内(平湯峠)2.2km・平湯〜平湯峠 4.0km
+reason: 冬期通行止め
+text: 平湯峠の付近は、岐阜県の冬期通行止めの区間の一覧に載っています。今季の期間は確かめていません(岐阜県 道路維持課)。
+places:
+  - {type: site, id: 'curated_ext:056', name: 乗鞍岳スカイライン(平湯峠), decision: unknown}
+source:
+  name: 岐阜県 道路維持課
+  url: https://www.pref.gifu.lg.jp/shakai-kiban/doro/doro-iji/11657/toki-heisakukan.html
+checked: '2026-12-07'

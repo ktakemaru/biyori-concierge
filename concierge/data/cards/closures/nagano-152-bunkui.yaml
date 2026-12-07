@@ -1,0 +1,16 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.1「溝口露頭ビューポイント」の行。
+# 区間は公式で確認(プレスリリース 2026-10-29)。溝口が区間の内か外かを確かめていないので、判断は分からない(unknown)。12月21日より前は効かない。
+id: closure-nagano-152-bunkui
+road: (国)152号
+section: 伊那市長谷市野瀬粟沢(山吹橋南)〜分杭峠(大鹿村境) 5.3km
+period:
+  start: '2026-12-21T00:00'
+  end: '2027-03-09T00:00'     # 発表は R8.12.21〜R9.3.8(時刻なし。終わりの日を含める)
+reason: 冬期通行止め
+text: 国道152号の伊那市長谷市野瀬粟沢〜分杭峠は、冬期通行止めです(長野県 伊那建設事務所)。溝口がその区間にあるかは確かめていません。
+places:
+  - {type: site, id: 'viewpoint:11340513889', name: 溝口露頭ビューポイント, decision: unknown}
+source:
+  name: 長野県 伊那建設事務所
+  url: https://www.pref.nagano.lg.jp/inaken/press/documents/r08_toukikisei_press.pdf
+checked: '2026-12-07'

@@ -1,0 +1,13 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.1「開田高原」の行(未確認。冬期閉鎖の表に行が無い)。
+# 作業指示書の付録C のとおり unknown のカードにした。期間は冬の期間(config。仮置き)。
+id: closure-nagano-kiso-kaida
+road: (主)開田三岳福島線・(国)361号
+section: 冬期閉鎖の表に行なし
+reason: 冬期通行止め
+text: 木曽建設事務所の冬期閉鎖の表には、開田高原へ通じる道路の行がありません。区間が無いのか載せていないのかは確かめていません(長野県 木曽建設事務所)。
+places:
+  - {type: site, id: 'curated_ext:011', name: 開田高原, decision: unknown}
+source:
+  name: 長野県 木曽建設事務所
+  url: https://www.pref.nagano.lg.jp/kisoken/doro/kukan.html
+checked: '2026-12-07'

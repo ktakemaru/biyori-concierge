@@ -1,0 +1,16 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.3「枝折峠」の行。
+# 区間は公式で確認。発表に枝折峠の名前が無く、区間の途中にあるかを確かめていないので、判断は分からない(unknown)。
+# 終わり: 発表は「解除は例年6月下旬」で、今季の日付が無い。終わりを書かず、冬の期間の終わり(config。仮置き)までにする。
+id: closure-niigata-352-edaori
+road: 国道352号
+section: 駒ノ湯入口〜銀山平(石抱橋)・銀山平船着場〜県境(金泉橋)
+period:
+  start: '2026-11-04T09:00'
+reason: 冬期通行止め
+text: 国道352号の駒ノ湯入口〜銀山平などは冬期通行止めです(新潟県 魚沼地域振興局)。枝折峠がその区間にあるかは確かめていません。
+places:
+  - {type: site, id: 'curated_ext:039', name: 枝折峠, decision: unknown}
+source:
+  name: 新潟県 魚沼地域振興局
+  url: https://www.pref.niigata.lg.jp/site/uonuma-seibi/352toukiheisa.html
+checked: '2026-12-07'

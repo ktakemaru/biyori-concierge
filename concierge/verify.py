@@ -70,7 +70,7 @@ class Ctx:
                 self.ids[x["id"]] = ("T", x)
             for f in self.star.hl.values():          # 見どころ(新しい出力だけ)
                 self.ids[f["id"]] = ("M" if f["kind"] == "star_shower" else "H", f)
-        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution"), L.get("digest_more"), L.get("digest_no_combo"), L.get("day_compare")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
+        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution"), L.get("digest_more"), L.get("digest_no_combo"), L.get("day_compare")) if x] + list(L["hazards"]) + list(L.get("skips") or []) + list(L.get("winter") or [])
         self.nat = None                          # 生きものの部分の索引(段階 4。生きものの無い資料では None)
         if (brief.get("nature") or {}).get("available"):
             from .nature_verify import Index as NIndex
@@ -931,6 +931,7 @@ def check(draft, brief):
     _check_digest(X, body0, sents, present, mre, errs)
     _check_point(X, body0, errs)
     _check_day_compare(X, body0, present, free, errs)
+    _check_winter(X, body0, sents, present, mre, errs)
     L = brief["lines"]
     for key in ("data_time", "coverage", "attribution"):
         if L[key] and L[key]["id"] not in present and needed(key):
@@ -971,6 +972,7 @@ def check(draft, brief):
     if X.star:
         from .stars_verify import whole_errors
         whole_errors(X, body, sents, present, picks_, mre, lambda s, code, detail, fix: errs.append(_err(code, s, detail, fix)), R["stale"]["assert"])
+    body = place_winter(body, X, mre)
     final = put_when_notice(strip_marks(place_note(place_runs(body, X, needed("data_runs")), X, mre, exempt_re), mre), X)
     na, narrowed = L.get("nature_attribution"), None
     if X.nat and na and na["text"] in final:      # C(2026-11-30 夜): 生きものの出典の文は、送る文に出た名所・山の花の発信元だけに直す
@@ -1009,6 +1011,60 @@ def check(draft, brief):
         errs.append(_err("too_long", None, f"{len(final)} 字({mx} 字まで)", "短くする"))
     return {"ok": not errs, "errors": errs, "final": final, "picks": picks_, "checked": len(sents),
             "marked": sum(1 for s in sents if s["ids"])}
+
+
+def _winter_hits(X, t):
+    """文の中の、冬の通行止めで外した場所の名前(長い別の名前の一部のときは数えない: 「乗鞍岳スカイライン(平湯峠)」の「乗鞍岳」など)。"""
+    w = X.b.get("winter") or {}
+    closed = {}
+    for x in w.get("closed") or []:
+        for n in x.get("forms") or [x["name"]]:
+            closed[_norm(n)] = x["name"]
+    if not closed:
+        return []
+    others = {_norm(m["name"]) for m in X.b.get("mountain_index") or []}
+    others |= {_norm(n) for m in X.b.get("mountain_index") or [] for n in (m["name"].split("(")[0],)}
+    for x in ((X.b.get("stars") or {}).get("index") or []):
+        others |= {_norm(x["label"]), _norm(x["name"])}
+    longer = sorted({o for o in others if o not in closed and any(k in o and k != o for k in closed)}, key=len, reverse=True)
+    for o in longer:
+        t = t.replace(o, " ")
+    return sorted({v for k, v in closed.items() if k in t})
+
+
+def _check_winter(X, body, sents, present, mre, errs):
+    """冬の通行止め(2026-12-07 夜 第1部。docs/winter-closure.md)。
+    winter_closed_named: 外した場所(closed)の名前を、外したことの決まった文の外に書いた。
+    winter_note_missing: 一部だけ・分からない・冬の道路の決まった文の「対象」の事実の印を使ったのに、その決まった文を写していない。"""
+    W = X.b["lines"].get("winter") or []
+    if not W and not (X.b.get("winter") or {}).get("closed"):
+        return
+    for s in sents:
+        hits = _winter_hits(X, _norm(s["clean"].replace(PH, " ")))
+        if hits:
+            errs.append(_err("winter_closed_named", s, f"冬の通行止めで外した場所({'・'.join(hits)})を書いている",
+                             "外した場所はすすめない・書かない(外したことは、資料の決まった文をそのまま写す)"))
+    used = set(mre.findall(body))
+    for x in W:
+        if x["key"] in ("winter_closed", "winter_generic") or x["id"] in present:      # 冬の道路の文(カードの無い地点)は verify が置く(place_winter)
+            continue
+        hit = [f for f in x["facts"] if f in used]
+        if hit:
+            errs.append(_err("winter_note_missing", None, f"{'・'.join(hit)} を書いたのに、冬の道路の決まった文([{x['id']}])がない",
+                             f"[{x['id']}] の文をそのまま写す(答えに 1 回)"))
+
+
+def place_winter(body, X, mre):
+    """冬の道路の決まった文(winter_generic。カードの無い星の地点・乗り物で上がる山。2026-12-07 夜 第1部)を、対象の印を使ったのに
+    写していない答えに、末尾の段落の最初に 1 回だけ置く(前からある答えの書き方を変えずに済むよう、危険信号の注記と同じく verify が置く)。"""
+    g = next((x for x in X.b["lines"].get("winter") or [] if x["key"] == "winter_generic"), None)
+    if not g or g["text"] in body or not set(g["facts"]) & set(mre.findall(body)):
+        return body
+    rows = body.rstrip(NL).split(NL)
+    j = len(rows)
+    while j > 0 and rows[j - 1].strip() != "":
+        j -= 1
+    return NL.join(rows[:j] + [f"{g['text']}[{g['id']}]"] + rows[j:]) + (NL if body.endswith(NL) else "")
 
 
 def _check_day_compare(X, body, present, free, errs):

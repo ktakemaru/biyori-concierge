@@ -1,0 +1,13 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.1「奥只見ダム」の行(未確認。今季の発表なし)。
+# 作業指示書の付録C のとおり unknown のカードにした(昼の表では「未確認」。報告の「決めてほしいこと」に書いた)。期間は冬の期間(config。仮置き)。
+id: closure-niigata-silverline-okutadami
+road: 主要地方道 小出奥只見線(奥只見シルバーライン)
+section: 魚沼市 下折立〜八崎(前の冬に閉じていた区間)
+reason: 冬期通行止め
+text: 奥只見シルバーラインは前の冬に通行止めの区間がありました。今季の発表は確かめていません(新潟県 魚沼地域振興局)。
+places:
+  - {type: site, id: 'curated_ext:044', name: 奥只見ダム, decision: unknown}
+source:
+  name: 新潟県 魚沼地域振興局
+  url: https://www.pref.niigata.lg.jp/site/uonuma-seibi/silver-toukiheisa.html
+checked: '2026-12-07'

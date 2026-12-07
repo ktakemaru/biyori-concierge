@@ -1,0 +1,18 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.1「美ヶ原高原」・1.2「美ヶ原(王ヶ頭)」・1.3「美ヶ原自然保護センター」の行。
+# 区間は公式で確認。ほかに冬も開いている道が無いかは確かめていないので、判断は分からない(unknown)。
+id: closure-nagano-utsukushigahara
+road: (主)62号 美ヶ原公園沖線・(一)283号 美ヶ原公園線(松本側)・(一)美ヶ原公園東餅屋線(ビーナスライン)ほか(上田側)
+section: 武石峠〜美ヶ原高原天狗の露路 7.3km ほか
+period:
+  start: '2026-11-18T11:00'
+  end: '2027-04-20T11:00'
+reason: 冬期通行止め
+text: 美ヶ原へ上がる県道は、松本側・上田側とも冬期通行止めの区間に載っています(長野県 松本建設事務所・上田建設事務所)。ほかに冬も開いている道があるかは確かめていません。
+places:
+  - {type: site, id: 'curated:049', name: 美ヶ原高原, decision: unknown}
+  - {type: mountain, id: m042, name: 美ヶ原(王ヶ頭), decision: unknown}
+  - {type: site, id: 'curated:055', name: 美ヶ原自然保護センター, decision: unknown}
+source:
+  name: 長野県 松本建設事務所
+  url: https://www.pref.nagano.lg.jp/matsuken/doro/kotsu/index.html
+checked: '2026-12-07'
