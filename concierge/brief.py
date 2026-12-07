@@ -722,6 +722,15 @@ def digest_rules(dg, lines_out):
     return out
 
 
+def _max_chars(c, digest):
+    """答えの字数の上限。ダイジェストの答え(開いた質問)だけ concierge.digest.max_chars(利用者の決定 2。2026-12-07 夜 第3部)、ほかは answer.max_chars。"""
+    if digest is not None:
+        v = ((c.get("concierge") or {}).get("digest") or {}).get("max_chars")
+        if v:
+            return v
+    return c["answer"]["max_chars"]
+
+
 def _rule_after_picks(rules, rule):
     """2026-12-07 第1部の決まりを、山の決まり(RULES)の終わりのすぐあとに入れる(RULES・星・生きものの決まりの並びを変えない)。
     RULES の終わりが無ければ(名指しの山の決まりに替えた資料)、「最後の行に [おすすめ]…」の決まりのあと。どちらも無ければいちばんあと。"""
@@ -1184,7 +1193,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
            "shelf": shelf_info, "facts": facts, "comparisons": comparisons, "named_gaps": named_gaps, "rank_notes": rank_notes, "hazard_counts": counts_, "ask_only": ask_only, "candidates": excluded, "lines": lines_out, "plans": plans,
            "cards": cards, "gaps": gaps, "rules": ([WHEN_NOTICE_RULE] if lines_out.get("when_notice") else []) + _rules(bool(sh["ok"] and named_specs)) + (CLOUD_RULES if any(f["cloud_clear"] for f in facts) else []) + (STALE_RULES if shelf_info.get("stale") else []) + ([OUTSIDE_PLANS_RULE] if star else []) + (ST.rules(star_doc, bool(lines_out.get("star_attribution_plain"))) if star else []),
            "mountain_index": [{"id": m["id"], "name": m["name"]} for m in (sh["mountains"] or {}).get("mountains", [])] if sh["ok"] else [],
-           "limits": {"max_chars": c["answer"]["max_chars"], "reliable_up_to_days": RELIABLE_UP_TO_DAYS,
+           "limits": {"max_chars": _max_chars(c, digest), "reliable_up_to_days": RELIABLE_UP_TO_DAYS,
                       "top_per_day": bc["top_per_day"], "skip_per_day": bc["skip_per_day"], "max_straight_line_km": max_km}}
     if bc.get("wet_mention_pct") is not None and sh["ok"]:                     # 2026-12-07 第1部: 雨天割合を必ず書く境目(verify の wet_missing)
         doc["limits"]["wet_mention_pct"] = bc["wet_mention_pct"]
