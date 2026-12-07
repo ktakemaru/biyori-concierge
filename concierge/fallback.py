@@ -774,13 +774,15 @@ def _nature_sentence(e):
         return f"{head}では、{when}「{r['text']}」と伝えられていました。[{e['id']}]"
     if e.get("flower_names"):                              # 3-3: 花は名前で
         x = e["flower_names"][0]
-        return f"{head}では、{int(x['date'][5:7])}月{int(x['date'][8:10])}日時点で、{x['name']}が{x['state']}でした。[{e['id']}]"
+        where = f"{x['part']}の" if x.get("part") else ""      # 温室などの場所(2026-12-07 夜 第4部)
+        return f"{head}では、{int(x['date'][5:7])}月{int(x['date'][8:10])}日時点で、{where}{x['name']}が{x['state']}でした。[{e['id']}]"
     if e["certainty"] in ("official_current", "current") and e.get("current_date") and e["current_state"] not in NT.UNKNOWN_STATES:
         d = e["current_date"]
         src = f"{e['current_source']}の発表では" if e.get("current_source") else ""
         return f"{head}は、{int(d[5:7])}月{int(d[8:10])}日時点の{src}「{e['current_state']}」でした。[{e['id']}]"
     if e.get("outlook") and e["outlook"] not in UNKNOWN_OUTLOOKS:
-        return f"{head}は、例年の目安では{e['outlook']}です。[{e['id']}]"
+        ph = f"({e['phrase']})" if e.get("phrase") else ""   # 古い記録を弱める言い方(2026-12-07 夜 第4部)
+        return f"{head}は、例年の目安では{e['outlook']}です{ph}。[{e['id']}]"
     return f"{head}も候補です(今年の様子は確かめられていません)。[{e['id']}]"
 
 

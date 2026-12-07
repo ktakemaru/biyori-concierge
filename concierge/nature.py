@@ -186,7 +186,8 @@ def _evidence(ib, name):
         if f.get("kind") in EVIDENCE_KINDS and pl and (pl == name or _base(pl) == _base(name)):
             out.append({"source_fact": f.get("id"), "kind": f.get("kind"), "content": f.get("content"), "source": f.get("source"),
                         "source_class": f.get("source_class"), "url": f.get("url"), "observed": f.get("observed"),
-                        "stale_days": (f.get("fields") or {}).get("stale_days")})
+                        "stale_days": (f.get("fields") or {}).get("stale_days"),
+                        "part": (f.get("fields") or {}).get("part") or None})      # 名所の中の場所(温室など。2026-12-07 夜 第4部)
     return out
 
 
@@ -246,7 +247,8 @@ def flower_names(ev, states, labels, first, stop=()):
         for n, st in found:
             if n in labels or n in stop or any(w in n for w in states):
                 continue
-            out.append({"name": n, "state": st, "date": str(e["observed"])[:10], "fact": e["source_fact"], "source": e.get("source")})
+            out.append({"name": n, "state": st, "date": str(e["observed"])[:10], "fact": e["source_fact"], "source": e.get("source"),
+                        "part": e.get("part")})
     seen, uniq = set(), []
     for x in sorted(out, key=lambda x: x["date"], reverse=True):
         if x["name"] not in seen:
@@ -405,14 +407,17 @@ def select(nat, keys, target_days, org, c, B):
         if before and before.get("date"):
             say += _md(before["date"]) + [f"{m}時点" for m in _md(before["date"])] + ([before["state"]] if before.get("state") else [])
         for x in fl:
-            say += [x["name"], x["state"]] + _md(x["date"]) + [f"{m}時点" for m in _md(x["date"])]
+            say += [x["name"], x["state"]] + _md(x["date"]) + [f"{m}時点" for m in _md(x["date"])] + ([x["part"]] if x.get("part") else [])
+        if cand.get("outlook") and cand.get("phrase"):        # 古い記録を弱める言い方(イキモノビヨリの phrase。2026-12-07 夜 第4部)
+            say.append(cand["phrase"])
         sources = list(dict.fromkeys(e["source"] for e in sorted(ev, key=lambda e: e["source_class"] != "official") if e.get("source")))
         pool.append({"id": None, "kind": "nature_place", "subject": sub, "subject_label": SUBJECT_LABEL[sub], "name": name,
                      "rank": cand.get("rank"), "place_id": cand.get("place_id"), "lat": cand.get("lat"), "lon": cand.get("lon"),
                      "coord_precision": cand.get("coord_precision"), "mountain_site_ref": cand.get("mountain_site_ref"),
                      "prefecture": cand.get("prefecture"), "city": cand.get("city"),
                      "distance_km": None if km is None else round(km, 1), "distance_say": dsay,
-                     "outlook": cand.get("outlook"), "current_state": cand.get("current_state"), "current_date": cand.get("current_date"),
+                     "outlook": cand.get("outlook"), "phrase": cand.get("phrase") if cand.get("outlook") else None,
+                     "current_state": cand.get("current_state"), "current_date": cand.get("current_date"),
                      "current_source": src, "certainty": cert, "stale_days": max(stale) if stale else None,
                      "current_from": "fact" if newer else ("candidate" if cand.get("current_state") else None),
                      "current_fact": newer["source_fact"] if newer else None, "current_before": before, "outlook_dropped": outlook_dropped,
@@ -602,8 +607,9 @@ def render_md(b):
         coord = ("座標なし(山・星の地点との近さは測れない)" if f["lat"] is None else
                  f"座標の細かさ {f['coord_precision'] or '不明'}" + ("(5〜7km ずれうる)" if f["coord_precision"] == "area_10km" else ""))
         drop = DROPPED_SAY.get(f.get("outlook_dropped_why") or "newer") if f.get("outlook_dropped") else None
+        ph = f"({f['phrase']}。見込みを書くときは、この言い方も添える)" if f.get("phrase") and not drop else ""
         out.append(f"- [{f['id']}] {f['subject_label']}・{f['name']}({f['prefecture'] or ''}{f['city'] or ''}・{f['distance_say'] or '距離なし'})。"
-                   + (f"{drop}・" if drop else f"見込み「{f['outlook'] or 'なし'}」・") + f"{cur}{stale}。確かさ: {CERT_SAY[f['certainty']]}。{coord}"
+                   + (f"{drop}・" if drop else f"見込み「{f['outlook'] or 'なし'}」{ph}・") + f"{cur}{stale}。確かさ: {CERT_SAY[f['certainty']]}。{coord}"
                    + (f"。山の名所({f['mountain_site_ref']})" if f["mountain_site_ref"] else ""))
         out.append(f"  - 書いてよい表記: {' / '.join(f['say'])}")
         if f["subject"] == "birds":                        # A: 野鳥は観察の記録で書く
@@ -615,7 +621,8 @@ def render_md(b):
                 out.append("  - 観察の記録なし(今年の様子は書けない。名前と距離だけ)")
         if f.get("flower_names"):                          # 3-3: 花の候補は花の名前で書く
             out.append("  - 花の名前(この名前で書く。「○○の花は…」と名前なしで書かない): "
-                       + "・".join(f"{x['name']}({x['state']}・{x['date']}時点・{x['fact']})" for x in f["flower_names"]))
+                       + "・".join(f"{x['name']}({x['state']}・{x['date']}時点・{x['fact']}" + (f"・場所: {x['part']}。この場所の名前も書く" if x.get("part") else "") + ")"
+                                   for x in f["flower_names"]))
         for e in f["evidence"]:
             out.append(f"  - 事実({e['kind']}・{e['source'] or '出典なし'}{'・公式' if e['source_class'] == 'official' else ''}): {e['content']}")
     if nd["flowers"]:
