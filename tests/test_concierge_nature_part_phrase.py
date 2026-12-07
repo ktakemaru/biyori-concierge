@@ -62,6 +62,18 @@ class Checked(unittest.TestCase):
         ok = self.with_line(f"県立相模原公園では、11月27日時点で、{PART}のサザンカが開花中でした。[{e['id']}]")
         self.assertNotIn("nature_part_missing", codes(V.check(ok, self.doc)))
 
+    def test_part_with_a_lodging_like_word_is_not_a_lodging_name(self):
+        e = self.E["県立相模原公園"]                               # 実際の資料の「サカタのタネグリーンハウス トロピカルガーデン」と同じ形
+        part = "試験のグリーンハウス"
+        for ev in e["evidence"]:
+            if ev.get("part"):
+                ev["part"] = part
+        e["flower_names"][0]["part"] = part
+        self.good = self.good.replace(PART, part)                  # 控えの文の場所も同じ名前に
+        r = V.check(self.with_line(f"県立相模原公園では、11月27日時点で、{part}のサザンカが開花中でした。[{e['id']}]"), self.doc)
+        self.assertNotIn("lodging_name", codes(r))
+        self.assertNotIn("nature_part_missing", codes(r))
+
     def test_outlook_without_the_phrase_stops(self):
         e = self.E["三溪園"]
         bad = self.with_line(f"三溪園の紅葉は見頃中の見込みです。[{e['id']}]")

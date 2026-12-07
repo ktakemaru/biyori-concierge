@@ -905,7 +905,10 @@ def check(draft, brief):
         # ビヨリをまたいで点を比べる
         if re.search(r"\d\s*点|点数", t) and _has_any(t, W["other_biyori"]):
             errs.append(_err("score_across_biyori", s, "山の点とほかのビヨリの話を 1 文で比べている", "ビヨリ間で点数を比べない"))
-        for m in re.finditer(W["lodging_re"], tm):
+        tl = tm                                  # 生きものの事実の場所(part。「サカタのタネグリーンハウス」など)は宿の名前として見ない(2026-12-07 夜 第4部)
+        for p in {e.get("part") for i in ids if X.ids[i][0] == "E" for e in X.ids[i][1].get("evidence") or [] if e.get("part")}:
+            tl = tl.replace(p, " " * len(p))
+        for m in re.finditer(W["lodging_re"], tl):
             if m.group(0) not in lodging_ok:
                 errs.append(_err("lodging_name", s, f"宿・山小屋の名前らしい語「{m.group(0)}」", "宿・山小屋の名前を書かない(「泊まりにすると」まで)"))
     # 全体
