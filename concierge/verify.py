@@ -1265,8 +1265,8 @@ def _check_rank_note(X, sents, picks, errs):
     for s in sents if n else []:                           # 理由の文は、その山をすすめる行とは別の行に(2026-12-07 夜 第3部 3-2。山の行は雨の検査を受ける)
         if n["id"] not in s["ids"]:
             continue
-        same = [t for t in sents if t["line"] == s["line"] and t is not s and first in t["ids"]
-                and all(X.ids.get(i, ("",))[0] == "Y" for i in t["ids"])]
+        same = [t for t in sents if t["line"] == s["line"] and t is not s and first in t["ids"]      # 予報の数字を書いた文だけ(結論の 1 文は見ない)
+                and all(X.ids.get(i, ("",))[0] == "Y" for i in t["ids"]) and DIGEST_UNITS.search(t["clean"])]
         if same:
             errs.append(_err("rank_reason_same_line", s, f"先に挙げる理由の文が、{n['name']}をすすめる文と同じ行にある",
                              "理由の文は、山の行のすぐ次に別の行で書く(山の行は、ほかの山の行と同じく雨天割合の検査を受ける)"))
