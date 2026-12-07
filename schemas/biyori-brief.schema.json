@@ -244,6 +244,7 @@
       "properties": {
         "id": {"type": "string", "pattern": "^Y\\d{3}$"},
         "kind": {"const": "mountain_day"},
+        "band_top": {"type": "number", "description": "点数では差がつかない組(その日の 1 位の点数から concierge.brief.frame_band_points 以内)の山だけ: その日の 1 位の点数(表示の桁)。主役の枠の並びに使う(組の中は点数で並べない)。順位 rank は変えない。2026-12-07 に追加"},
         "lat": {"type": "number", "description": "山の緯度(棚の山の一覧 mountains.json の値のまま)。答えの地図(concierge map)に使う。2026-12-07 に追加(それより前の資料には無い)"},
         "lon": {"type": "number", "description": "山の経度(同上)。2026-12-07 に追加"},
         "mountain_id": {"type": "string", "pattern": "^(m|p)\\d{3}$", "description": "m001〜 はヤマビヨリの 76 座。p001 は登録外の場所(資料に point があるときだけ。2026-12-04)"},

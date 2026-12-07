@@ -111,9 +111,11 @@ class Checks(unittest.TestCase):
         self.assertIn("day_compare_place", {e["code"] for e in V.check("\n".join(rows), self.doc)["errors"]})
 
     def test_wet_line_without_rain_stops_and_lines_without_figures_do_not(self):
-        wet = next(f for f in self.doc["facts"] if f["id"] in self.doc["digest"]["mountains"] and B.wet_must(f, 20))
+        rows_all = self.fb.split("\n")
+        wet = next(f for f in self.doc["facts"] if B.wet_must(f, 20)
+                   and any(f"[{f['id']}]" in r and B._wet_value(f)["say"][0] in r and "[C" not in r for r in rows_all))      # 理由の文 [C…] を足した行は山の印だけの行でない(2026-12-07 第4部)
         v = B._wet_value(wet)
-        rows = [r for r in self.fb.split("\n") if f"[{wet['id']}]" in r and v["say"][0] in r]
+        rows = [r for r in rows_all if f"[{wet['id']}]" in r and v["say"][0] in r]
         self.assertTrue(rows)
         bad = self.fb.replace(f"雨天割合(活動時間)は{v['say'][0]}、", "")
         errs = [e for e in V.check(bad, self.doc)["errors"] if e["code"] == "wet_missing"]

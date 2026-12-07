@@ -258,7 +258,8 @@ def main_key(f):
     """主役の枠の並び: 点数(表示の桁 shown_score)の高い順 → 危険信号の軽い順(なし → 注意。同じ段階なら数の少ない順)→ 稜線風速の弱い順(値の無い山は最後)
     → 直線距離の近い順 → 山の ID の順。稜線の風まではヤマビヨリの並び(report_data.py の rank_key)にそろえる(利用者の決定 2026-11-30)。"""
     wind = ridge_wind(f)
-    return (-shown_score(f), LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
+    s = f.get("band_top")                          # 点数では差がつかない組の山は、組の 1 位の点数で並べる(2026-12-07 第4部。frame_band_points)
+    return (-(s if s is not None else shown_score(f)), LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
             wind is None, 0.0 if wind is None else wind, f["distance_km"], f["mountain_id"])
 
 
@@ -322,8 +323,15 @@ def rank_say(f):
     return [f"{f['rank']}位", f"{f['rank']}番目"]
 
 
-def _set_ranks(above):
-    """基準点以上の山(その日の全部)に、その日の順位 rank(同点は同じ順位)と、その順位の山の数 rank_ties を付け、main_key の順に並べる。"""
+def _set_ranks(above, band=0):
+    """基準点以上の山(その日の全部)に、その日の順位 rank(同点は同じ順位)と、その順位の山の数 rank_ties を付け、main_key の順に並べる。
+    band(frame_band_points。2026-12-07 第4部)が 0 より大きいとき、その日の 1 位の点数(表示の桁)から band 以内の山に band_top(1 位の点数)を付ける
+    (main_key が組の中を点数で並べない)。順位 rank はヤマビヨリの順位のまま(変えない)。"""
+    top = max((shown_score(f) for f in above), default=None)
+    for f in above:
+        f.pop("band_top", None)
+        if band and band > 0 and top - shown_score(f) <= band + 1e-9:
+            f["band_top"] = top                    # 組の外の山・band が 0 の資料には、この項目を入れない
     above.sort(key=main_key)
     for f in above:
         f["rank"] = 1 + sum(1 for g in above if shown_score(g) > shown_score(f))
@@ -952,7 +960,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
                 pool_.append((mt, p))
             all_facts = [_fact(p, mt, org, data_day, c, named=mt["id"] in named) for mt, p in pool_]
             above = [f for f in all_facts if f["score"] >= GO_THRESHOLD]
-            _set_ranks(above)                                                   # main_key の順に並ぶ
+            _set_ranks(above, bc.get("frame_band_points") or 0)                  # main_key の順に並ぶ(点数では差がつかない組は 2026-12-07 第4部)
             ex["below_threshold"] = len(pool_) - len(above)
             mains_ = [f for f in above if f["main_ok"]]
             all_by_day[ds] = mains_

@@ -651,16 +651,73 @@ def _digest_draft(brief, compact):
 
 
 def draft(brief, compact=False):
-    """compact=True: 字数の上限を超えたときの短い形(見送り・足りないものの一部を省く)。生きもの(段階 4)の行は、出典の段の前に足す。"""
+    """compact=True: 字数の上限を超えたときの短い形(見送り・足りないものの一部を省く)。生きもの(段階 4)の行は、出典の段の前に足す。
+    1 番目にすすめた山が点数の 1 位でないときは、先に挙げる理由の 1 文を足す(_with_rank_reason。2026-12-07 第4部)。"""
+    body = _draft_body(brief, compact)
+    text = _with_rank_reason(brief, body)
+    if not compact and text != body and _final_too_long(brief, text) and not _final_too_long(brief, body):      # 理由の 1 文で字数を超えたときだけ、短い形
+        short = _with_rank_reason(brief, _draft_body(brief, True))
+        if not _final_too_long(brief, short):
+            return short
+    return text
+
+
+def _wind(f):
+    return next((v for v in f.get("values") or [] if v["key"] == "ridge_wind_ms"), None)
+
+
+def rank_reason(brief, f, note, numbers=True):
+    """点数が 1 位の山を 1 番目にしない理由の 1 文(資料の「点数が 1 位の山との違い」[C…] の印と、両方の山の印を付ける)。
+    理由は、点数では差がつかない組の並び(2026-12-07 第4部)の順に: 危険信号の軽さ → 稜線風速 → 出発地からの近さ。点数そのものは比べない。
+    numbers=False(ダイジェストの 1 行。予報の数字は 2 個まで)では、風の数字を書かない。"""
+    Y = {x["id"]: x for x in brief["facts"]}
+    tops = [Y[i] for i in note["among"] if i in Y]
+    head = f"{note['say'][-1]}ですが、点数の差が小さいため、"
+    marks = f"[{note['id']}][{f['id']}]" + "".join(f"[{t['id']}]" for t in tops)
+    lv = LEVEL_RANK.get(f["hazard_level"], 0)
+    if all(lv < LEVEL_RANK.get(t["hazard_level"], 0) for t in tops):
+        why = "危険信号の出ていない" if f["hazard_level"] is None else "危険信号の軽い"
+        return f"{head}{why}{f['name']}を先に挙げています。{marks}"
+    w, tw = _wind(f), [_wind(t) for t in tops]
+    if w and all(x and w["value"] < x["value"] for x in tw) and all(lv == LEVEL_RANK.get(t["hazard_level"], 0) for t in tops):
+        if numbers:
+            nums = "、".join([f"{f['name']}が{w['say'][0]}"] + [f"{t['name']}が{x['say'][0]}" for t, x in zip(tops, tw)])
+            return f"{note['say'][-1]}ですが、稜線風速は{nums}なので、風の弱い{f['name']}を先に挙げています。{marks}"
+        return f"{note['say'][-1]}ですが、稜線の風が弱い{f['name']}を先に挙げています。{marks}"      # 「点数の差が小さい」と並べると風の差の言い方に読まれる(gap_unmarked)
+    return f"{head}出発地から近い{f['name']}を先に挙げています。{marks}"
+
+
+def _with_rank_reason(brief, text):
+    """下書きで 1 番目にすすめた山に「点数が 1 位の山との違い」[C…] があり、その印の文が無ければ、その山の印が最初に出る行の終わりに理由の 1 文を足す
+    (verify の rank_reason_missing と同じ条件で。山を名指しした質問・星が起点の質問では足さない)。"""
+    notes = {x["fact"]: x for x in brief.get("rank_notes") or []}
+    fl = brief.get("filters") or {}
+    if not notes or fl.get("mountains") or (brief.get("stars") and not fl.get("interest_resolved")):
+        return text
+    m = re.search(r"\[おすすめ\] (.*)", text)
+    picks = [x.strip() for x in m.group(1).split(",")] if m else []
+    first = next((i for i in re.findall(r"\[(Y\d{3})\]", text) if i in picks), None)
+    n = notes.get(first)
+    if not n or f"[{n['id']}]" in text:
+        return text
+    f = next(x for x in brief["facts"] if x["id"] == first)
+    rows = text.split(NL)
+    k = next(i for i, r in enumerate(rows) if f"[{first}]" in r)
+    rows[k] += rank_reason(brief, f, n, numbers=not brief.get("digest"))
+    return NL.join(rows)
+
+
+def _draft_body(brief, compact=False):
     if brief.get("digest"):                                # 開いた質問はダイジェストの形(2026-12-04)
         return _digest_draft(brief, compact)
-    text = _draft_core(brief, compact)
+    R = lambda x: _with_rank_reason(brief, x)              # noqa: E731  理由の 1 文(2026-12-07 第4部)も入れた長さで見る
+    text = R(_draft_core(brief, compact))
     if (brief.get("nature") or {}).get("available"):
         text = _with_nature(text, brief, compact)
         if brief.get("stars") and not compact and not N.is_named(brief) and (_too_long(brief, text) or _final_too_long(brief, text)):
-            text = _with_nature(_draft_day_hl(brief, compact, HL_PER_SLOT_SHORT, SHORT_PICKS), brief, compact)   # 生きものの行を足した長さで、案を 2 つまでに(2026-11-30)
+            text = _with_nature(R(_draft_day_hl(brief, compact, HL_PER_SLOT_SHORT, SHORT_PICKS)), brief, compact)   # 生きものの行を足した長さで、案を 2 つまでに(2026-11-30)
             if _final_too_long(brief, text):               # まだ長いときは、生きものの行を 2 つまでに(2026-11-30 夜。出典の文を答えで使った名所の発信元にしたため)
-                text = _with_nature(_draft_day_hl(brief, compact, HL_PER_SLOT_SHORT, SHORT_PICKS), brief, compact, 2)
+                text = _with_nature(R(_draft_day_hl(brief, compact, HL_PER_SLOT_SHORT, SHORT_PICKS)), brief, compact, 2)
     return text
 
 
