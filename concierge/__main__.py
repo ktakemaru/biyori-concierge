@@ -79,6 +79,7 @@ def main(argv=None):
     p.add_argument("--brief", required=True)
     p.add_argument("--ids", help="すすめた事実の id(「Y001,S003,E001」)。無ければ最後に verify を通った答えの id")
     p.add_argument("--out", help="書き出すファイル(無ければ標準出力)")
+    p.add_argument("--html", action="store_true", help="動かせる地図(1 つで完結した HTML。段階・時間帯・夜の雲。2026-12-07 夜 第8部)")
     a = ap.parse_args(argv)
     try:
         base = data_dir()
@@ -171,6 +172,20 @@ def main(argv=None):
         if why:
             print(why, file=sys.stderr)
             return 2
+        if a.html:                                          # 動かせる地図(2026-12-07 夜 第8部。docs/answer-map.md「動かせる地図」)
+            from . import map_html as MH
+            from .shelf import shelf_dir
+            html, info = MH.render_html(b, ids, shelf_dir=shelf_dir(base))
+            if a.out:
+                Path(a.out).write_text(html, encoding="utf-8", newline="\n")
+                print(a.out)
+            else:
+                sys.stdout.write(html)
+            if info["no_coord"]:
+                print(f"地図に出せない場所(座標が無い): {'・'.join(info['no_coord'])}", file=sys.stderr)
+            if not info["cloud"]:
+                print("雲の値(cloud_all)が棚に無いため、雲は出していません", file=sys.stderr)
+            return 0
         svg, info = MP.render(b, ids, MP.load_land())
         if a.out:
             Path(a.out).write_text(svg, encoding="utf-8", newline="\n")

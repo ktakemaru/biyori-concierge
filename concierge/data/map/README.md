@@ -39,3 +39,20 @@ python -X utf8 tools/build_map_land.py --fetch          # 取得元から 1 回�
 | 富士山(印) | 35.3606, 138.7274 | ヤマビヨリ `mountain_weather_core.py` の `MOUNTAINS` の `m012` 富士山(剣ヶ峰)(main `86c1777`。棚の `mountains.json` と同じ値) |
 
 甲府・長野・静岡・前橋は、出典を書ける座標が手元に無いため置いていない(2026-12-07 の報告の「決めてほしいこと」)。
+
+## 都市の点 `cities.json`(動かせる地図。2026-12-07 夜 第8部)
+
+| 項目 | 値 |
+|---|---|
+| 元のデータ | Natural Earth 1:10m Cultural Vectors「Populated Places」(`ne_10m_populated_places`) |
+| 取得元 | `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places.geojson` |
+| 取得した日 | 2026-12-07(1 回だけ。HTTP 200・19,359,003 バイト) |
+| 取得したファイルの sha256 | `9b8e3de09048ef00dfc70357dbb9fa324493f214b5e0ae4daf1aa79a8d10116b`(`cities.json` の `source.sha256` にも入れた) |
+| 利用条件 | パブリックドメイン(https://www.naturalearthdata.com/about/terms-of-use/)。図の下に「海岸線と都市: Natural Earth」と入れる |
+
+作り方(`tools/build_map_cities.py`。Python の標準ライブラリだけ。答える側からは呼ばない): 陸地の形と同じ枠(経度 136.0〜142.8・緯度 32.8〜38.2)に入る、`ADM0_A3` が `JPN` で、`FEATURECLA` が首都・県庁所在地(`Admin-0 capital`・`Admin-1 capital`・`Admin-1 region capital`)の点だけ。名前は Natural Earth の日本語の名前 `name_ja`(無ければ置かない)。結果: 16 か所(新潟市・福島市・富山市・長野市・金沢市・宇都宮市・前橋市・水戸市・福井市・東京都・甲府市・横浜市・岐阜市・名古屋市・静岡市・津市)。**さいたま市・千葉市は、このファイルの首都・県庁所在地の印が無いため入っていない**(足していない)。地図では、マークと重なる都市・出発地のすぐ近くの都市は出さない。
+
+```
+python -X utf8 tools/build_map_cities.py --src <手元の ne_10m_populated_places.geojson> --fetched-on <取得した日>
+python -X utf8 tools/build_map_cities.py --fetch          # 取得元から 1 回取得して作る(通信する)
+```
