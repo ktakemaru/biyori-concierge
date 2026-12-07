@@ -309,5 +309,20 @@ class Docs(unittest.TestCase):
         self.assertTrue(r["ok"], r["errors"])
 
 
+class MaxChars(unittest.TestCase):
+    """ダイジェストの答えだけ字数の上限が concierge.digest.max_chars(2,400 字。利用者の決定 2。2026-12-07 夜 第3部)。"""
+
+    def test_digest_brief_has_its_own_limit(self):
+        doc = build(self, PLAN_Q, ALL, "plan-1130", now=FRESH)
+        self.assertIn("digest", doc)
+        self.assertEqual(doc["limits"]["max_chars"], config()["concierge"]["digest"]["max_chars"])
+        self.assertEqual(doc["limits"]["max_chars"], 2400)
+
+    def test_other_briefs_keep_answer_max_chars(self):
+        doc = build(self, "今週末、星を見たい", ["星空"], "plan-1130")
+        self.assertNotIn("digest", doc)
+        self.assertEqual(doc["limits"]["max_chars"], config()["answer"]["max_chars"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -134,6 +134,14 @@ def sentence_errors(X, s, t, found, ids, err):
         if f.get("current_from") == "fact" and f.get("outlook_dropped") and dropped_said(t, f["outlook_dropped"]):
             err("nature_outlook_dropped", f"{f['name']}の文に、前の現況からの見込み「{f['outlook_dropped']}」と同じ言い方を書いている",
                 "資料の「いちばん新しい発表」の時点と状態で書く(見込みを書くなら、その発表から言えることだけ。例: 今週末は見頃を過ぎているかもしれません)")
+    for f in es:                                   # 2026-12-07 夜 第4部: 温室などの場所(part)の花を、場所なしで書かない(イキモノビヨリの part_widened と同じ考え)
+        miss = [x for x in f.get("flower_names") or [] if x.get("part") and x["name"] in s["clean"] and x["part"] not in s["clean"]]
+        if miss:
+            err("nature_part_missing", f"{f['name']}の{miss[0]['name']}は「{miss[0]['part']}」の記録なのに、その場所を書いていない",
+                f"「{miss[0]['part']}の{miss[0]['name']}」のように場所を書く(屋外の花のように読ませない)")
+        if f.get("phrase") and f.get("outlook") and f["outlook"] in s["clean"] and f["phrase"] not in s["clean"]:
+            err("nature_phrase_missing", f"{f['name']}の見込み「{f['outlook']}」を、資料の言い方「{f['phrase']}」なしで書いている",
+                f"見込みを書くときは「{f['phrase']}」も添える(古い記録からの見込みを言い切らない)")
     if not es or not states:
         return
     unnamed = [f for f in es if f.get("flower_names") and not _has(s["clean"], [x["name"] for x in f["flower_names"]])]

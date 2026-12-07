@@ -262,7 +262,10 @@ class Verify(unittest.TestCase):
         self.assertIn("nature_stale_as_now", self.codes(self.add(f"{e['name']}の紅葉は見頃です。[{e['id']}]")))
         self.assertIn("nature_state_mismatch", self.codes(self.add(f"{e['name']}は11月6日時点で見頃でした。[{e['id']}]")))
         self.assertIn("nature_unmarked", self.codes(self.add("新宿御苑は見頃です。")))
-        for ok in (f"{e['name']}の紅葉は、例年は11月中旬から12月上旬が見頃です。[{e['id']}]", f"{e['name']}の紅葉は見頃に向かう見込みです。[{e['id']}]"):
+        # 2026-12-07 夜 第4部: 資料に phrase(見頃に入っている可能性があります)のある見込みは、その言い方も添える(添えないと nature_phrase_missing)
+        self.assertIn("nature_phrase_missing", self.codes(self.add(f"{e['name']}の紅葉は見頃に向かう見込みです。[{e['id']}]")))
+        for ok in (f"{e['name']}の紅葉は、例年は11月中旬から12月上旬が見頃です。[{e['id']}]",
+                   f"{e['name']}の紅葉は見頃に向かう見込みです(見頃に入っている可能性があります)。[{e['id']}]"):
             with self.subTest(ok):
                 self.assertEqual(self.codes(self.add(ok)), set())
 

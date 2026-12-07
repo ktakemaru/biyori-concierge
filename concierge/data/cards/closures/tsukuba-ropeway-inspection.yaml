@@ -1,0 +1,17 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.2「筑波山(女体山)」の行(公式で確認)。
+# ロープウェイの年次点検の運休日だけ「一部だけ」(ケーブルカーは動く)。12月12日・13日は運行(影響なし)。
+id: closure-tsukuba-ropeway-inspection
+road: 筑波山ロープウェイ
+section: 年次点検で運休
+periods:
+  - {start: '2026-12-07T00:00', end: '2026-12-12T00:00'}
+  - {start: '2026-12-14T00:00', end: '2026-12-19T00:00'}
+reason: 運休
+text: 筑波山ロープウェイは、年次点検で 12月7日〜11日・14日〜18日が運休です(筑波山ケーブルカー&ロープウェイ)。
+caution: 筑波山ロープウェイは、年次点検で運休の日です(筑波山ケーブルカー&ロープウェイ)。
+places:
+  - {type: mountain, id: m057, name: 筑波山(女体山), decision: partial}
+source:
+  name: 筑波山ケーブルカー&ロープウェイ
+  url: https://mt-tsukuba.com/information
+checked: '2026-12-07'

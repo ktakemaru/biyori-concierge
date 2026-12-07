@@ -652,14 +652,37 @@ def _digest_draft(brief, compact):
 
 def draft(brief, compact=False):
     """compact=True: 字数の上限を超えたときの短い形(見送り・足りないものの一部を省く)。生きもの(段階 4)の行は、出典の段の前に足す。
-    1 番目にすすめた山が点数の 1 位でないときは、先に挙げる理由の 1 文を足す(_with_rank_reason。2026-12-07 第4部)。"""
+    1 番目にすすめた山が点数の 1 位でないときは、先に挙げる理由の 1 文を足す(_with_rank_reason。2026-12-07 第4部)。
+    冬の通行止めの決まった文(2026-12-07 夜 第1部)は、対象の事実の印を使ったときだけ、末尾の段落の最初に足す(_with_winter)。"""
     body = _draft_body(brief, compact)
     text = _with_rank_reason(brief, body)
     if not compact and text != body and _final_too_long(brief, text) and not _final_too_long(brief, body):      # 理由の 1 文で字数を超えたときだけ、短い形
         short = _with_rank_reason(brief, _draft_body(brief, True))
         if not _final_too_long(brief, short):
+            return _with_winter(brief, short)
+    out = _with_winter(brief, text)
+    if not compact and (brief["lines"].get("winter") or []) and _final_too_long(brief, out):      # 冬の文で字数を超えたときは短い形(2026-12-07 夜 第1部)
+        short = _with_winter(brief, _with_rank_reason(brief, _draft_body(brief, True)))
+        if not _final_too_long(brief, short):
             return short
-    return text
+    return out
+
+
+def _with_winter(brief, text):
+    """冬の通行止めの決まった文(一部だけ・分からない・冬の道路)を、印を使った事実があるときだけ、末尾の段落の前に 1 回ずつ足す。"""
+    W = [x for x in (brief["lines"].get("winter") or []) if x["facts"] and x["key"] != "winter_generic"]      # 冬の道路の文は verify が置く
+    if not W:
+        return text
+    used = set(re.findall(r"\[([A-Z]+\d+)\]", text))
+    add = [f"{x['text']}[{x['id']}]" for x in W if set(x["facts"]) & used and x["text"] not in text]
+    if not add:
+        return text
+    rows = text.rstrip(NL).split(NL)
+    k = max(i for i, r in enumerate(rows) if r.startswith("[おすすめ]"))
+    j = k - 1 if k > 0 and rows[k - 1] == "" else k
+    while j > 0 and rows[j - 1] != "":                     # 末尾の段落(足りないもの〜出典)の最初に置く(新しくする方法の文を最後のままにする)
+        j -= 1
+    return NL.join(rows[:j] + add + rows[j:]) + NL
 
 
 def _wind(f):
@@ -672,7 +695,9 @@ def rank_reason(brief, f, note, numbers=True):
     numbers=False(ダイジェストの 1 行。予報の数字は 2 個まで)では、風の数字を書かない。"""
     Y = {x["id"]: x for x in brief["facts"]}
     tops = [Y[i] for i in note["among"] if i in Y]
-    head = f"{note['say'][-1]}ですが、点数の差が小さいため、"
+    rk = next((s for s in (tops[0]["say"] if tops else []) if s.startswith("1位")), "1位")     # 同点があれば「1位(同点 12 座)」の形(rank_tie_hidden)
+    lead = f"{rk}の" + "・".join(f"{t['name']}({_n(t['score'])}点)" for t in tops)      # 相手の山は点数つき(決定 8・12。2026-12-07 夜 第3部)
+    head = f"{lead}とは点数の差が小さいため、"
     marks = f"[{note['id']}][{f['id']}]" + "".join(f"[{t['id']}]" for t in tops)
     lv = LEVEL_RANK.get(f["hazard_level"], 0)
     if all(lv < LEVEL_RANK.get(t["hazard_level"], 0) for t in tops):
@@ -682,13 +707,14 @@ def rank_reason(brief, f, note, numbers=True):
     if w and all(x and w["value"] < x["value"] for x in tw) and all(lv == LEVEL_RANK.get(t["hazard_level"], 0) for t in tops):
         if numbers:
             nums = "、".join([f"{f['name']}が{w['say'][0]}"] + [f"{t['name']}が{x['say'][0]}" for t, x in zip(tops, tw)])
-            return f"{note['say'][-1]}ですが、稜線風速は{nums}なので、風の弱い{f['name']}を先に挙げています。{marks}"
-        return f"{note['say'][-1]}ですが、稜線の風が弱い{f['name']}を先に挙げています。{marks}"      # 「点数の差が小さい」と並べると風の差の言い方に読まれる(gap_unmarked)
+            return f"{lead}ではなく、稜線風速は{nums}なので、風の弱い{f['name']}を先に挙げています。{marks}"
+        return f"{lead}ではなく、稜線の風が弱い{f['name']}を先に挙げています。{marks}"      # 「点数の差が小さい」と並べると風の差の言い方に読まれる(gap_unmarked)
     return f"{head}出発地から近い{f['name']}を先に挙げています。{marks}"
 
 
 def _with_rank_reason(brief, text):
-    """下書きで 1 番目にすすめた山に「点数が 1 位の山との違い」[C…] があり、その印の文が無ければ、その山の印が最初に出る行の終わりに理由の 1 文を足す
+    """下書きで 1 番目にすすめた山に「点数が 1 位の山との違い」[C…] があり、その印の文が無ければ、その山の印が最初に出る行のすぐ次に、理由の 1 文を別の行で足す
+    (山の行は、ほかの山の行と同じく雨の検査を受ける。2026-12-07 夜 第3部 3-2)
     (verify の rank_reason_missing と同じ条件で。山を名指しした質問・星が起点の質問では足さない)。"""
     notes = {x["fact"]: x for x in brief.get("rank_notes") or []}
     fl = brief.get("filters") or {}
@@ -702,8 +728,10 @@ def _with_rank_reason(brief, text):
         return text
     f = next(x for x in brief["facts"] if x["id"] == first)
     rows = text.split(NL)
-    k = next(i for i, r in enumerate(rows) if f"[{first}]" in r)
-    rows[k] += rank_reason(brief, f, n, numbers=not brief.get("digest"))
+    has = [i for i, r in enumerate(rows) if f"[{first}]" in r]
+    # その山をすすめる行(予報の数字のある行。結論の 1 文の行は飛ばす)の次。無ければその山の印の最後の行の次
+    k = next((i for i in has if re.search(r"\d+(?:\.\d+)?\s*(?:m/s|℃|%|mm)", re.sub(r"\[[A-Z]+\d+\]", " ", rows[i]))), has[-1])
+    rows.insert(k + 1, rank_reason(brief, f, n, numbers=not brief.get("digest")))
     return NL.join(rows)
 
 
@@ -722,13 +750,14 @@ def _draft_body(brief, compact=False):
 
 
 def _too_long(brief, text):
+    text = _with_winter(brief, text)                       # 冬の通行止めの決まった文も入れた長さで見る(2026-12-07 夜 第1部)
     return len(re.sub(r"\[[A-Z]\d{1,3}\]", "", text)) > brief["limits"]["max_chars"]
 
 
 def _final_too_long(brief, text):
     """送る文(verify が注記・モデルの回などを置き直したあと)の長さで見る(2026-11-30 夜。野鳥の記録の文・案のあとの空行で長くなったため)。"""
     from .verify import check
-    return len(check(text, brief)["final"]) > brief["limits"]["max_chars"]
+    return len(check(_with_winter(brief, text), brief)["final"]) > brief["limits"]["max_chars"]
 
 
 def _nature_sentence(e):
@@ -745,13 +774,15 @@ def _nature_sentence(e):
         return f"{head}では、{when}「{r['text']}」と伝えられていました。[{e['id']}]"
     if e.get("flower_names"):                              # 3-3: 花は名前で
         x = e["flower_names"][0]
-        return f"{head}では、{int(x['date'][5:7])}月{int(x['date'][8:10])}日時点で、{x['name']}が{x['state']}でした。[{e['id']}]"
+        where = f"{x['part']}の" if x.get("part") else ""      # 温室などの場所(2026-12-07 夜 第4部)
+        return f"{head}では、{int(x['date'][5:7])}月{int(x['date'][8:10])}日時点で、{where}{x['name']}が{x['state']}でした。[{e['id']}]"
     if e["certainty"] in ("official_current", "current") and e.get("current_date") and e["current_state"] not in NT.UNKNOWN_STATES:
         d = e["current_date"]
         src = f"{e['current_source']}の発表では" if e.get("current_source") else ""
         return f"{head}は、{int(d[5:7])}月{int(d[8:10])}日時点の{src}「{e['current_state']}」でした。[{e['id']}]"
     if e.get("outlook") and e["outlook"] not in UNKNOWN_OUTLOOKS:
-        return f"{head}は、例年の目安では{e['outlook']}です。[{e['id']}]"
+        ph = f"({e['phrase']})" if e.get("phrase") else ""   # 古い記録を弱める言い方(2026-12-07 夜 第4部)
+        return f"{head}は、例年の目安では{e['outlook']}です{ph}。[{e['id']}]"
     return f"{head}も候補です(今年の様子は確かめられていません)。[{e['id']}]"
 
 

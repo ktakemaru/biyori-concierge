@@ -1,0 +1,15 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.3「上高地(河童橋)」の行(公式で確認)。
+id: closure-nagano-24-kamikochi
+road: (主)24号 上高地公園線
+section: (国)158号分岐〜松本市安曇上高地
+period:
+  start: '2026-11-15T19:00'
+  end: '2027-04-17T07:00'
+reason: 冬期通行止め
+text: 上高地へ通じる上高地公園線は、冬期通行止めです(長野県 松本建設事務所)。
+places:
+  - {type: site, id: 'curated_ext:010', name: 上高地(河童橋), decision: closed}
+source:
+  name: 長野県 松本建設事務所
+  url: https://www.pref.nagano.lg.jp/matsuken/doro/kotsu/index.html
+checked: '2026-12-07'

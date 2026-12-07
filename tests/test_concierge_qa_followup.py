@@ -193,7 +193,8 @@ class StarLeadKeepsOtherIds(unittest.TestCase):
         old = {k: v["id"] for k, v in plain["lines"].items() if isinstance(v, dict) and "id" in v}
         new = {k: v["id"] for k, v in doc["lines"].items() if isinstance(v, dict) and "id" in v and k != "star_lead_time"}
         self.assertEqual(old, new)
-        self.assertEqual(int(sl["id"][1:]), max(int(x["id"][1:]) for x in V.Ctx(doc).lines))
+        winter = {x["id"] for x in doc["lines"].get("winter") or []}            # 冬の通行止めの文(2026-12-07 夜 第1部)は、さらにあとに番号を振る
+        self.assertEqual(int(sl["id"][1:]), max(int(x["id"][1:]) for x in V.Ctx(doc).lines if x["id"] not in winter))
 
 
 class RuleTexts(unittest.TestCase):

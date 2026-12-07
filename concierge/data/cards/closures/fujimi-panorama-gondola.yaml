@@ -1,0 +1,16 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.2「入笠山」の行(公式で確認。判断は影響なし)。
+# 影響なし(none)は「調べ済み」の印。期間の外(12月12日より前)は、カードの無い山と同じ扱い(冬の道路の文)。
+id: closure-fujimi-panorama-gondola
+road: 富士見パノラマリゾートのゴンドラ
+section: —
+period:
+  start: '2026-12-12T00:00'
+  end: '2027-04-05T00:00'     # スキー場の営業期間 2026年12月12日〜2027年4月4日(ゴンドラ個別の記載なし)
+reason: 運休
+text: 富士見パノラマリゾートの冬の営業は 2026年12月12日から 2027年4月4日までです(富士見パノラマリゾート)。
+places:
+  - {type: mountain, id: m048, name: 入笠山, decision: none}
+source:
+  name: 富士見パノラマリゾート
+  url: https://www.fujimipanorama.com/snow/ticket/
+checked: '2026-12-07'

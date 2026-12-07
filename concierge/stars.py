@@ -399,8 +399,11 @@ def _highlights(n, target, pool, nights=None, facts=()):
     return out
 
 
-def build(sh, target, origin, now, c, B, interests=()):
-    """星の部分 → dict(id はまだ無い)。sh は shelf.load_stars の結果(ok)。地点の候補は night_pool に全部、資料に入れるのは facts。"""
+def build(sh, target, origin, now, c, B, interests=(), winter=None):
+    """星の部分 → dict(id はまだ無い)。sh は shelf.load_stars の結果(ok)。地点の候補は night_pool に全部、資料に入れるのは facts。
+    winter: (冬の通行止めのカード, 外した地点を足すリスト)。closed の地点は候補にしない(2026-12-07 夜 第1部)。"""
+    from . import closures as CL
+    wcards, wclosed = winter if winter else ([], [])
     sc = c["concierge"]["stars"]
     max_km = c["origin"]["max_straight_line_km"]
     mode, why = choose_mode(sh["natives"])
@@ -414,6 +417,15 @@ def build(sh, target, origin, now, c, B, interests=()):
         night = nights.get(ds)
         cands = []
         for s in (night or {}).get("sites") or []:
+            if s["site_id"] in sites and wcards:
+                wdec, wk, wpl = CL.lookup(wcards, "site", s["site_id"], d, c)
+                if wdec == "closed":
+                    st = sites[s["site_id"]]
+                    cand = (s["status"] == "passed" and night["window_kind"] == "moon_free"
+                            and B.distance_km(origin["lat"], origin["lon"], st["lat"], st["lon"]) <= max_km)
+                    wclosed.append({"type": "site", "id": s["site_id"], "name": st["label"], "forms": list(dict.fromkeys([st["label"], st["name"]])),
+                                    "date": d, "candidate": cand, "card": wk, "place": wpl})
+                    continue
             if s["status"] != "passed" or s["site_id"] not in sites or night["window_kind"] != "moon_free":      # site_id の無い地点は使わない
                 continue
             f = _site_fact(s, night, sites[s["site_id"]], d, (rk.get((ds, s["site_id"])) or (None,))[0], origin, B, c)

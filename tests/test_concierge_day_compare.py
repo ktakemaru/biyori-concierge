@@ -68,7 +68,8 @@ class InBrief(unittest.TestCase):
         x = doc["day_compare"]
         self.assertEqual(x["verdict"], "even")
         self.assertEqual(doc["lines"]["day_compare"]["text"], x["text"])
-        n = max(int(v["id"][1:]) for v in V.Ctx(doc).lines)
+        winter = {x["id"] for x in doc["lines"].get("winter") or []}            # 冬の通行止めの文(2026-12-07 夜 第1部)は、さらにあとに番号を振る
+        n = max(int(v["id"][1:]) for v in V.Ctx(doc).lines if v["id"] not in winter)
         self.assertEqual(doc["lines"]["day_compare"]["id"], f"L{n}")          # 前からある文の番号を変えない(いちばんあと)
         self.assertEqual(doc["limits"]["wet_mention_pct"], 20)
         self.assertIn("日どうしの比べ", B.render_md(doc))

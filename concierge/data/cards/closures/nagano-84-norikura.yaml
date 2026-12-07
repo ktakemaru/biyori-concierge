@@ -1,0 +1,16 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.1「乗鞍畳平」・1.2「乗鞍岳(剣ヶ峰)」の行(公式で確認)。
+id: closure-nagano-84-norikura
+road: (主)84号 乗鞍岳線(長野側)・乗鞍スカイライン(岐阜県道5号)
+section: 松本市安曇三本滝〜位ヶ原山荘前バス停 ほか(山頂の岐阜県境まで)。乗鞍スカイラインは 11月1日〜翌年4月が冬期閉鎖
+period:
+  start: '2026-10-31T18:00'
+  end: '2027-04-27T07:00'     # 三本滝〜位ヶ原山荘前の区間の終わり。上の区間はもっと遅い(6月1日・7月1日)
+reason: 冬期通行止め
+text: 乗鞍岳へ上がる道路(長野側の乗鞍岳線・岐阜側の乗鞍スカイライン)は、冬期通行止めです(長野県 松本建設事務所)。
+places:
+  - {type: site, id: 'curated:083', name: 乗鞍畳平, decision: closed}
+  - {type: mountain, id: m041, name: 乗鞍岳(剣ヶ峰), decision: closed}
+source:
+  name: 長野県 松本建設事務所
+  url: https://www.pref.nagano.lg.jp/matsuken/doro/kotsu/index.html
+checked: '2026-12-07'

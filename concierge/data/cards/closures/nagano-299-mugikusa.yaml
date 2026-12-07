@@ -1,0 +1,15 @@
+# 冬の通行止めのカード(2026-12-07 夜 第1部)。元: docs/winter-closure-survey-20261207.md 1.1「白駒の池」の行(公式で確認)。
+id: closure-nagano-299-mugikusa
+road: 国道299号(麦草峠・メルヘン街道)
+section: 佐久穂町麦草峠(茅野市境)〜小海町千代里林業センター 7.7km、茅野市北山千駄刈〜茅野市北山麦草峠
+period:
+  start: '2026-11-19T11:00'
+  end: '2027-04-15T11:00'
+reason: 冬期通行止め
+text: 白駒の池へ通じる国道299号(麦草峠)は、両側とも冬期通行止めです(長野県 佐久建設事務所・諏訪建設事務所)。
+places:
+  - {type: site, id: 'curated:056', name: 白駒の池, decision: closed}
+source:
+  name: 長野県 佐久建設事務所
+  url: https://www.pref.nagano.lg.jp/sakuken/doro/doroinfo/r6toukitsuukoudome.html
+checked: '2026-12-07'

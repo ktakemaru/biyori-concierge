@@ -26,6 +26,7 @@ from . import shelf as S
 from . import stars as ST
 from . import nature as NT
 from . import livepoint as LP
+from . import closures as CL
 from .common import DATA, JST, WEEKDAY_JA, brief_schema_errors, config, dump_json, iso, md_label, parse_iso, read_json, write_text
 from .texts import age_say, coverage_counts, data_time_label, runs_line, runs_text, time_with_age
 
@@ -433,6 +434,16 @@ def _hazard_count(d, above, skip_frame):
                     f"危険信号が警戒の山は {a['warning']} 座", f"基準の{num(GO_THRESHOLD)}点以上の山は {len(above)} 座"]}
 
 
+WINTER_VEHICLE = ("バス/車", "ロープウェイ/ゴンドラ")      # 乗り物で上がる山(棚の山の一覧の access。冬の文を付ける山。2026-12-07 夜 第1部)
+WINTER_RULE = ("冬の通行止め(2026-12-07 夜): 資料の「冬の通行止め」で外した場所は、どこにも書かない(すすめない)。外したことは、その決まった文 [L…] を写して 1 行で書いてよい。"
+               "決まった文の「対象」にある事実の印を 1 つでも使ったら、その決まった文を答えに 1 回写す(一部だけ・分からない・冬の道路の文)。verify が照らす。")
+
+
+def _name_forms(name):
+    """山の名前の書き方(「乗鞍岳(剣ヶ峰)」→ 乗鞍岳(剣ヶ峰)・乗鞍岳)。冬の通行止めで外した山を verify が見つけるため。"""
+    return list(dict.fromkeys([name, name.split("(")[0]]))
+
+
 def _load_cards(fact_mids):
     out = []
     d = cards_dir()
@@ -501,7 +512,7 @@ RULES = [
     "最後の行に [おすすめ] と、すすめた事実の id(なければ「なし」)を書く。",
     "質問・提案(「〜しますか」「〜しましょうか」「?」)、内部の言葉、作業の説明、英語のメモを書かない。宿や山小屋の名前を書かない。",
     "同じ山の名前は、2 回目から短い名前(書いてよい表記にある、かっこの無い形。「天上山(カチカチ山)」→「天上山」)で書く。決まった文 [L…] の中の名前はそのまま写す。",
-    "点数が 1 位の山を 1 番目の案にしないときは、資料の「点数が 1 位の山との違い」の印 [C…] と両方の山の [Y…] を付けて、先に挙げる理由を 1 文で書く。理由は危険信号と風の数字だけ(例: 点数は陣馬山のほうが高いのですが、6時に11.9 m/sの強風注意が出ているので、稜線の風の弱い天上山を先に挙げます)。星の質問で、1 位の山の近くに星の地点が無いことが理由なら、その足りないもの [G…] の文を続けて写す(山の点数と星の話は 1 文に書かない)。",
+    "点数が 1 位の山を 1 番目の案にしないときは、資料の「点数が 1 位の山との違い」の印 [C…] と両方の山の [Y…] を付けて、先に挙げる理由を 1 文で、山の行とは別の行に書く(相手の山は点数つき)。理由は危険信号と風の数字だけ(例: 1位の陣馬山(88点)とは点数の差が小さいため、危険信号の出ていない天上山を先に挙げています)。星の質問で、1 位の山の近くに星の地点が無いことが理由なら、その足りないもの [G…] の文を続けて写す(山の点数と星の話は 1 文に書かない)。",
 ]
 OUTSIDE_PLANS_RULE = ("何日先の文(lead_time・星の何日先の文 star_lead_time)・ECMWF だけの夜の文(star_regime)は、すべての案にかかる注意なので、案の番号の行の中・続きの行に置かない。"
                       "案を書き終えたあとに空行を入れ、1 回だけ書く(verify が止める。2026-11-30 夜)。")
@@ -711,6 +722,15 @@ def digest_rules(dg, lines_out):
     return out
 
 
+def _max_chars(c, digest):
+    """答えの字数の上限。ダイジェストの答え(開いた質問)だけ concierge.digest.max_chars(利用者の決定 2。2026-12-07 夜 第3部)、ほかは answer.max_chars。"""
+    if digest is not None:
+        v = ((c.get("concierge") or {}).get("digest") or {}).get("max_chars")
+        if v:
+            return v
+    return c["answer"]["max_chars"]
+
+
 def _rule_after_picks(rules, rule):
     """2026-12-07 第1部の決まりを、山の決まり(RULES)の終わりのすぐあとに入れる(RULES・星・生きものの決まりの並びを変えない)。
     RULES の終わりが無ければ(名指しの山の決まりに替えた資料)、「最後の行に [おすすめ]…」の決まりのあと。どちらも無ければいちばんあと。"""
@@ -850,7 +870,10 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     nat_keys = NT.keys_of(other_ints) if nature is not None else []          # 生きものの興味の語(段階 4。イキモノビヨリを読んだときだけ)
     other_ints = [k for k in other_ints if k not in nat_keys]
     ssh = S.load_stars(base) if star_keys and point is None else None          # 登録外の場所の夜空は、今回は取り直さない
-    star = ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys) if ssh and ssh["ok"] else None
+    wcards = CL.load() if point is None else []                               # 冬の通行止めのカード(2026-12-07 夜 第1部。出典の欠けたカードは止める)
+    wclosed = []                                                              # 外した地点(closed)
+    star = (ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys, winter=(wcards, wclosed))
+            if ssh and ssh["ok"] else None)
     all_by_day, coords = {}, {}                                               # 日ごとの、その日の山の事実の全部(星の近くの山を探す)
     gaps, lines, facts = [], {}, []
     if when_notice(W):
@@ -863,6 +886,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         gaps.append({"id": None, "kind": kind, "text": text, "say": list(say)})
 
     shelf_info = {"available": sh["ok"], "problem": sh["problem"]}
+    by_id_all = {x["id"]: x for x in (sh["mountains"] or {}).get("mountains", [])} if sh["ok"] else {}
     days_fc = []                                 # 予報のある対象の日(日どうしの比べ。2026-12-07 第1部)
     far, star_far = [], []                       # 山の何日先の文に入れた日 / 星の何日先の文に入れた夜(2026-12-01 返事 12 イ)
     named_specs = list(dict.fromkeys(mountains or [])) if point is None else [point["point"]["name"]]
@@ -956,6 +980,12 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
                     continue
                 if regions_ok and mt.get("region") not in regions_ok:
                     ex["region"] += 1
+                    continue
+                wdec, wk, wpl = CL.lookup(wcards, "mountain", mt["id"], d, c)
+                if wdec == "closed":                  # 冬の通行止めで行けない山: どこにも出さない(2026-12-07 夜 第1部)
+                    ex["winter_closed"] = ex.get("winter_closed", 0) + 1
+                    wclosed.append({"type": "mountain", "id": mt["id"], "name": mt["name"], "forms": _name_forms(mt["name"]), "date": d,
+                                    "candidate": (p["suitability"]["score"] or {}).get("value", 0) >= GO_THRESHOLD, "card": wk, "place": wpl})
                     continue
                 pool_.append((mt, p))
             all_facts = [_fact(p, mt, org, data_day, c, named=mt["id"] in named) for mt, p in pool_]
@@ -1149,6 +1179,13 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     if "star_lead_time" in lines:                 # 星の何日先の文(2026-12-01 返事 12 イ)。前からある文の番号を変えないよう、いちばんあと(生きものの出典の文のあと)。無い資料にはキーも入れない
         n += 1
         lines_out["star_lead_time"] = {"id": f"L{n}", "text": lines["star_lead_time"], "dates": [ds for ds, _ in star_far]}
+    wlines, wdoc = CL.winter_lines(facts, (star_doc or {}).get("facts") or [], wclosed, wcards, target, c,
+                                   lambda mid: (by_id_all.get(mid) or {}).get("access") in WINTER_VEHICLE)
+    if wlines or wdoc["closed"]:                  # 冬の通行止め(2026-12-07 夜 第1部)。前からある文の番号を変えないよう、星の何日先の文のさらにあと。無い資料にはキーも入れない
+        lines_out["winter"] = []
+        for x in wlines:
+            n += 1
+            lines_out["winter"].append({"id": f"L{n}", "text": x["text"], "key": x["key"], "facts": x["facts"]})
     doc = {"schema": SCHEMA, "id": None, "question": question, "now": iso(now),
            "when": {"spec": W["spec"], "rule": W["rule"], "days": W["days"], "today": W["today"]} | ({"cutoff": W["cutoff"], "tonight": W["tonight"]} if W.get("tonight") else {}),
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
@@ -1156,11 +1193,14 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
            "shelf": shelf_info, "facts": facts, "comparisons": comparisons, "named_gaps": named_gaps, "rank_notes": rank_notes, "hazard_counts": counts_, "ask_only": ask_only, "candidates": excluded, "lines": lines_out, "plans": plans,
            "cards": cards, "gaps": gaps, "rules": ([WHEN_NOTICE_RULE] if lines_out.get("when_notice") else []) + _rules(bool(sh["ok"] and named_specs)) + (CLOUD_RULES if any(f["cloud_clear"] for f in facts) else []) + (STALE_RULES if shelf_info.get("stale") else []) + ([OUTSIDE_PLANS_RULE] if star else []) + (ST.rules(star_doc, bool(lines_out.get("star_attribution_plain"))) if star else []),
            "mountain_index": [{"id": m["id"], "name": m["name"]} for m in (sh["mountains"] or {}).get("mountains", [])] if sh["ok"] else [],
-           "limits": {"max_chars": c["answer"]["max_chars"], "reliable_up_to_days": RELIABLE_UP_TO_DAYS,
+           "limits": {"max_chars": _max_chars(c, digest), "reliable_up_to_days": RELIABLE_UP_TO_DAYS,
                       "top_per_day": bc["top_per_day"], "skip_per_day": bc["skip_per_day"], "max_straight_line_km": max_km}}
     if bc.get("wet_mention_pct") is not None and sh["ok"]:                     # 2026-12-07 第1部: 雨天割合を必ず書く境目(verify の wet_missing)
         doc["limits"]["wet_mention_pct"] = bc["wet_mention_pct"]
         _rule_after_picks(doc["rules"], WET_RULE.format(pct=num(bc["wet_mention_pct"]), more=WET_MORE if digest is not None else ""))
+    if lines_out.get("winter") is not None:
+        doc["winter"] = wdoc
+        _rule_after_picks(doc["rules"], WINTER_RULE)                          # 星の決まりの前(星の決まりは最後のまま)
     if day_cmp:
         doc["day_compare"] = day_cmp
         _rule_after_picks(doc["rules"], DAY_COMPARE_RULE.format(id=day_cmp["line"], where=DAY_COMPARE_WHERE[digest is not None]))
@@ -1304,6 +1344,21 @@ def render_day_compare(b):
     return out
 
 
+def render_winter(b):
+    """冬の通行止め(2026-12-07 夜 第1部)の節。"""
+    w = b["winter"]
+    out = ["", "## 冬の通行止め(出典つきの知識カード。外した場所は候補に入っていない)", ""]
+    seen = set()
+    for x in w["closed"]:
+        if (x["id"], x["candidate"]) in seen:
+            continue
+        seen.add((x["id"], x["candidate"]))
+        out.append(f"- 外した: {x['name']}({x['date']}{'・条件を通っていた' if x['candidate'] else ''})— {x['road']}({x['source']['name']}、{x['checked']} 確認)")
+    for k in w["cards"]:
+        out.append(f"- カード {k['id']}: {k['text']}(出典: {k['source']['name']}、{k['checked']} 確認)")
+    return out
+
+
 def render_md(b):
     out = [f"# 資料 {b['id']}", "", "## 質問", "", f"> {b['question']}", "",
            f"- 今: {b['now']} / 対象の日: {'・'.join(d['label'] for d in b['when']['days'])}({b['when']['spec']})"
@@ -1346,10 +1401,17 @@ def render_md(b):
     if L.get("day_compare"):
         where = "予報の時点の行の次の行" if b.get("digest") else "結論の文のすぐあと"
         out.append(f"- [{L['day_compare']['id']}](日どうしの比べ。山を書く答えに必ず写す。{where}) {L['day_compare']['text']}")
+    WNOTE = {"winter_closed": "冬の通行止めで外した場所。書くなら 1 行でこの文を写す。外した場所の名前をほかの文に書かない",
+             "winter_partial": "一部だけ通行止め", "winter_unknown": "冬の道路が分からない", "winter_generic": "冬の道路"}
+    for x in L.get("winter") or []:
+        tgt = f"。対象 {'・'.join(x['facts'])} のどれかの印を使ったら、答えに 1 回必ず写す" if x["facts"] else ""
+        out.append(f"- [{x['id']}]({WNOTE[x['key']]}{tgt}) {x['text']}")
     if b.get("day_compare"):
         out += render_day_compare(b)
     if b.get("digest"):
         out += render_digest(b)
+    if b.get("winter"):
+        out += render_winter(b)
     out += ["", "## 候補(日ごと)", "",
             "(書き手への注: 「雲量」は、ヤマビヨリが採点に使う実効雲量(較正後)の値。答えには「雲量」とだけ書く)",
             "(書き手への注: 風は点数に入らない。「稜線風速」は稜線帯(日の出の 1 時間後ごろ〜12 時)の平均で、体感温度のもと。強風の危険信号は「行動時間帯のピークの風速」(日の出の 1 時間前〜日没の 30 分後の、1 時間ごとの山頂風速の最大)から作られる)", ""]
@@ -1406,7 +1468,7 @@ def render_md(b):
             out.append(f"- [{x['id']}] {x['label']}・{x['name']}({x['fact']}): {' / '.join(x['say'])}")
         out.append("")
     if b.get("rank_notes"):
-        out += ["### 点数が 1 位の山との違い(1 位の山を 1 番目の案にしないときは、この印を付けて理由を 1 文で。理由は危険信号と風の数字だけ"
+        out += ["### 点数が 1 位の山との違い(1 位の山を 1 番目の案にしないときは、この印を付けて理由を 1 文で、山の行とは別の行に。理由は危険信号と風の数字だけ"
                 + ("。「理由に書ける生きもの」のある山は、その生きものの事実も)" if any(x.get("nature") for x in b["rank_notes"]) else ")"), ""]
         for x in b["rank_notes"]:
             out.append(f"- [{x['id']}] {x['label']}・{x['name']}({x['fact']})・1 位は {'・'.join(x['among'])}: {' / '.join(x['say'])}"
