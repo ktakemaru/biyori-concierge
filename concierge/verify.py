@@ -70,7 +70,7 @@ class Ctx:
                 self.ids[x["id"]] = ("T", x)
             for f in self.star.hl.values():          # 見どころ(新しい出力だけ)
                 self.ids[f["id"]] = ("M" if f["kind"] == "star_shower" else "H", f)
-        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution"), L.get("digest_more"), L.get("digest_no_combo")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
+        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution"), L.get("digest_more"), L.get("digest_no_combo"), L.get("day_compare")) if x] + list(L["hazards"]) + list(L.get("skips") or [])
         self.nat = None                          # 生きものの部分の索引(段階 4。生きものの無い資料では None)
         if (brief.get("nature") or {}).get("available"):
             from .nature_verify import Index as NIndex
@@ -930,6 +930,7 @@ def check(draft, brief):
     _check_named(X, body, mre, errs)
     _check_digest(X, body0, sents, present, mre, errs)
     _check_point(X, body0, errs)
+    _check_day_compare(X, body0, present, free, errs)
     L = brief["lines"]
     for key in ("data_time", "coverage", "attribution"):
         if L[key] and L[key]["id"] not in present and needed(key):
@@ -963,6 +964,7 @@ def check(draft, brief):
             errs.append(_err("lead_time_missing", None, f"{f['label']}は信用してよい範囲の外なのに、先の予報である旨の文がない",
                              f"[{(L['lead_time'] or {}).get('id', 'L…')}] の文をそのまま写す"))
     _check_rank_note(X, sents, picks_, errs)
+    _check_wet(X, body0, mre, picks_, errs)
     if X.nat:
         from .nature_verify import whole_errors as n_whole
         n_whole(X, body, present, picks_, mre, lambda s, code, detail, fix: errs.append(_err(code, s, detail, fix)))
@@ -1007,6 +1009,59 @@ def check(draft, brief):
         errs.append(_err("too_long", None, f"{len(final)} 字({mx} 字まで)", "短くする"))
     return {"ok": not errs, "errors": errs, "final": final, "picks": picks_, "checked": len(sents),
             "marked": sum(1 for s in sents if s["ids"])}
+
+
+def _check_day_compare(X, body, present, free, errs):
+    """日どうしの比べの決まった文(2026-12-07 第1部)。資料に day_compare の文があり、山を書いた答えのときだけ見る。
+    line_missing: 写していない。day_compare_place: ダイジェストで予報の時点の行(data_time)の次の行でない / ほかの答えで最初の段落の外。"""
+    L = X.b["lines"]
+    dl = L.get("day_compare")
+    if not dl or free or not X.b.get("digest"):      # 止めるのはダイジェストの答えだけ(指示書の「無ければ verify が止める」はダイジェストの決まり。ほかの答えは決まりの文だけ。決めてほしいこと)
+        return
+    if dl["id"] not in present:
+        errs.append(_err("line_missing", None, f"日どうしの比べの決まった文([{dl['id']}])がない",
+                         f"[{dl['id']}] の文をそのまま写す(" + ("予報の時点の行の次の行" if X.b.get("digest") else "結論の文のすぐあと") + ")"))
+        return
+    rows = body.split(NL)
+    at = next(i for i, r in enumerate(rows) if dl["text"] in r)
+    if X.b.get("digest") and L.get("data_time"):
+        dt = next((i for i, r in enumerate(rows) if L["data_time"]["text"] in r), None)
+        nxt = next((i for i in range(dt + 1, len(rows)) if rows[i].strip()), None) if dt is not None else None
+        if nxt != at:
+            errs.append(_err("day_compare_place", {"line": at + 1, "clean": rows[at].strip()}, f"[{dl['id']}] の文が予報の時点の行の次の行にない",
+                             f"予報の時点の行([{L['data_time']['id']}])のすぐ次の行に [{dl['id']}] の文を写す"))
+        return
+    first = next((i for i, r in enumerate(rows) if r.strip()), 0)
+    if any(not rows[i].strip() for i in range(first, at)):
+        errs.append(_err("day_compare_place", {"line": at + 1, "clean": rows[at].strip()}, f"[{dl['id']}] の文が最初の段落の外にある",
+                         f"結論の文のすぐあと(最初の段落の中)に [{dl['id']}] の文を写す"))
+
+
+def _check_wet(X, body, mre, picks, errs):
+    """雨を書く(2026-12-07 第1部)。すすめた山([おすすめ] の主役にできる山)で、雨天割合(活動時間)が資料の limits.wet_mention_pct 以上の山は、
+    その山をすすめる行(その山の印があり、山の事実の印 [Y…] のほかに印の無い行で、予報の数字(m/s・℃・%・mm)を書いた行)に、雨天割合の数字(書いてよい表記)を書く。無ければ wet_missing。"""
+    from .brief import wet_must, _wet_value, num
+    pct = X.b["limits"].get("wet_mention_pct")
+    if pct is None:
+        return
+    rows = body.split(NL)
+    for pid in dict.fromkeys(picks):
+        x = X.ids.get(pid)
+        if not x or x[0] != "Y" or not x[1]["main_ok"] or not wet_must(x[1], pct):
+            continue
+        f, v = x[1], _wet_value(x[1])
+        ok_nums = {(ap, val, u) for s in v["say"] for ap, val, u, _ in X.tokens(s)["nums"]}
+        for n, row in enumerate(rows, 1):
+            ids = mre.findall(row)
+            if pid not in ids or any(X.ids.get(i, ("",))[0] != "Y" for i in ids):
+                continue
+            if not DIGEST_UNITS.search(re.sub(mre.pattern, " ", row)):      # 予報の数字(m/s・℃・%・mm)を書いた行だけ(結論の 1 文など、数字の無い行は見ない)
+                continue
+            got = {(ap, val, u) for ap, val, u, _ in X.tokens(re.sub(mre.pattern, " ", row))["nums"]}
+            if not got & ok_nums:
+                errs.append(_err("wet_missing", {"line": n, "clean": row.strip()},
+                                 f"{f['label']}の{f['name']}の雨天割合(活動時間)は {num(v['value'])} %({num(pct)} % 以上)なのに、すすめる行に雨天割合の数字がない",
+                                 f"その行に「雨天割合(活動時間)は{v['say'][0]}」のように書く(書いてよい表記: {' / '.join(v['say'])})"))
 
 
 DIGEST_ORDER = ("mountains", "stars", "combos", "nature")
@@ -1392,20 +1447,21 @@ def run(draft_text, bid, base, now):
     r = check(draft_text, b)
     rewrites = st["attempts"] - 1
     mx = max_rewrites()
+    picks = None
     if r["ok"]:
-        status, text = "PASS", r["final"]
+        status, text, picks = "PASS", r["final"], r.get("picks")
     elif rewrites >= mx:
         fb = check(F.draft(b), b)
         if not fb["ok"]:                         # 長すぎるなどで控えの文が通らなければ、短い形にする(必ず答えを出す)
             fb = check(F.draft(b, compact=True), b)
-        status, text = "FALLBACK", fb["final"]
+        status, text, picks = "FALLBACK", fb["final"], fb.get("picks")
     else:
         status, text = "FAIL", None
     st["history"].append({"attempt": st["attempts"], "status": status, "errors": sorted({e["code"] for e in r["errors"]})})
     write_text(st_path, dump_json(st))
     if text:
         write_text(B.brief_dir(base) / f"{bid}.final.txt", text)
-        write_text(Path(base) / LAST_ANSWER, dump_json({"brief": bid, "at": iso(now), "text": text}))      # Stop フックが読む
+        write_text(Path(base) / LAST_ANSWER, dump_json({"brief": bid, "at": iso(now), "text": text, "picks": picks}))      # Stop フックが読む。picks は答えの地図が読む(2026-12-07)
     row = {"brief": bid, "at": iso(now), "result": {"PASS": "合格", "FAIL": "不合格", "FALLBACK": "控え"}[status],
            "rewrites": rewrites, "failed": sorted({e["code"] for e in r["errors"]})}
     p = Path(base) / "logs" / "answers.jsonl"

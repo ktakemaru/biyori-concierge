@@ -37,7 +37,7 @@
 スキル `.claude/skills/biyori-concierge/` が `AGENTS.md` の手順で答えます。手で動かすときは:
 
 ```
-python -X utf8 -m concierge sync                       # 棚(data ブランチ)を取り込む。失敗しても前回の写しを使う
+python -X utf8 -m concierge sync                       # 棚(data ブランチ)と main の位置を取り込む。失敗しても前回の写しを使う。手元の main が古ければその旨を出す
 python -X utf8 -m concierge status                     # 棚がいつ時点か・どの回か・何時間前か・何座のうち何座か
 python -X utf8 -m concierge brief --question "今週末、登山に行くならどこ?" [--when 今週末|来週末|明日|YYYY-MM-DD|A..B] [--region 関東甲信] [--interest 星空] [--origin 横浜] [--mountain 大菩薩嶺]...
 python -X utf8 -m concierge verify <下書きのファイル> --brief <資料の id>   # 合格なら送る文。不合格なら理由(2 回まで直せる。3 回目は控えの文)

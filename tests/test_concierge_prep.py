@@ -227,7 +227,7 @@ class NotePlaced(Base):
         L = self.doc["lines"]
         self.note, self.gap = L["hazard_note"], self.doc["gaps"][0]
         self.n, self.skip = self.doc["hazard_counts"][0], L["skips"][0]
-        self.a, self.b = [f for f in self.doc["facts"] if f["selected_by"] == "top"]
+        self.a, self.b = sorted([f for f in self.doc["facts"] if f["selected_by"] == "top"], key=lambda f: f["rank"])      # a = 1 位(危険信号あり)。2026-12-07: 1 点差は同じ組で、危険信号の無い b が枠の先になった
         self.h = line_for(self.doc, self.a["id"])
 
     def w(self, x):

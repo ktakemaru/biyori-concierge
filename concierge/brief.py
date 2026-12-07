@@ -258,7 +258,8 @@ def main_key(f):
     """主役の枠の並び: 点数(表示の桁 shown_score)の高い順 → 危険信号の軽い順(なし → 注意。同じ段階なら数の少ない順)→ 稜線風速の弱い順(値の無い山は最後)
     → 直線距離の近い順 → 山の ID の順。稜線の風まではヤマビヨリの並び(report_data.py の rank_key)にそろえる(利用者の決定 2026-11-30)。"""
     wind = ridge_wind(f)
-    return (-shown_score(f), LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
+    s = f.get("band_top")                          # 点数では差がつかない組の山は、組の 1 位の点数で並べる(2026-12-07 第4部。frame_band_points)
+    return (-(s if s is not None else shown_score(f)), LEVEL_RANK.get(f["hazard_level"], 0), len(f["hazards"]),
             wind is None, 0.0 if wind is None else wind, f["distance_km"], f["mountain_id"])
 
 
@@ -286,6 +287,7 @@ def _fact(p, mtn, origin, data_day, c, *, named, selected_by=None):
     if score_only and "below_threshold" not in ng:
         ng.append("score_only")
     f = {"id": None, "kind": "mountain_day", "mountain_id": mtn["id"], "name": mtn["name"], "elevation_m": mtn["elevation_m"],
+         "lat": mtn["lat"], "lon": mtn["lon"],                     # 答えの地図に置くため(2026-12-07。棚の山の一覧の値のまま)
          "region": mtn.get("region"), "access": mtn.get("access"), "date": d.isoformat(), "weekday": WEEKDAY_JA[d.weekday()],
          "label": md_label(d), "score": sc["value"], "threshold": GO_THRESHOLD,
          "rank": None, "rank_ties": None,
@@ -321,8 +323,15 @@ def rank_say(f):
     return [f"{f['rank']}位", f"{f['rank']}番目"]
 
 
-def _set_ranks(above):
-    """基準点以上の山(その日の全部)に、その日の順位 rank(同点は同じ順位)と、その順位の山の数 rank_ties を付け、main_key の順に並べる。"""
+def _set_ranks(above, band=0):
+    """基準点以上の山(その日の全部)に、その日の順位 rank(同点は同じ順位)と、その順位の山の数 rank_ties を付け、main_key の順に並べる。
+    band(frame_band_points。2026-12-07 第4部)が 0 より大きいとき、その日の 1 位の点数(表示の桁)から band 以内の山に band_top(1 位の点数)を付ける
+    (main_key が組の中を点数で並べない)。順位 rank はヤマビヨリの順位のまま(変えない)。"""
+    top = max((shown_score(f) for f in above), default=None)
+    for f in above:
+        f.pop("band_top", None)
+        if band and band > 0 and top - shown_score(f) <= band + 1e-9:
+            f["band_top"] = top                    # 組の外の山・band が 0 の資料には、この項目を入れない
     above.sort(key=main_key)
     for f in above:
         f["rank"] = 1 + sum(1 for g in above if shown_score(g) > shown_score(f))
@@ -508,6 +517,12 @@ PLAN_LAYOUT_RULES = [                     # P1・P2(利用者の決定 2026-12-0
 
 
 DIGEST_FORM = "答えの形(開いた質問のダイジェスト。2026-12-04):"
+DAY_COMPARE_RULE = "日どうしの比べの決まった文 [{id}] は、山を書く答えに必ず 1 回そのまま写す。{where}(2026-12-07)。"
+DAY_COMPARE_WHERE = ("結論の文のすぐあと(最初の段落の中)に置く",
+                     "開いた質問の答えでは予報の時点の行(data_time)の次の行に置く。山のベストは、この文ですすめた日の山から並べてある")
+WET_RULE = ("山をすすめる行(山の事実の印 [Y…] だけが付き、予報の数字を書いた行)では、雨天割合(活動時間)が {pct} % 以上の山(資料の「雨天割合を書く山」)は、"
+            "その行に雨天割合の数字(書いてよい表記)を必ず書く{more}(2026-12-07)。")
+WET_MORE = "。ベストの 1 行の予報の数字は、雨天割合を入れて 2 個まで"
 
 
 def digest_wanted(ints, star_keys, asked_nature, named_specs, c):
@@ -532,19 +547,129 @@ def _round_robin(groups, n, key):
     return out
 
 
-def _digest(facts, star_doc, plans, nature_doc, stale, c):
+def _wet_value(f):
+    """その山・その日の雨天割合(活動時間)の値の項目(values の 1 つ)。無ければ None。"""
+    return next((v for v in f.get("values") or [] if v["key"] == "precip_wet_pct"), None)
+
+
+def wet_must(f, pct):
+    """2026-12-07 第1部: 山をすすめる行に雨天割合の数字を必ず書く山か(雨天割合 pct % 以上。仮置き)。pct が None なら決まりなし。"""
+    v = _wet_value(f)
+    return pct is not None and v is not None and v["value"] >= pct
+
+
+def _rain_range_say(vals):
+    """主役の枠の雨天割合の値の項目のリスト → 「約26 %〜約30 %」(書いてよい表記の約の形を並べるだけ。自分で丸めない)。
+    最小と最大の約の表記の数が同じなら 1 つ(大きいほうの表記)。"""
+    lo, hi = min(vals, key=lambda v: v["value"]), max(vals, key=lambda v: v["value"])
+    a, b = lo["say"][-1], hi["say"][-1]
+    if round_to(lo["value"], 1) == round_to(hi["value"], 1):
+        return b
+    return f"{a}〜{b}"
+
+
+def _day_compare(facts, counts_, all_by_day, days_in_forecast, c):
+    """2026-12-07 第1部: 対象の日が 2 日以上の資料の、日どうしの比べ(事実)と決まった文。日が 2 日に満たなければ None。
+    日ごとに: 基準点以上の座数・主役にできる山の数・主役の枠の山の雨天割合(活動時間)の最小と最大と中央値・危険信号が警戒以上の座数。
+    決まった文はコードが作る(判定の値は config.yaml の concierge.brief.day_compare。仮置き):
+      主役にできる山のある日が 1 日だけ → その日をすすめる / 雨天割合の中央値のいちばん低い日と次の日の差が rain_gap_points 以上 → 低い日をすすめる /
+      どちらでもない → 大きな差はない。"""
+    dc = (c["concierge"]["brief"].get("day_compare") or {})
+    if not dc.get("enabled", True) or len(days_in_forecast) < 2:
+        return None
+    cnt = {n["date"]: n for n in counts_}
+    rows = []
+    for d in days_in_forecast:
+        ds = d.isoformat()
+        frame = [f for f in facts if f["date"] == ds and f["selected_by"] == "top" and f["main_ok"]]
+        vals = [_wet_value(f) for f in frame]
+        rain = None
+        if frame and all(v is not None for v in vals):
+            xs = sorted(v["value"] for v in vals)
+            mid = len(xs) // 2
+            med = xs[mid] if len(xs) % 2 else (xs[mid - 1] + xs[mid]) / 2
+            lo, hi = min(vals, key=lambda v: v["value"]), max(vals, key=lambda v: v["value"])
+            rain = {"min": lo["value"], "max": hi["value"], "median": round(med, 1), "say": _rain_range_say(vals)}
+        n = cnt.get(ds)
+        rows.append({"date": ds, "label": md_label(d), "above": n["above"] if n else 0, "mains": len(all_by_day.get(ds) or []),
+                     "frame": len(frame), "rain": rain, "hazard_hard": n["all"]["total"] if n else 0})
+    labs = [r["label"] for r in rows]
+    ok = [r for r in rows if r["mains"] > 0]
+    if not ok:
+        return None                                   # どの日にもすすめられる山が無い(足りないもの・見送りの文で言う)
+    verdict, lead, text = "even", None, None
+    if len(ok) == 1:
+        lead = ok[0]
+        none = "・".join(r["label"] for r in rows if r is not lead)
+        verdict = "only"
+        text = dc["only"].format(lead=lead["label"], none=none)
+    elif all(r["rain"] for r in ok):
+        srt = sorted(ok, key=lambda r: r["rain"]["median"])
+        if srt[1]["rain"]["median"] - srt[0]["rain"]["median"] >= dc["rain_gap_points"]:
+            lead = srt[0]
+            verdict = "rain"
+            parts = "、".join(f"{r['label']}が {r['rain']['say']}" for r in rows if r["rain"])
+            text = dc["rain"].format(lead=lead["label"], parts=parts)
+    if text is None:
+        text = dc["even"].format(days="と".join(labs) if len(labs) == 2 else "・".join(labs))
+    return {"days": rows, "verdict": verdict, "lead": lead["date"] if lead else None,
+            "rain_gap_points": dc["rain_gap_points"], "text": text}
+
+
+def star_digest_key(f):
+    """星空のベストの clear_then_near の並び(2026-12-07 第2部): 晴れ間の長さ(1 時間単位に切り捨て)の長い順 → 出発地からの直線距離の近い順
+    → 今までの並び(ST.site_key)。晴れ間の長さの無い地点は 0 時間。"""
+    h = next((v["value"] for v in f["values"] if v["key"] == "clear_hours"), None) or 0
+    return (-int(h), f["distance_km"], ST.site_key(f, f["distance_km"]))
+
+
+def digest_star_picks(star, c):
+    """星空のベスト(star_order が clear_then_near のとき。2026-12-07 第2部)。ST.finish の前に呼ぶ(id はまだ無い)。
+    夜ごとの、条件を通った地点の全部(star["pool"])から、リフト要の地点を外し(skip_lift)、star_digest_key の並びで、
+    夜をまたいで 1 件ずつ best_max 件まで。同じ地点と、選んだ地点から直線 dedup_km 以内の地点は飛ばす(夜が違っても)。
+    資料に無い地点は selected_by digest で star["facts"] に足す(番号はあと)。→ 選んだ事実のリスト。night_rank のときは None(今までの選び方)。"""
+    dc = c["concierge"]["digest"]
+    if dc.get("star_order", "night_rank") != "clear_then_near":
+        return None
+    so = dc.get("star_clear_then_near") or {}
+    groups = [sorted([f for f in star["pool"][ds] if f["main_ok"] and not (so.get("skip_lift", True) and f["requires_lift_access"])],
+                     key=star_digest_key) for ds in sorted(star["pool"])]
+    out, at, n = [], [0] * len(groups), dc["best_max"]
+
+    def ok(f):
+        return not any(x["site_id"] == f["site_id"] or distance_km(f["lat"], f["lon"], x["lat"], x["lon"]) <= so.get("dedup_km", 20) for x in out)
+    while len(out) < n and any(at[k] < len(g) for k, g in enumerate(groups)):
+        for k, g in enumerate(groups):
+            while at[k] < len(g) and not ok(g[at[k]]):
+                at[k] += 1
+            if at[k] < len(g) and len(out) < n:
+                out.append(g[at[k]])
+                at[k] += 1
+    have = {id(f) for f in star["facts"]}
+    for f in out:
+        if id(f) not in have:
+            f["selected_by"] = "digest"
+            star["facts"].append(f)
+    return out
+
+
+def _digest(facts, star_doc, plans, nature_doc, stale, c, lead=None, star_picks=None):
     """ダイジェストの答えに使う事実の id(資料の digest)。どれも資料の今の並びから選ぶだけ(コンシェルで点数を作らない)。
     山のベスト: 主役の枠(selected_by top。main_key の並び)から、日をまたいで 1 件ずつ(fallback.picks と同じ選び方。順位は日ごとにしか無いため)。
-    星空のベスト: 夜ごとの星の地点の上位(selected_by top。ホシビヨリの順位 → その夜の中の順位 → 距離の並び)から、夜をまたいで 1 件ずつ。山とは独立に選ぶ。
+    星空のベスト: star_order が night_rank なら、夜ごとの星の地点の上位(selected_by top。ホシビヨリの順位 → その夜の中の順位 → 距離の並び)から、
+    夜をまたいで 1 件ずつ。clear_then_near(2026-12-07 第2部)なら digest_star_picks で選んだもの(star_picks)。どちらも山とは独立に選ぶ。
     合わせるなら: 一日の流れの案のうち、朝〜日中の山と夜の星がそろう案(案の並びのまま。同じ山・同じ地点は 1 回)。
     花・紅葉・野鳥: 生きものが使えるときだけ、生きものが起点の候補(selected_by top)の並びのまま。"""
     dc = c["concierge"]["digest"]
     n = dc["best_max"]
     days = sorted({f["date"] for f in facts})
+    if lead in days:                       # 2026-12-07 第1部: 日どうしの比べですすめた日の山から始める(ほかの日の順はそのまま)
+        days = [lead] + [d for d in days if d != lead]
     mtn = _round_robin([[f for f in facts if f["date"] == d and f["selected_by"] == "top" and f["main_ok"]] for d in days], n, lambda f: f["mountain_id"])
     sfs = (star_doc or {}).get("facts") or []
     nights = sorted({f["date"] for f in sfs})
-    stars = _round_robin([[f for f in sfs if f["date"] == d and f["selected_by"] == "top" and f["main_ok"]] for d in nights], n, lambda f: f["site_id"])
+    stars = (star_picks if star_picks is not None else
+             _round_robin([[f for f in sfs if f["date"] == d and f["selected_by"] == "top" and f["main_ok"]] for d in nights], n, lambda f: f["site_id"]))
     combos, used = [], set()
     for p in plans:
         fr = {x["kind"]: x["fact"] for x in p.get("frames") or []}
@@ -558,7 +683,8 @@ def _digest(facts, star_doc, plans, nature_doc, stale, c):
     if nature_doc and nature_doc.get("available"):
         nat = [f["id"] for f in nature_doc["facts"] if f["selected_by"] == "top"][:n]
     return {"best_max": n, "combo_max": dc["combo_max"], "numbers_per_line": dc["numbers_per_line"],
-            "pick_rule": "per_day_round_robin", "heads": dict(dc["stale_heads"] if stale else dc["heads"]),
+            "pick_rule": "per_day_round_robin", "star_order": "clear_then_near" if star_picks is not None else "night_rank",
+            "heads": dict(dc["stale_heads"] if stale else dc["heads"]),
             "mountains": [f["id"] for f in mtn], "stars": [f["id"] for f in stars], "combos": combos, "nature": nat}
 
 
@@ -576,13 +702,24 @@ def digest_rules(dg, lines_out):
         f"「{h['mountains']}」に書けるのは、資料のダイジェストの山({'・'.join(dg['mountains']) or 'なし'})だけ。1 件 1 行: 日・山の名前・理由を短く(予報の数字は "
         f"{dg['numbers_per_line']} 個まで。点数・順位は数えない)・危険信号があればその語。危険信号のある山をすすめたら、その危険信号の決まった文を次の行に写す(今までどおり)。",
         f"「{h['stars']}」に書けるのは、資料のダイジェストの星の地点({'・'.join(dg['stars']) or 'なし'})だけ。山とは独立に選んである(山の近くでなくてよい)。"
-        "1 件 1 行: 夜(「6日(土)の夜」)・地点の名前・理由を短く(晴れ間の時間帯か月の無い時間帯)。すすめた地点の晴れ間が終わる理由の決まった文は、次の行に写す(今までどおり)。暗さ(光害)の値は資料に無いので書かない。",
+        "1 件 1 行: 夜(「6日(土)の夜」)・地点の名前・理由を短く(晴れ間の時間帯か月の無い時間帯)。出発地からの直線距離(「直線で約45km」。その地点の書いてよい表記)も書いてよい。すすめた地点の晴れ間が終わる理由の決まった文は、次の行に写す(今までどおり)。暗さ(光害)の値は資料に無いので書かない。",
         f"「{h['combos']}」に書けるのは、資料のダイジェストの案({'・'.join(dg['combos']) or 'なし'})だけ。番号を付け、今までの一日の流れの案の書き方(枠ごとに 1 行)で書く。",
         "ダイジェストには詳しい話を書かない: 夜に見られる星や惑星(見どころ [H…]・流星群 [M…])・時間ごとの雲や風・展望は書かない。聞かれたら、山や地点の名前の質問として答える。",
     ]
     if dg["nature"]:
         out.append(f"「{h['nature']}」に書けるのは、資料のダイジェストの名所({'・'.join(dg['nature'])})だけ。1 件 1 行で、今までの生きものの書き方(時点と発信元・見込み)で書く。")
     return out
+
+
+def _rule_after_picks(rules, rule):
+    """2026-12-07 第1部の決まりを、山の決まり(RULES)の終わりのすぐあとに入れる(RULES・星・生きものの決まりの並びを変えない)。
+    RULES の終わりが無ければ(名指しの山の決まりに替えた資料)、「最後の行に [おすすめ]…」の決まりのあと。どちらも無ければいちばんあと。"""
+    k = next((i + 1 for i, r in enumerate(rules) if r == RULES[-1]), None)
+    if k is None:
+        k = next((i + 1 for i, r in enumerate(rules) if r.startswith("最後の行に [おすすめ]")), len(rules))
+    while k < len(rules) and rules[k].startswith(("山をすすめる行(", "日どうしの比べの決まった文")):
+        k += 1
+    rules.insert(k, rule)
 
 
 def _rules(named):
@@ -726,6 +863,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         gaps.append({"id": None, "kind": kind, "text": text, "say": list(say)})
 
     shelf_info = {"available": sh["ok"], "problem": sh["problem"]}
+    days_fc = []                                 # 予報のある対象の日(日どうしの比べ。2026-12-07 第1部)
     far, star_far = [], []                       # 山の何日先の文に入れた日 / 星の何日先の文に入れた夜(2026-12-01 返事 12 イ)
     named_specs = list(dict.fromkeys(mountains or [])) if point is None else [point["point"]["name"]]
     region_specs = list(dict.fromkeys(region or []))
@@ -797,13 +935,14 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
                     [f"{max_km}km", mt["name"]])
                 continue
             named.append(mt["id"])
-        no_day = []
+        no_day, days_fc = [], []
         for d in target:
             ds = d.isoformat()
             dayp = by_day.get(ds)
             if not dayp:
                 no_day.append(d)
                 continue
+            days_fc.append(d)
             ex = {"out_of_range": 0, "region": 0, "no_forecast": 0, "below_threshold": 0, "score_only": 0,
                   "outside_top": 0, "outside_skip": 0}
             pool_ = []
@@ -821,7 +960,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
                 pool_.append((mt, p))
             all_facts = [_fact(p, mt, org, data_day, c, named=mt["id"] in named) for mt, p in pool_]
             above = [f for f in all_facts if f["score"] >= GO_THRESHOLD]
-            _set_ranks(above)                                                   # main_key の順に並ぶ
+            _set_ranks(above, bc.get("frame_band_points") or 0)                  # main_key の順に並ぶ(点数では差がつかない組は 2026-12-07 第4部)
             ex["below_threshold"] = len(pool_) - len(above)
             mains_ = [f for f in above if f["main_ok"]]
             all_by_day[ds] = mains_
@@ -943,6 +1082,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     comparisons = _comparisons(facts, org)
     named_gaps = _named_gaps(facts, c, len(comparisons))
     rank_notes = _rank_notes(facts, len(comparisons) + len(named_gaps))
+    day_cmp = (_day_compare(facts, counts_, all_by_day, days_fc, c)
+               if sh["ok"] and point is None and not named_specs else None)      # 日どうしの比べ(2026-12-07 第1部。名指し・登録外の場所の質問には出さない)
     L = []
     if any(f["hazards"] for f in facts):
         lines["hazard_note"] = HAZARD_NOTE
@@ -968,6 +1109,9 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         else:
             lines_out[l_["key"]] = item
     star_doc = None
+    star_picks = None
+    if star and sh["ok"] and digest_wanted(ints, star_keys, asked_nature, named_specs, c):      # 星空のベストの地点(2026-12-07 第2部)。番号を振る前に足す
+        star_picks = digest_star_picks(star, c)
     if star:
         star_doc, star_lines, plans = ST.finish(star, day_plans, len(L) + 1, sys.modules[__name__], c)
         lines_out |= ST.lines_out(star_lines)
@@ -992,12 +1136,16 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     digest = None
     if sh["ok"] and digest_wanted(ints, star_keys, asked_nature, named_specs, c):      # 開いた質問のダイジェスト(2026-12-04)。番号は前からある文のあと、星の何日先の文の前(星の何日先の文をいちばんあとにする決まりのまま)
         dc = c["concierge"]["digest"]
-        digest = _digest(facts, star_doc, plans, nature_doc, bool(shelf_info.get("stale")), c)
+        digest = _digest(facts, star_doc, plans, nature_doc, bool(shelf_info.get("stale")), c, (day_cmp or {}).get("lead"), star_picks)
         n += 1
         lines_out["digest_more"] = {"id": f"L{n}", "text": dc["more"]}
         if star_doc and not digest["combos"]:
             n += 1
             lines_out["digest_no_combo"] = {"id": f"L{n}", "text": dc["no_combo"]}
+    if day_cmp:                                   # 日どうしの比べの決まった文(2026-12-07 第1部)。前からある文の番号を変えないよう、あと(星の何日先の文はいちばんあとのまま)。無い資料にはキーも入れない
+        n += 1
+        lines_out["day_compare"] = {"id": f"L{n}", "text": day_cmp["text"]}
+        day_cmp["line"] = f"L{n}"
     if "star_lead_time" in lines:                 # 星の何日先の文(2026-12-01 返事 12 イ)。前からある文の番号を変えないよう、いちばんあと(生きものの出典の文のあと)。無い資料にはキーも入れない
         n += 1
         lines_out["star_lead_time"] = {"id": f"L{n}", "text": lines["star_lead_time"], "dates": [ds for ds, _ in star_far]}
@@ -1010,6 +1158,12 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
            "mountain_index": [{"id": m["id"], "name": m["name"]} for m in (sh["mountains"] or {}).get("mountains", [])] if sh["ok"] else [],
            "limits": {"max_chars": c["answer"]["max_chars"], "reliable_up_to_days": RELIABLE_UP_TO_DAYS,
                       "top_per_day": bc["top_per_day"], "skip_per_day": bc["skip_per_day"], "max_straight_line_km": max_km}}
+    if bc.get("wet_mention_pct") is not None and sh["ok"]:                     # 2026-12-07 第1部: 雨天割合を必ず書く境目(verify の wet_missing)
+        doc["limits"]["wet_mention_pct"] = bc["wet_mention_pct"]
+        _rule_after_picks(doc["rules"], WET_RULE.format(pct=num(bc["wet_mention_pct"]), more=WET_MORE if digest is not None else ""))
+    if day_cmp:
+        doc["day_compare"] = day_cmp
+        _rule_after_picks(doc["rules"], DAY_COMPARE_RULE.format(id=day_cmp["line"], where=DAY_COMPARE_WHERE[digest is not None]))
     if star_doc:                                                              # 星の項目は、星が関わるときだけ(山だけの資料は 1 バイトも変えない)
         doc["stars"] = star_doc
         doc["limits"] |= {"star_top_per_night": c["concierge"]["stars"]["top_per_night"], "near_km": c["combo"]["near_km"]}
@@ -1128,7 +1282,25 @@ def render_digest(b):
            f"- 見出し「{h['combos']}」: " + (" / ".join(plan_say(p) for p in dg["combos"]) or "(なし)")]
     if dg["nature"]:
         out.append(f"- 見出し「{h['nature']}」: " + " / ".join(f"{i}({names[i]})" for i in dg["nature"]))
-    out.append("- 選び方: 山は主役の枠の並び、星はホシビヨリの順位の並びから、日(夜)をまたいで 1 件ずつ。同じ山・同じ地点は 1 回。点数・順位はコンシェルで作らない")
+    lead = (b.get("day_compare") or {}).get("lead")
+    star_how = ("星は、夜ごとの条件を通った地点の全部から、晴れ間の長さ(1 時間単位に切り捨て)の長い順 → 出発地からの直線距離の近い順 → ホシビヨリの順位の並び"
+                "(リフト要の地点は入れない。互いに近い地点は 1 件だけ)" if dg.get("star_order") == "clear_then_near" else "星はホシビヨリの順位の並び")
+    out.append(f"- 選び方: 山は主役の枠の並び、{star_how}から、日(夜)をまたいで 1 件ずつ"
+               + (f"(山は、日どうしの比べですすめた {lead} の山から)" if lead else "") + "。同じ山・同じ地点は 1 回。点数・順位はコンシェルで作らない")
+    return out
+
+
+def render_day_compare(b):
+    """資料の Markdown の「日どうしの比べ」の節(2026-12-07 第1部)。数字は書き手が見るだけ(答えには決まった文を写す)。"""
+    x = b["day_compare"]
+    out = ["", f"## 日どうしの比べ(事実。答えには決まった文 [{x['line']}] だけを写す。判定の値は仮置き)", ""]
+    for r in x["days"]:
+        rain = (f"主役の枠 {r['frame']} 座の雨天割合 最小 {num(r['rain']['min'])} %・最大 {num(r['rain']['max'])} %・中央値 {num(r['rain']['median'])} %"
+                if r["rain"] else "主役の枠の雨天割合 なし")
+        out.append(f"- {r['label']}: 基準点以上 {r['above']} 座・主役にできる山 {r['mains']} 座・{rain}・危険信号が警戒以上 {r['hazard_hard']} 座")
+    why = {"only": "主役にできる山のある日が 1 日だけ", "rain": f"雨天割合の中央値の差が {num(x['rain_gap_points'])} ポイント以上",
+           "even": "大きな差なし"}[x["verdict"]]
+    out.append(f"- 判定: {why}" + (f"(すすめる日 {x['lead']})" if x["lead"] else ""))
     return out
 
 
@@ -1171,6 +1343,11 @@ def render_md(b):
                       ("digest_no_combo", "「合わせるなら」の見出しの次の行に写す(山と星がそろう案が無い)")):
         if L.get(key):
             out.append(f"- [{L[key]['id']}]({note}) {L[key]['text']}")
+    if L.get("day_compare"):
+        where = "予報の時点の行の次の行" if b.get("digest") else "結論の文のすぐあと"
+        out.append(f"- [{L['day_compare']['id']}](日どうしの比べ。山を書く答えに必ず写す。{where}) {L['day_compare']['text']}")
+    if b.get("day_compare"):
+        out += render_day_compare(b)
     if b.get("digest"):
         out += render_digest(b)
     out += ["", "## 候補(日ごと)", "",
@@ -1190,7 +1367,8 @@ def render_md(b):
                        f" {num(f['score'])} 点(基準 {num(f['threshold'])} 点){'・' + rank_say(f)[0] if f['rank'] else ''}"
                        f"・{f['lead_days']} 日先{'(信用してよい範囲の外)' if not f['reliable'] else ''}・{tag}"
                        + ("・名指し" if f["named"] else "") + ("・見送りの枠" if f["selected_by"] == "skip" else "")
-                       + ("・星の地点の近く" if f["selected_by"] == "star" else ""))
+                       + ("・星の地点の近く" if f["selected_by"] == "star" else "")
+                       + ("・雨天割合を書く山" if f["main_ok"] and wet_must(f, b["limits"].get("wet_mention_pct")) else ""))
             out.append(f"  - 危険信号: {hz}")
             for v in f["values"]:
                 if v["key"] == "cloud_pct" and f.get("cloud_clear"):

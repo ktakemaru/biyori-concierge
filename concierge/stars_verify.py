@@ -265,6 +265,7 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
             if x["id"] not in present:
                 mk(None, "line_missing", f"星の見送りの文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
     plan_facts = {p["main"]["fact"] for p in X.b["plans"]} | {a["fact"] for p in X.b["plans"] for a in p["adds"]}
+    plan_facts |= set((X.b.get("digest") or {}).get("stars") or [])      # 星空のベストの地点(案とは別に選ぶ。2026-12-07 第2部)
     for pid in picks:
         f = I.facts.get(pid)
         if f and not f["main_ok"]:

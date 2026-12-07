@@ -42,8 +42,18 @@ def sat(doc, by=None):
     return [f for f in doc["facts"] if f["date"] == DAY and (by is None or f["selected_by"] == by)]
 
 
+def band(points):
+    """frame_band_points を替える(2026-12-07 第4部)。0 は今までの並び(点数の高い順が先)。"""
+    c = copy.deepcopy(config())
+    c["concierge"]["brief"]["frame_band_points"] = points
+    return mock.patch.object(B, "config", return_value=c)
+
+
 class Frames(unittest.TestCase):
-    def doc(self, rows, **kw):
+    def doc(self, rows, points=None, **kw):
+        if points is not None:
+            with band(points):
+                return self.doc(rows, **kw)
         doc = build(base_with_shelf(self, edit=synthetic(rows)), when=DAY, **kw)
         self.assertEqual(brief_schema_errors(doc), [])
         return doc
@@ -105,7 +115,7 @@ class Frames(unittest.TestCase):
                         ("m022", 100.0, {"cold": "注意", "wind": "注意"}, 4.0),      # 近いが、注意が 2 つ
                         ("m023", 100.0, {"cold": "注意"}, 4.0),
                         ("m027", 100.0, {"cold": "注意"}, 4.0),                      # m023 より近い(ID は後ろ)
-                        ("m029", 99.0, {}, 4.0)])
+                        ("m029", 99.0, {}, 4.0)], points=0)                         # 点数の高い順が先の並び(0 で今までどおり。2026-12-07)
         want = ["m001", "m027", "m023", "m022", "m029"]
         self.assertEqual([f["mountain_id"] for f in sat(doc, "top")], want)
         ids = {f["id"]: f["mountain_id"] for f in doc["facts"]}
@@ -126,7 +136,7 @@ class Frames(unittest.TestCase):
         doc = self.doc([("m027", 100.0, {}, None),                                  # いちばん近いが、稜線の風の値が無い
                         ("m001", 100.0, {}, 9.0),
                         ("m029", 100.0, {}, 3.0),
-                        ("m023", 99.0, {}, 1.0)])                                   # 点数が低ければ、風が弱くても後
+                        ("m023", 99.0, {}, 1.0)], points=0)                         # 点数が低ければ、風が弱くても後(0 のとき。2026-12-07)
         self.assertIsNone(B.ridge_wind(fact(doc, "大山", DAY)))
         self.assertEqual([f["mountain_id"] for f in sat(doc, "top")], ["m029", "m001", "m027", "m023"])
 
@@ -135,8 +145,31 @@ class Frames(unittest.TestCase):
                         ("m027", 100.0, {}, 8.0),
                         ("m029", 99.5, {}, 0.5),                                    # 風はいちばん弱いが、点数が低い
                         ("m022", 100.0, {"cold": "注意", "wind": "注意"}, 0.8),      # 注意が 2 つ
-                        ("m023", 100.0, {"cold": "注意"}, 3.0)])
+                        ("m023", 100.0, {"cold": "注意"}, 3.0)], points=0)           # 0 のとき(2026-12-07)
         self.assertEqual([f["mountain_id"] for f in sat(doc, "top")], ["m027", "m001", "m023", "m022", "m029"])
+
+    def test_band_puts_close_scores_together(self):
+        """1 位の点数から frame_band_points 以内は、点数で並べず 危険信号 → 稜線風速 → 近さ → ID(2026-12-07 第4部)。順位は変えない。"""
+        rows = [("m001", 100.0, {"cold": "注意"}, 1.0),
+                ("m027", 100.0, {}, 8.0),
+                ("m029", 99.5, {}, 0.5),                                            # 点数は低いが組の中。危険信号なし・風がいちばん弱い
+                ("m023", 99.0, {}, 0.5),                                            # ちょうど 1.0 点差(組の中)。m029 より遠い
+                ("m022", 98.9, {}, 0.1)]                                            # 組の外: 風が弱くても、点数の順のまま後
+        doc = self.doc(rows)
+        self.assertEqual([f["mountain_id"] for f in sat(doc, "top")], ["m029", "m023", "m027", "m001", "m022"])
+        by = {f["mountain_id"]: f for f in sat(doc)}
+        self.assertEqual([by[m]["rank"] for m in ("m001", "m027", "m029", "m023", "m022")], [1, 1, 3, 4, 5])      # 順位はヤマビヨリのまま
+        self.assertEqual(by["m029"]["band_top"], 100.0)
+        self.assertNotIn("band_top", by["m022"])
+        first = F.picks(doc)[0]
+        self.assertEqual(first["mountain_id"], "m029")
+        r = V.check(F.draft(doc), doc)
+        self.assertTrue(r["ok"], r["errors"])                                       # 控えの文は 1 位でない山を先に挙げる理由を書く
+        note = next(x for x in doc["rank_notes"] if x["fact"] == first["id"])
+        self.assertIn(f"[{note['id']}]", F.draft(doc))
+        plain = self.doc(rows, points=0)
+        self.assertEqual([f["mountain_id"] for f in sat(plain, "top")], ["m027", "m001", "m029", "m023", "m022"])
+        self.assertFalse(any("band_top" in f for f in plain["facts"]))
 
     def test_tied_ranks_are_the_same_rank_and_say_so(self):
         doc = self.doc([(m, 100.0, {}, 5.0) for m in NEAR[:4]] + [("m017", 100.0, {"wind": "危険"}, 20.0), ("m016", 95.0, {}, 5.0)])

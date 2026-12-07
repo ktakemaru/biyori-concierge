@@ -35,7 +35,7 @@ def _plan_draft(doc, packed=False, follow_gap=False, sunday_on_gap=False):
     we = next(x for x in L["star_window_ends"] if x["fact"] == s["id"])
     gap = next(g for g in doc["gaps"] if g["kind"] == "no_safety_info")
     near = next(g for g in doc["gaps"] if g["kind"] == "star_none_near" and g["text"].startswith("11月28日"))
-    head = f"1. 朝〜日中は、大山です。11月28日(土)の大山(伊勢原)は76.3点で、稜線風速は6.2 m/s、雲はほとんど無い予報です。[{y['id']}]"
+    head = f"1. 朝〜日中は、大山です。11月28日(土)の大山(伊勢原)は76.3点で、雨天割合(活動時間)は29.7 %、稜線風速は6.2 m/s、雲はほとんど無い予報です。[{y['id']}]"
     mid = f"日中は、大山寺・大山阿夫利神社下社の紅葉が、11月27日時点の一般社団法人伊勢原市観光協会の発表では見頃でした。[{e['id']}]"
     night = f"夜は、11月28日(土)の夜に、丹沢湖(山北町)(大山から直線で約15km)で、18:01〜20:31に晴れ間の見込みです。[{y['id']}][{s['id']}]"
     plan1 = [head + mid + night, _ln(hz), _ln(we)] if packed else [head, _ln(hz), mid, night, _ln(we)]

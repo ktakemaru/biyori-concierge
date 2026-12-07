@@ -541,7 +541,7 @@ def plan(stars, facts, all_by_day, coords, star_first, B, c):
 
 def finish(stars, plans, start_line, B, c):
     """id を振り、案を資料の形にする → (資料の stars, 決まった文のリスト, 案のリスト)。"""
-    facts = sorted(stars["facts"], key=lambda f: (f["date"], site_key(f, f["distance_km"])))
+    facts = sorted(stars["facts"], key=lambda f: (f["selected_by"] == "digest", f["date"], site_key(f, f["distance_km"])))      # ダイジェストで足した地点(2026-12-07 第2部)は番号をあとに(前からある地点の番号を変えない)
     for i, f in enumerate(facts, 1):
         f["id"] = f"S{i:03d}"
     for i, t in enumerate(stars["counts"], 1):
