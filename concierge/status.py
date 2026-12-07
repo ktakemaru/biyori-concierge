@@ -27,7 +27,7 @@ def _stars(base, m, now):
     return out
 
 
-def render(base, now):
+def render(base, now, repo=None):
     sh = S.load(base)
     lines = ["# 棚の写しの状態", ""]
     lines.append(f"- ビヨリコンシェル {__version__}")
@@ -50,4 +50,7 @@ def render(base, now):
     sy = sh["sync"]
     if sy:
         lines.append(f"- 最後の取り込み: {sy.get('at')} — {sy.get('message')}")
+    behind = S.behind_line(repo)                     # 手元の main が origin/main より古いときだけ(2026-12-07 第5部。main 以外のブランチでは出さない)
+    if behind:
+        lines.append(f"- {behind}")
     return "\n".join(lines) + "\n"

@@ -30,6 +30,34 @@ def _git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, timeout=GIT_TIMEOUT_S, env=env, check=False)
 
 
+def main_behind(repo=None):
+    """手元が main を開いていて、origin/main(最後に取り込んだ位置)より古いときの、古いコミットの数。それ以外(main 以外のブランチ・
+    origin/main が無い・git が無い・数えられない)は None。通信しない(2026-12-07 第5部)。"""
+    import subprocess as sp
+    repo = repo or repo_dir()
+    try:
+        b = _git(repo, "rev-parse", "--abbrev-ref", "HEAD")
+        if b.returncode != 0 or b.stdout.decode("utf-8", "replace").strip() != "main":
+            return None
+        n = _git(repo, "rev-list", "--count", "HEAD..origin/main")
+        if n.returncode != 0:
+            return None
+        k = int(n.stdout.decode("utf-8", "replace").strip() or 0)
+    except (OSError, sp.SubprocessError, ValueError):
+        return None
+    return k if k > 0 else None
+
+
+def behind_line(repo=None):
+    """main が origin/main より古いときの 1 行(config.yaml の concierge.status.behind_main)。古くなければ None。"""
+    from .common import config
+    n = main_behind(repo)
+    if not n:
+        return None
+    text = ((config().get("concierge") or {}).get("status") or {}).get("behind_main") or "手元のビヨリコンシェルは、GitHub の main より {n} つ古い状態です。git pull で新しくできます。"
+    return text.format(n=n)
+
+
 def repo_dir():
     """取り込みに使う git の作業フォルダ。既定はこのコードのリポジトリ。BIYORI_CONCIERGE_REPO はテスト用。"""
     return Path(os.environ.get("BIYORI_CONCIERGE_REPO") or ROOT)
@@ -52,6 +80,10 @@ def sync(base, now, repo=None):
     try:
         f = _git(repo, "fetch", "--quiet", "origin", "data")
         res["fetched"] = f.returncode == 0
+        try:                                                              # main の位置も取り込む(2026-12-07 第5部。失敗しても止めない)
+            res["main_fetched"] = _git(repo, "fetch", "--quiet", "origin", "main").returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            res["main_fetched"] = False
         if f.returncode != 0:
             res["message"] = "棚を取り込めませんでした(git fetch origin data が失敗。オフラインかもしれません)。"
         m = _git(repo, "show", f"{REF}:manifest.json")

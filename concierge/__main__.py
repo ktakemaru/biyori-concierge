@@ -89,6 +89,9 @@ def main(argv=None):
         from . import shelf
         r = shelf.sync(base, parse_now(None))
         print(r["message"])
+        behind = shelf.behind_line()                 # 手元の main が origin/main より古いときだけ(2026-12-07 第5部)
+        if behind:
+            print(behind)
         return 0
     if a.cmd == "status":
         from . import status
