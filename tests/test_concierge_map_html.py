@@ -1,5 +1,6 @@
 """動かせる答えの地図(2026-12-07 夜の自動運転 第8部。docs/answer-map.md「動かせる地図」)。通信しない。
 見本は test_concierge_nature の棚(shelf_hl。星 16 地点・山 12 座)とイキモノビヨリの見本(plan)。"""
+import copy
 import json
 import math
 import re
@@ -36,6 +37,12 @@ class Base(unittest.TestCase):
 
     def stars(self):
         return json.loads((self.shelf / "hoshibiyori" / "stars.json").read_text(encoding="utf-8"))
+
+    def cloud_on(self):
+        """雲を出す設定(concierge.map.html.show_cloud = true。既定は false。2026-12-08)。"""
+        c = copy.deepcopy(config())
+        c["concierge"]["map"]["html"]["show_cloud"] = True
+        return c
 
     def put_cloud(self, fn):
         p = self.shelf / "hoshibiyori" / "stars.json"
@@ -140,10 +147,24 @@ class Slots(Base):
 class Cloud(Base):
     def test_no_cloud_all_no_cloud(self):
         self.assertNotIn("cloud_all", json.dumps(self.stars()))
-        html, info = self.render()
+        html, info = self.render(c=self.cloud_on())
         self.assertFalse(info["cloud"])
         self.assertNotIn('class="cl"', html)
         self.assertIn("雲の値が棚に無いため、雲は出していません。", html)
+
+    def test_cloud_is_off_by_default(self):
+        """既定では、棚に cloud_all があっても雲を出さない(利用者の決定 2026-12-08)。雲の凡例の中身も「棚に無い」の文も出さない。"""
+        ids = sorted(s["site_id"] for s in self.stars()["site_index"])
+        self.put_cloud(lambda r: {sid: 80.0 for sid in ids})
+        html, info = self.render()
+        self.assertFalse(info["cloud"])
+        self.assertNotIn('class="cl"', html)
+        self.assertNotIn('fill="url(#hx)"', html)
+        self.assertNotIn("雲の値が棚に無いため、雲は出していません。", html)
+        self.assertNotIn("星と雲 = ホシビヨリ", html)
+        self.assertIn("星 = ホシビヨリ", html)
+        self.assertIn("位置は目安です。", html)
+        self.assertNotIn("位置と雲は目安です。", html)
 
     def test_cells_and_three_levels(self):
         st = self.stars()
@@ -173,8 +194,10 @@ class Cloud(Base):
             got[c[4]] += 1
         self.assertEqual(got, want)
         self.assertGreater(got[None], 0)
-        html, info = self.render()
+        html, info = self.render(c=self.cloud_on())
         self.assertTrue(info["cloud"])
+        self.assertIn("星と雲 = ホシビヨリ", html)
+        self.assertIn("位置と雲は目安です。", html)
         self.assertEqual(html.count('fill="url(#hx)"'), got[None] * sum(1 for k in info["slots"] if k.endswith(":night")
                                                                         if any(r["night_date"] == k[:10] for r in st["requested_nights"])))
         self.assertIn('fill-opacity="0.34"', html)
