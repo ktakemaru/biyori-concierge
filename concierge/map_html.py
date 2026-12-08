@@ -328,7 +328,7 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     ps = [p for p in ps if FX0 <= p["x"] <= FX1 and FY0 <= p["y"] <= FY1]
     counts = {t: sum(1 for p in ps if p["tier"] <= t) for t in (1, 2, 3, 4)}
     svg = [f'<svg id="bm" viewBox="0 0 {W} {H_MAP}" width="100%" role="img" style="touch-action:manipulation;display:block" font-family="sans-serif">',
-           '<title>答えの地図</title>',
+           f'<title>{M.NAME}</title>',
            f'<defs><clipPath id="fc"><rect x="{FX0}" y="{FY0}" width="{FX1 - FX0}" height="{_f(FY1 - FY0)}" rx="8"/></clipPath>'
            f'<pattern id="hx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
            f'<line x1="0" y1="0" x2="0" y2="6" stroke="{HATCH}" stroke-opacity="0.45" stroke-width="0.9"/></pattern></defs>',
@@ -517,7 +517,7 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
           "try{const H=new URLSearchParams(location.hash.slice(1));if(H.get('t')){tier=Math.min(4,Math.max(1,+H.get('t')||D.start));document.getElementById('lv').value=tier;}"
           "if(H.get('s')){const r=[...document.querySelectorAll('input[name=\"sl\"]')].find(x=>x.value===H.get('s'));if(r){r.checked=true;slot=r.value;}}}catch(e){}"
           "show();")
-    title = f"答えの地図({brief.get('question') or ''})"
+    title = f"{M.NAME}({brief.get('question') or ''})"
     parts = ["<!DOCTYPE html>", '<html lang="ja"><head><meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width,initial-scale=1">',
              f"<title>{hesc(title)}</title><style>{css}</style></head><body>",

@@ -1,4 +1,4 @@
-"""答えの地図(2026-12-07。docs/answer-map.md): 資料と、答えですすめた事実の id から、1 つで完結した SVG を作る。
+"""答えの地図「週末レーダー」(2026-12-07。呼び名は 2026-12-08 の利用者の決定。docs/answer-map.md): 資料と、答えですすめた事実の id から、1 つで完結した SVG を作る。
 置くのは、すすめた場所だけ(座標は資料にある値だけ。AI が場所を足さない)。背景は Natural Earth の陸地(concierge/data/map/land.json)。
 県境・湖は描かない。見た目(位置の計算・色・マーク)は利用者の見本のとおり(docs/answer-map.md「見た目」)。通信しない。
 答えの文(verify の出力)は変えない。"""
@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 
 from .common import config
 
+NAME = "週末レーダー"   # 地図の呼び名(利用者の決定 2026-12-08。ヤマビヨリの地図は「登山レーダー」、ホシビヨリの地図は「星空レーダー」)
 HERE = Path(__file__).resolve().parent / "data" / "map"
 W = 680
 FX0, FX1, FY0, FY1 = 60, 640, 40, 646          # 枠(角の丸み 8)

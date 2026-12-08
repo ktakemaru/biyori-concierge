@@ -72,7 +72,7 @@
    - **`verify` に合格したら、もう一度確かめるためのコマンドを足さない**(`verify` をやり直す・ファイルに書き出して読み直す・見比べる、をしない)。その標準出力をそのまま送る。
 
    - **Claude Code では Stop フックが確かめます**(`docs/stop-hook.md`): `brief` を使った回に、`verify` を通していない・`verify` の文と違う文で終えようとすると止まり、次の手順が返ります。従って `verify` の出力だけを送り直します。
-   - **答えを Artifact・HTML にしてと頼まれたら**、`python -X utf8 -m concierge map --brief <資料の id> --html` で作った動かせる地図(1 つで完結した HTML。`--html` なしは SVG)を入れてよい(すすめた場所だけ。答えの文は `verify` の出力のまま。`docs/answer-map.md`)。
+   - **答えを Artifact・HTML にしてと頼まれたら**、`python -X utf8 -m concierge map --brief <資料の id> --html` で作った動かせる地図(1 つで完結した HTML。`--html` なしは SVG)を入れてよい(すすめた場所だけ。答えの文は `verify` の出力のまま。`docs/answer-map.md`)。地図の見出しは「週末レーダー」とし、「予報からすすめた場所の地図です」と 1 行添える。
    - **フックのない環境(Codex など)では、この手順で守ります**: `verify` を通さずに送らない。送る前に、送る文が `verify` の標準出力と一字一句同じかを自分で確かめる(コマンドは足さず、書く文を見て確かめる)。
 
 ## 3. 守ること(開発指示書 2 章「引き継ぐ決まり」)

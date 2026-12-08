@@ -203,6 +203,16 @@ class Winter(Base):
         self.assertIn("試験の注意の文。", next(m["i"] for m in marks(html2) if m["n"] == partial))
 
 
+class Name(Base):
+    """地図の呼び名は「週末レーダー」(利用者の決定 2026-12-08)。動かせる地図の図とページの <title> に入る。"""
+
+    def test_name_is_in_titles(self):
+        self.assertEqual(MP.NAME, "週末レーダー")
+        html, _ = self.render()
+        self.assertIn("<title>週末レーダー</title>", html)
+        self.assertIn("<title>週末レーダー(", html)
+
+
 class StaticSvgUnchanged(Base):
     def test_svg_has_no_cities_and_no_html(self):
         svg, _ = MP.render(self.doc, self.ids, MP.load_land())
