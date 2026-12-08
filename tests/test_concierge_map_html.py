@@ -211,6 +211,27 @@ class Name(Base):
         html, _ = self.render()
         self.assertIn("<title>週末レーダー</title>", html)
         self.assertIn("<title>週末レーダー(", html)
+class EdgeMarks(Base):
+    """おすすめのマークを離す計算は、この図(幅 380)の枠で収める(2026-12-08。前は幅 680 の図の枠 x 72〜628・y 52〜634 で直していた)。"""
+
+    def test_west_edge_pick_stays_at_its_place(self):
+        f = next(x for x in self.doc["facts"] if x["mountain_id"] == "m008" or "木曽駒" in (x.get("name") or ""))
+        html, _ = MH.render_html(self.doc, [f["id"]], shelf_dir=self.shelf, cards=[])
+        want_x, want_y = MH.Frame([], 0.1).xy(f["lat"], f["lon"])
+        self.assertLess(want_x, 72)                                   # 前の計算なら 72 へ動いていた位置
+        m = re.search(r'<g class="mk"[^>]*data-tier="1"[^>]*transform="translate\(([-\d.]+),([-\d.]+)\)"', html)
+        self.assertIsNotNone(m)
+        self.assertAlmostEqual(float(m.group(1)), want_x, delta=0.06)
+        self.assertAlmostEqual(float(m.group(2)), want_y, delta=0.06)
+
+    def test_spread_bounds(self):
+        self.assertEqual(MP.spread([[53.8, 200.0]], [[300.0, 300.0]], 20), [[72, 200.0]])                           # 渡さなければ今までどおり(幅 680 の図の枠)
+        b = (MH.FX0 + 10, MH.FX1 - 10, MH.FY0 + 10, MH.FY1 - 10)
+        self.assertEqual(MP.spread([[53.8, 200.0]], [[300.0, 300.0]], 20, bounds=b), [[53.8, 200.0]])
+        self.assertEqual(MP.spread([[300.0, 23.5]], [[300.0, 300.0]], 20, bounds=b), [[300.0, 23.5]])
+        out = MP.spread([[365.0, 405.0], [366.0, 405.0]], [], 20, bounds=b)                                         # 東・南の端: 枠の中に収まる
+        for x, y in out:
+            self.assertTrue(b[0] <= x <= b[1] and b[2] <= y <= b[3], (x, y))
 
 
 class StaticSvgUnchanged(Base):

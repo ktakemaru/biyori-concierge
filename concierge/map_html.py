@@ -318,7 +318,8 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     slots = slot_keys(brief)
     ox, oy = fr.xy(org["lat"], org["lon"])
     pos1 = [list(fr.xy(p["lat"], p["lon"])) for p in ps if p["tier"] == 1]
-    M.spread(pos1, [[ox, oy]], 20)
+    r1 = R_TIER[1]                                                  # この図(幅 380)の枠に収める(2026-12-08。map.spread の既定は幅 680 の図の枠)
+    M.spread(pos1, [[ox, oy]], 20, bounds=(FX0 + r1, FX1 - r1, FY0 + r1, FY1 - r1))
     k1 = 0
     for p in ps:
         p["x"], p["y"] = fr.xy(p["lat"], p["lon"])
