@@ -150,6 +150,9 @@ concierge:
     pad_deg: 0.15
     # 動かせる地図(map --html。2026-12-07 夜 第8部。docs/answer-map.md「動かせる地図」)。どれも仮置き(2026-12-07 夜の自動運転)
     html:
+      # 夜の雲を地図に出すか。利用者の決定(2026-12-08): 出さない(昼に雲が無く、夜だけ雲が出るのは違和感があるため)。
+      # 昼も同じ形で出せるようになったら true にする。true でも、棚に cloud_all が無ければ出ない。
+      show_cloud: false
       # 夜の雲の「多い」の境目(%)。「少ない」の境目は棚の thresholds.cloud_obstruction_threshold_pct(ホシビヨリの 30)を読む
       cloud_many_pct: 60
       # 出発地からの輪(km。見本の 100・200)

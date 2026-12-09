@@ -183,7 +183,7 @@ def main(argv=None):
                 sys.stdout.write(html)
             if info["no_coord"]:
                 print(f"地図に出せない場所(座標が無い): {'・'.join(info['no_coord'])}", file=sys.stderr)
-            if not info["cloud"]:
+            if MH._hc()["show_cloud"] and not info["cloud"]:      # 雲を出さない設定(既定。2026-12-08)のときは言わない
                 print("雲の値(cloud_all)が棚に無いため、雲は出していません", file=sys.stderr)
             return 0
         svg, info = MP.render(b, ids, MP.load_land())

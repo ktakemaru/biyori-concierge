@@ -1,4 +1,4 @@
-"""答えの地図(2026-12-07。docs/answer-map.md): 資料と、答えですすめた事実の id から、1 つで完結した SVG を作る。
+"""答えの地図「週末レーダー」(2026-12-07。呼び名は 2026-12-08 の利用者の決定。docs/answer-map.md): 資料と、答えですすめた事実の id から、1 つで完結した SVG を作る。
 置くのは、すすめた場所だけ(座標は資料にある値だけ。AI が場所を足さない)。背景は Natural Earth の陸地(concierge/data/map/land.json)。
 県境・湖は描かない。見た目(位置の計算・色・マーク)は利用者の見本のとおり(docs/answer-map.md「見た目」)。通信しない。
 答えの文(verify の出力)は変えない。"""
@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 
 from .common import config
 
+NAME = "週末レーダー"   # 地図の呼び名(利用者の決定 2026-12-08。ヤマビヨリの地図は「登山レーダー」、ホシビヨリの地図は「星空レーダー」)
 HERE = Path(__file__).resolve().parent / "data" / "map"
 W = 680
 FX0, FX1, FY0, FY1 = 60, 640, 40, 646          # 枠(角の丸み 8)
@@ -181,10 +182,13 @@ def pairs(brief, ids):
     return out
 
 
-def spread(pts, fixed, min_px, rounds=80):
+def spread(pts, fixed, min_px, rounds=80, bounds=None):
     """マークの中心が min_px より近い組を、互いに離す向きにずらす(決まった順で何回か。同じ入力なら同じ結果)。枠の中に収める。
-    pts: [[x, y] …](動かす)、fixed: [[x, y] …](出発地など、動かさない)。"""
-    lo_x, hi_x, lo_y, hi_y = FX0 + MARK_R, FX1 - MARK_R, FY0 + MARK_R, FY1 - MARK_R
+    pts: [[x, y] …](動かす)、fixed: [[x, y] …](出発地など、動かさない)。
+    bounds: 収める枠 (x の小さい端, x の大きい端, y の小さい端, y の大きい端)。渡さなければ、動かない図(幅 680)の枠(今までどおり)。
+    動かせる地図(幅 380。map_html.py)は、自分の枠を渡す(2026-12-08。渡さないと、幅 380 の図の西・北の端に近いマークが内側へずれ、
+    東・南の端では枠の外へ出ても直らなかった)。"""
+    lo_x, hi_x, lo_y, hi_y = bounds if bounds is not None else (FX0 + MARK_R, FX1 - MARK_R, FY0 + MARK_R, FY1 - MARK_R)
     for _ in range(rounds):
         moved = False
         allp = [(p, True) for p in pts] + [(p, False) for p in fixed]

@@ -5,6 +5,7 @@ python -X utf8 -m concierge map --brief <id> --html [--out <ファイル>] → 1
 - 表示する場所の 4 段階: 1 すすめた場所 / 2 資料にあるほかの候補 / 3 行ける山を全部(棚。足切り以上・距離の範囲)/ 4 星の主な地点を全部(棚の requested_nights[].sites の主な地点で条件を通ったもの)。
 - 時間帯の切り替え: 全部・日ごとの昼と夜。山と生きものは昼、星は夜。
 - 夜の雲: 棚の requested_nights[].cloud_all(ホシビヨリ 2026-12-07 の新しい欄)を 0.25 度のマスで平均して 3 段階。無ければ雲を出さない。
+  既定では出さない(config.yaml の concierge.map.html.show_cloud。利用者の決定 2026-12-08: 昼に雲が無く夜だけ雲が出るのは違和感がある)。
 - 冬の通行止め(第1部のカード): closed の地点はどの段階にも出さない。partial・unknown は押したときの文に注意を入れる。
 動かない SVG(concierge/map.py の render)は変えない。"""
 import json
@@ -38,7 +39,7 @@ def _hc(c=None):
     """地図(HTML)の設定(config.yaml の concierge.map.html。仮置き)。"""
     mc = (((c or config()).get("concierge") or {}).get("map") or {}).get("html") or {}
     return {"cloud_many_pct": mc.get("cloud_many_pct", 60), "rings_km": mc.get("rings_km", [100, 200]), "start_tier": mc.get("start_tier", 3),
-            "pad_deg": mc.get("pad_deg", 0.1)}
+            "pad_deg": mc.get("pad_deg", 0.1), "show_cloud": bool(mc.get("show_cloud", False))}
 
 
 class Frame:
@@ -318,7 +319,8 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     slots = slot_keys(brief)
     ox, oy = fr.xy(org["lat"], org["lon"])
     pos1 = [list(fr.xy(p["lat"], p["lon"])) for p in ps if p["tier"] == 1]
-    M.spread(pos1, [[ox, oy]], 20)
+    r1 = R_TIER[1]                                                  # この図(幅 380)の枠に収める(2026-12-08。map.spread の既定は幅 680 の図の枠)
+    M.spread(pos1, [[ox, oy]], 20, bounds=(FX0 + r1, FX1 - r1, FY0 + r1, FY1 - r1))
     k1 = 0
     for p in ps:
         p["x"], p["y"] = fr.xy(p["lat"], p["lon"])
@@ -328,7 +330,7 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     ps = [p for p in ps if FX0 <= p["x"] <= FX1 and FY0 <= p["y"] <= FY1]
     counts = {t: sum(1 for p in ps if p["tier"] <= t) for t in (1, 2, 3, 4)}
     svg = [f'<svg id="bm" viewBox="0 0 {W} {H_MAP}" width="100%" role="img" style="touch-action:manipulation;display:block" font-family="sans-serif">',
-           '<title>答えの地図</title>',
+           f'<title>{M.NAME}</title>',
            f'<defs><clipPath id="fc"><rect x="{FX0}" y="{FY0}" width="{FX1 - FX0}" height="{_f(FY1 - FY0)}" rx="8"/></clipPath>'
            f'<pattern id="hx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
            f'<line x1="0" y1="0" x2="0" y2="6" stroke="{HATCH}" stroke-opacity="0.45" stroke-width="0.9"/></pattern></defs>',
@@ -340,7 +342,7 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
         svg.append(f'<path d="{land_d}" fill="{M.LAND}" stroke="{COAST}" stroke-width="0.7"/>')
     cloud_any, regimes = False, {}
     for key, _ in slots:
-        if not key.endswith(":night"):
+        if not hc["show_cloud"] or not key.endswith(":night"):
             continue
         cells, regime = cloud_cells(extra["stars"], extra["index"], key.split(":")[0], fr, hc["cloud_many_pct"])
         if cells is None:
@@ -483,7 +485,7 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
                     f'<span>{swatch(CLOUD, 0.34)} 半分ほど</span> <span>{swatch(CLOUD, 0.66)} 多い({hc["cloud_many_pct"]} % 以上) = 星は見えにくい</span> '
                     f'<span>{hatch} 分からない(地点の無いマス)</span>'
                     f'<br>色は夜のあいだの平均(0.25 度のマスごと)。星のマークは、晴れ間が 1 時間以上ある地点。<span id="rg"></span></div>')
-    no_cloud = '' if cloud_any else '<p id="ncl" class="sub" style="display:none">雲の値が棚に無いため、雲は出していません。</p>'
+    no_cloud = '' if (cloud_any or not hc["show_cloud"]) else '<p id="ncl" class="sub" style="display:none">雲の値が棚に無いため、雲は出していません。</p>'
     legend_marks = "".join(f'<span><svg width="18" height="18" viewBox="-13 -13 26 26" style="vertical-align:-4px">{M.MARKS[k]}</svg> {n}</span> '
                            for k, n in M.LEGEND)
     rims = (f'<span><svg width="18" height="18" viewBox="-14 -14 28 28" style="vertical-align:-4px">{M.MARKS["mountain"]}<circle r="13" fill="none" stroke="{RIM["注意"]}" stroke-width="2"/></svg> 注意</span> '
@@ -496,7 +498,7 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
     if star_t:
         times.append(f"星 {_dt(star_t)}")
     has_stars = any(p["kind"] == "stars" for p in ps)
-    attr = ("出典: 山 = ヤマビヨリ、星と雲 = ホシビヨリ(どちらも Open-Meteo の予報。Weather data by Open-Meteo.com(CC BY 4.0))、"
+    attr = ("出典: 山 = ヤマビヨリ、" + ("星と雲" if cloud_any else "星") + " = ホシビヨリ(どちらも Open-Meteo の予報。Weather data by Open-Meteo.com(CC BY 4.0))、"
             "花・紅葉・野鳥 = イキモノビヨリ、海岸線と都市 = Natural Earth。" + ("星の地点は © OpenStreetMap contributors(ODbL)。" if has_stars else ""))
     data = {"counts": [0, counts[1], counts[2], counts[3], counts[4]], "tiers": ["", tiers_txt[1], tiers_txt[2], tiers_txt[3], tiers_txt[4]],
             "empty": none_lines, "cloud": cloud_any, "regimes": {k: v for k, v in regimes.items()}, "start": hc["start_tier"]}
@@ -517,7 +519,7 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
           "try{const H=new URLSearchParams(location.hash.slice(1));if(H.get('t')){tier=Math.min(4,Math.max(1,+H.get('t')||D.start));document.getElementById('lv').value=tier;}"
           "if(H.get('s')){const r=[...document.querySelectorAll('input[name=\"sl\"]')].find(x=>x.value===H.get('s'));if(r){r.checked=true;slot=r.value;}}}catch(e){}"
           "show();")
-    title = f"答えの地図({brief.get('question') or ''})"
+    title = f"{M.NAME}({brief.get('question') or ''})"
     parts = ["<!DOCTYPE html>", '<html lang="ja"><head><meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width,initial-scale=1">',
              f"<title>{hesc(title)}</title><style>{css}</style></head><body>",
@@ -534,7 +536,7 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
              '太い線は、同じ日に合わせる山と星。大きいマーク(名前つき)は答えですすめた場所、小さいマークはほかの候補。山のマークの縁の色は危険信号。</p>',
              (f'<p class="sub" style="font-size:12px">地図に出せない場所: {hesc("・".join(extra["no_coord"]))}</p>' if extra["no_coord"] else ""),
              f'<p class="sub" style="font-size:12px">予報の時点: {hesc("・".join(times))}。{hesc(attr)}</p>',
-             '<p class="sub" style="font-size:12px">位置と雲は目安です。</p>',
+             '<p class="sub" style="font-size:12px">' + ("位置と雲は目安です。" if cloud_any else "位置は目安です。") + '</p>',
              f"<script>{js}</script>", "</body></html>"]
     return "\n".join(x for x in parts if x) + "\n"
 
