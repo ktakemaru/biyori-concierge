@@ -3,4 +3,4 @@
 collect/ のうち通信しない部品(collect.common の設定・スキーマの検査、collect.shelf のファイルの検査、collect.yamabiyori の定数)は使う。
 通信する部品(collect.runner・collect.meta_fetch・collect.run・collect.diag_probe)は import しない(テストで検査する)。"""
 
-__version__ = "0.1.0"          # 資料 biyori-brief/1 には入れていない
+__version__ = "0.2.0"          # 資料 biyori-brief/1 には入れていない
