@@ -1,6 +1,7 @@
 """段階 4: 生きもの(イキモノビヨリの資料)を足した資料・案・照合・控えの文。通信しない・子プロセスを呼ばない。
 見本: 棚 tests/fixtures/shelf_hl/(山 11/23・星 11/27 の実物を減らしたもの)、イキモノビヨリの資料 tests/fixtures/ikimono/briefs/
 (データ置き場の写しを指し、通信を禁じて --now 2026-11-28T09:00 で作ったもの)、花暦 tests/fixtures/ikimono/wildflower/。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import copy
 import json
 import re
@@ -332,6 +333,15 @@ class Markdown(unittest.TestCase):
                   "### 案に入った生きもの", "(生きものの出典。", "確かさ: 公式で確認(日付つき)"):
             self.assertIn(s, md)
         self.assertNotIn("score", json.dumps(doc["nature"], ensure_ascii=False).replace("_score", ""))
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

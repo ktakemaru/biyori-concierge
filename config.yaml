@@ -3,12 +3,18 @@
 schema: biyori-concierge-config/1
 
 origin:
-  # 出発地の既定(利用者の決定。指示書 2 章)。座標はイキモノビヨリ ikimonobiyori/data/catalog/policy.yaml の
-  # range_limit.origins の値(commit e095a61 で確認)。答える側(段階2)で使う。棚には入れない。
+  # 出発地の既定。本人の決定(2026-12-14): 出発地を言わなければ、ビヨリシリーズを通して東京駅(前は指示書 2 章の決定で横浜)。
+  # 座標はイキモノビヨリ ikimonobiyori/data/catalog/policy.yaml の range_limit.origins の東京の値(東京駅。ヤマビヨリ・ホシビヨリと同じ)。
+  # 名前はイキモノビヨリの出発地の名前(「東京」)にそろえる(同じ名前ならイキモノビヨリに --origin を渡さない)。答える側(段階2)で使う。棚には入れない。
   default:
-    name: 横浜
-    lat: 35.466
-    lon: 139.622
+    name: 東京
+    lat: 35.681
+    lon: 139.767
+  # 名前で選べる出発地(--origin 東京・--origin 横浜。12/7 の案。この 2 つだけ。ほかは足さない)。
+  # 座標の出典は既定と同じ(イキモノビヨリ policy.yaml の range_limit.origins。横浜は今までの既定の値のまま)。
+  named:
+    - {name: 東京, lat: 35.681, lon: 139.767}
+    - {name: 横浜, lat: 35.466, lon: 139.622}
   # 出発地からの直線距離の上限(km)。利用者の決定(指示書 2 章)。直線距離であって移動時間ではない。
   max_straight_line_km: 250
 

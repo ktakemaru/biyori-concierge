@@ -1,5 +1,6 @@
 """開いた質問のダイジェスト(2026-12-04。docs/brief-fields.md「ダイジェスト」・docs/answer-checks.md「ダイジェストの答え」)。通信しない。
 見本は test_concierge_nature の棚(shelf_hl)とイキモノビヨリの見本(plan-1130・tomorrow-1130)。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import copy
 import json
 import unittest
@@ -322,6 +323,15 @@ class MaxChars(unittest.TestCase):
         doc = build(self, "今週末、星を見たい", ["星空"], "plan-1130")
         self.assertNotIn("digest", doc)
         self.assertEqual(doc["limits"]["max_chars"], config()["answer"]["max_chars"])
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

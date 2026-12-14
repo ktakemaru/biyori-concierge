@@ -1,5 +1,6 @@
 """段階 3 の前の準備(docs/stage3-prep-instructions.md)3.1・3.3・3.4・3.5・3.7 の照合と控えの文。通信しない。
 見本の棚は 3 座しかないので、作り物の山の日(値は本物の予報ではない)でも確かめる(test_concierge_frames.synthetic)。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import unittest
 from unittest import mock
 
@@ -331,6 +332,15 @@ class NotePlaced(Base):
         call = {"name": "Bash", "input": {"command": f"python -X utf8 -m concierge verify d.txt --brief {doc['id']}"}, "result": ""}
         self.assertTrue(SH.matches(r["text"], SH.accepted_texts({"calls": [call]}, base)))
         self.assertFalse(SH.matches(r["text"].replace(note["text"], ""), SH.accepted_texts({"calls": [call]}, base)))
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

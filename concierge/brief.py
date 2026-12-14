@@ -11,6 +11,7 @@
 import hashlib
 import json
 import math
+import re
 import sys
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -139,6 +140,9 @@ def resolve_origin(spec, c):
     o = c["origin"]["default"]
     if not spec or spec == o["name"]:
         return {"name": o["name"], "lat": o["lat"], "lon": o["lon"], "source": "config"}, None
+    n = next((x for x in c["origin"].get("named") or [] if x["name"] == re.sub(r"駅$", "", spec.strip())), None)   # 名前で選べる出発地(東京・横浜。「東京駅」も東京)
+    if n:
+        return {"name": n["name"], "lat": n["lat"], "lon": n["lon"], "source": "config"}, None
     parts = [p.strip() for p in spec.replace("、", ",").split(",")]
     if len(parts) == 2:
         try:

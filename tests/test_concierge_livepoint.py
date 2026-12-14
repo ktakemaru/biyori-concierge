@@ -1,5 +1,6 @@
 """登録外の場所の取り直し(2026-12-04。concierge/livepoint.py・docs/brief-fields.md「登録外の場所」)。通信しない。
 ヤマビヨリの呼び出しは作り物(tests/fixtures/livepoint/report.json を --json-out の場所に写すだけ)。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import io
 import json
 import shutil
@@ -382,6 +383,15 @@ class Unchanged(unittest.TestCase):
         self.assertEqual(LP.parse_point("名前,95,139", c=c)[0], None)
         pt, _ = LP.parse_point("名前、35.5、139.5、1200.0", c=c)
         self.assertEqual((pt["lat"], pt["lon"], pt["elevation_m"]), (35.5, 139.5, 1200))
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

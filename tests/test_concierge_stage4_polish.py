@@ -1,6 +1,7 @@
 """段階 4 の仕上げの直し(2026-11-30 夜。指示書 biyori-concierge-stage4-polish)。通信しない・子プロセスを呼ばない。
 A 野鳥に「見頃」の見込みを使わない / B 山を使わない答えに山の決まった文を求めない / C 生きものの出典は答えで使った名所の発信元だけ /
 D 何日先の文・ECMWF だけの夜の文は案の外 / E 外した見込みの言い方を止める。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import copy
 import unittest
 
@@ -355,6 +356,15 @@ class StarOnlyAnswer(unittest.TestCase):
         self.assertTrue(r["ok"], r["errors"])
         for key in ("coverage", "attribution", "data_runs"):
             self.assertNotIn(L[key]["text"], r["final"], key)
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":
