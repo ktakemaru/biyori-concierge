@@ -1,5 +1,6 @@
 """段階 2 の仕上げ(第 1・2 部): 主役の枠と見送りの枠・同点の並びと順位・比べた結果・危険信号の注記・予報の範囲の外の日。通信しない。
 見本の棚は 3 座しかないので、見本の提案を写した作り物の山の日(値は本物の予報ではない)を足して確かめる。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import copy
 import unittest
 from pathlib import Path
@@ -278,6 +279,15 @@ class Lines(unittest.TestCase):
             r = V.check(F.draft(doc, compact=compact), doc)
             self.assertTrue(r["ok"], r["errors"])
             self.assertIn(g[0]["text"], r["final"])
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

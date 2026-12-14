@@ -1,6 +1,7 @@
 """プランの答えの並び(2026-12-01。指示書 biyori-night-20261201 第1部)。通信しない・子プロセスを呼ばない。
 P1 一日の流れの案は枠ごとに行を分ける(plan_line_packed) / P2 決まった文の行にほかの印の文を続けない(fixed_line_followed) /
 P3 生きものの出典の名前は、片方がもう片方を含むときは長いほうだけ。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import copy
 import unittest
 
@@ -190,6 +191,15 @@ class AttributionNamesMerged(unittest.TestCase):
     def test_brief_text_and_rebuild_agree(self):
         ids = [x["id"] for x in self.nd["facts"]] + [w["id"] for w in self.nd["flowers"]]
         self.assertEqual(NT.attribution(self.nd, ids), self.doc["lines"]["nature_attribution"]["text"])
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

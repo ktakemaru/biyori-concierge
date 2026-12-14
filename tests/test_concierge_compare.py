@@ -1,6 +1,7 @@
 """段階 2 の仕上げ(第 3 部): 足りないものの印の抜け道・比べる文(いちばん・最も)の照合。通信しない。
 見本の棚(2026-10-17・18 の 3 座)の比べた結果: 10/17 は横岳の風がいちばん弱く、八ヶ岳(赤岳)がいちばん近い。10/17 の 1 位は同点 2 座、
 10/18 の 1 位は谷川岳だけ。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import unittest
 
 from concierge_helpers import base_with_shelf, build, fact
@@ -176,6 +177,15 @@ class Scores(Base):
     def test_not_first_fails(self):
         y = self.y("谷川岳", "2026-10-17")
         self.ng(f"土曜は谷川岳の点数がいちばん高い見込みです。[{y}]", "comparison_mismatch")
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

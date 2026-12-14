@@ -48,3 +48,23 @@ def load_hook(**env):
 
 class Stopped(Exception):
     pass
+
+
+# 出発地が横浜だったころ(2026-12-14 より前)に作った例の前提を固定する(本人の決定 2026-12-14 で既定は東京 = 東京駅)。
+# 距離・近い順・「横浜から」の文・答えの見本(docs/answer-voice.md など)が横浜からの値なので、そのテストのファイルでは
+# config.local.yaml で出発地を横浜に上書きした形にする(期待値は変えない)。setUpModule / tearDownModule で使う。
+YOKOHAMA = {"name": "横浜", "lat": 35.466, "lon": 139.622}
+_pins = []
+
+
+def pin_origin_yokohama():
+    from unittest import mock
+    p = mock.patch("concierge.common._local_config", lambda: {"origin": {"default": dict(YOKOHAMA)}})
+    p.start()
+    _pins.append(p)
+
+
+def unpin_origin():
+    while _pins:
+        _pins.pop().stop()
+

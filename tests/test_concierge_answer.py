@@ -1,5 +1,6 @@
 """答える側の資料(brief)・照合(verify)・控えの文。段階 2 の受け入れ条件(開発指示書 8 章)を 1 つずつ。通信しない。
 見本の棚は tests/fixtures/shelf/(ヤマビヨリの記録済みの入力から今の collect/ で作ったもの。値は本物の今の予報ではない)。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import json
 import unittest
 from unittest import mock
@@ -423,6 +424,15 @@ class Rewrites(unittest.TestCase):
             self.assertFalse(V.check(F.draft(doc), doc)["ok"])
             r = V.check(F.draft(doc, compact=True), doc)
             self.assertTrue(r["ok"], r["errors"])
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

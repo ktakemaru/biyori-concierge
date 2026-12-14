@@ -1,6 +1,7 @@
 """答えの直し(2026-11-29。指示書 conversation-fixes-20261129 第 4 部): 予報の時点の 1 行と古さ・末尾のモデルの回・「全76座」・
 晴れ間が終わる理由・見どころの置き場所・点数が 1 位の山に触れる文・「今日」の境目(4 つのビヨリ共通の決まり 4)。通信しない。
 見本の棚は tests/fixtures/shelf/(山だけ)・shelf_hl/(山と星と見どころ)。作り物は作り物と書く。"""
+import helpers  # noqa: E402  出発地の前提(横浜)の固定
 import shutil
 from pathlib import Path
 import unittest
@@ -268,6 +269,15 @@ class Docs(unittest.TestCase):
             with self.subTest(w):
                 self.assertIn(w, sec)
         self.assertIn("docs/wait-notice.md`(4 つのビヨリ共通。決まり 1〜4 は 7 章)", (ROOT / "AGENTS.md").read_text(encoding="utf-8"))
+
+def setUpModule():
+    # このファイルの例は出発地が横浜だったころに作った(距離・近い順・「横浜から」の文)。前提の横浜を固定する(helpers.pin_origin_yokohama。2026-12-14)
+    helpers.pin_origin_yokohama()
+
+
+def tearDownModule():
+    helpers.unpin_origin()
+
 
 
 if __name__ == "__main__":

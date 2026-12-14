@@ -59,20 +59,20 @@ class Fetch(unittest.TestCase):
 
     def test_other_origin_is_passed(self):
         run = _Run()
-        org = {"name": "東京", "lat": 35.681, "lon": 139.767, "source": "config"}    # config.local.yaml で既定を東京にした形
+        org = {"name": "横浜", "lat": 35.466, "lon": 139.622, "source": "config"}    # 既定(東京)と違う出発地(2026-12-14 に既定を東京にしたので、例を東京から横浜にした)
         r = self.fetch(run, org=org)
-        self.assertEqual(run.calls[0][-6:], ["brief", Q, "--now", NOW, "--origin", "東京"])
+        self.assertEqual(run.calls[0][-6:], ["brief", Q, "--now", NOW, "--origin", "横浜"])
         self.assertEqual(len([a for a in run.calls if "brief" in a]), 1)
-        self.assertEqual(r["origin_call"], {"origin": "東京", "path": "argument", "reason": None})
+        self.assertEqual(r["origin_call"], {"origin": "横浜", "path": "argument", "reason": None})
 
     def test_old_version_falls_back(self):
-        run = _Run((2, "usage: ask ...\nask: error: unrecognized arguments: --origin 東京\n"), (0, ""))
-        r = self.fetch(run, org={"name": "東京", "lat": 35.681, "lon": 139.767, "source": "config"})
+        run = _Run((2, "usage: ask ...\nask: error: unrecognized arguments: --origin 横浜\n"), (0, ""))
+        r = self.fetch(run, org={"name": "横浜", "lat": 35.466, "lon": 139.622, "source": "config"})
         briefs = [a for a in run.calls if "brief" in a]
         self.assertEqual(len(briefs), 2)
         self.assertIn("--origin", briefs[0])
         self.assertNotIn("--origin", briefs[1])                                    # 質問の文のまま呼び直す
-        self.assertEqual(r["origin_call"], {"origin": "東京", "path": "question_only", "reason": "old_version"})
+        self.assertEqual(r["origin_call"], {"origin": "横浜", "path": "question_only", "reason": "old_version"})
         self.assertIsNotNone(r["brief"])
 
     def test_not_in_table_falls_back(self):
@@ -83,7 +83,7 @@ class Fetch(unittest.TestCase):
 
     def test_other_failures_still_fail(self):
         run = _Run((2, "質問の文がありません\n"))
-        r = self.fetch(run, org={"name": "東京", "lat": 35.681, "lon": 139.767, "source": "config"})
+        r = self.fetch(run, org={"name": "横浜", "lat": 35.466, "lon": 139.622, "source": "config"})
         self.assertEqual(len(run.calls), 1)                                        # 呼び直さない
         self.assertEqual((r["brief"], r["problem"]), (None, "exit_2"))
         self.assertEqual(r["origin_call"]["path"], "argument")
@@ -102,7 +102,7 @@ class Fetch(unittest.TestCase):
         self.assertEqual(r["origin_call"], {"origin": "35.68,139.77", "path": "question_only", "reason": "not_in_table"})
 
     def test_no_refresh_is_never_added(self):
-        for org in (None, {"name": "東京", "lat": 35.681, "lon": 139.767, "source": "config"}):
+        for org in (None, {"name": "横浜", "lat": 35.466, "lon": 139.622, "source": "config"}):
             run = _Run()
             self.fetch(run, org=org)
             self.assertNotIn("--no-refresh", run.calls[0])
@@ -130,6 +130,36 @@ class Recorded(unittest.TestCase):
         self.assertEqual(nd["origin_call"]["ikimono_origin"], "横浜")              # イキモノビヨリの資料は横浜のまま → 距離は座標のある候補だけ計算し直す
         nat2 = dict(nat, brief=None, problem="timeout")
         self.assertEqual(self._doc(nat2, "35.68,139.77")["nature"]["origin_call"]["reason"], "coords")
+
+
+class NewDefault(unittest.TestCase):
+    """本人の決定(2026-12-14): 出発地を言わなければ、ビヨリシリーズを通して東京駅。イキモノビヨリの既定は東京(東京駅)。
+    コンシェルの出発地(config.yaml の origin.default)も東京(2026-12-14)。違う出発地(横浜など)のときだけ --origin で渡す。"""
+
+    def setUp(self):
+        self.c = copy.deepcopy(config())
+
+    def test_config_value(self):
+        self.assertEqual(self.c["concierge"]["nature"]["ikimono_default_origin"], "東京")
+
+    def test_concierge_default_is_tokyo_station(self):
+        o = self.c["origin"]["default"]
+        self.assertEqual((o["name"], o["lat"], o["lon"]), ("東京", 35.681, 139.767))   # イキモノビヨリ・ヤマビヨリ・ホシビヨリと同じ東京駅
+        self.assertEqual(NT.origin_arg(B.resolve_origin(None, self.c)[0], self.c), (None, None))   # 既定どうしは同じ名前 → --origin を渡さない
+
+    def test_named_origins(self):
+        for spec, want in (("東京駅", ("東京", 35.681)), ("横浜", ("横浜", 35.466)), ("横浜駅", ("横浜", 35.466))):
+            o, unknown = B.resolve_origin(spec, self.c)
+            self.assertEqual(((o["name"], o["lat"]), unknown), (want, None), spec)
+        self.assertEqual(NT.origin_arg(B.resolve_origin("横浜", self.c)[0], self.c), ("横浜", None))
+
+    def test_tokyo_is_not_passed(self):
+        self.assertEqual(NT.origin_arg({"name": "東京", "lat": 35.681, "lon": 139.767}, self.c), (None, None))
+
+    def test_concierge_default_is_passed_when_it_differs(self):
+        org = B.resolve_origin(None, self.c)[0]
+        want = (None, None) if org["name"] == "東京" else (org["name"], None)
+        self.assertEqual(NT.origin_arg(org, self.c), want)
 
 
 if __name__ == "__main__":
