@@ -38,6 +38,9 @@ class Fetch(unittest.TestCase):
         root = tmpdir(self, "biyori-cio-")
         (root / "ikimonobiyori").mkdir()
         self.c["ikimonobiyori"] = {"path": str(root)}
+        # このクラスは渡し方の仕組みを確かめる(「東京」を既定と違う出発地の例にしている)。イキモノビヨリの既定は
+        # 2026-12-14 に東京(東京駅)になったので、作ったときの前提(既定 = 横浜)をここで固定する。新しい値は NewDefault で確かめる。
+        self.c["concierge"]["nature"]["ikimono_default_origin"] = "横浜"
         p = mock.patch.dict(os.environ, {"BIYORI_UNDER_TEST": "0"})       # テストの中でも fetch の本体を通す(run は作り物)
         p.start()
         self.addCleanup(p.stop)
@@ -130,6 +133,25 @@ class Recorded(unittest.TestCase):
         self.assertEqual(nd["origin_call"]["ikimono_origin"], "横浜")              # イキモノビヨリの資料は横浜のまま → 距離は座標のある候補だけ計算し直す
         nat2 = dict(nat, brief=None, problem="timeout")
         self.assertEqual(self._doc(nat2, "35.68,139.77")["nature"]["origin_call"]["reason"], "coords")
+
+
+class NewDefault(unittest.TestCase):
+    """本人の決定(2026-12-14): 出発地を言わなければ、ビヨリシリーズを通して東京駅。イキモノビヨリの既定は東京(東京駅)。
+    コンシェルの出発地(config.yaml の origin.default)が東京と違えば、その名前を --origin で渡す(今までと同じ資料になる)。"""
+
+    def setUp(self):
+        self.c = copy.deepcopy(config())
+
+    def test_config_value(self):
+        self.assertEqual(self.c["concierge"]["nature"]["ikimono_default_origin"], "東京")
+
+    def test_tokyo_is_not_passed(self):
+        self.assertEqual(NT.origin_arg({"name": "東京", "lat": 35.681, "lon": 139.767}, self.c), (None, None))
+
+    def test_concierge_default_is_passed_when_it_differs(self):
+        org = B.resolve_origin(None, self.c)[0]
+        want = (None, None) if org["name"] == "東京" else (org["name"], None)
+        self.assertEqual(NT.origin_arg(org, self.c), want)
 
 
 if __name__ == "__main__":
