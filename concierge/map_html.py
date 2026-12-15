@@ -3,7 +3,7 @@ python -X utf8 -m concierge map --brief <id> --html [--out <ファイル>] → 1
 
 置くのは、資料(briefs/<id>.json)と手元の棚の値だけ(AI が場所や数字を足さない)。
 - 表示する場所の 4 段階: 1 すすめた場所 / 2 資料にあるほかの候補 / 3 行ける山を全部(棚。足切り以上・距離の範囲)/ 4 星の主な地点を全部(棚の requested_nights[].sites の主な地点で条件を通ったもの)。
-- 時間帯の切り替え: 全部・日ごとの昼と夜。山と生きものは昼、星は夜。
+- 時間帯のボタン: 答えに入っている種類で決める(2026-12-16)。山・生きものだけ = 日ごと、星だけ = 夜ごと、どちらもある = 昼と夜。「全部」は無い。最初はおすすめの 1 位の時間帯。
 - 夜の雲: 棚の requested_nights[].cloud_all(ホシビヨリ 2026-12-07 の新しい欄)を 0.25 度のマスで平均して 3 段階。無ければ雲を出さない。
   既定では出さない(config.yaml の concierge.map.html.show_cloud。利用者の決定 2026-12-08: 昼に雲が無く夜だけ雲が出るのは違和感がある)。
 - 冬の通行止め(第1部のカード): closed の地点はどの段階にも出さない。partial・unknown は押したときの文に注意を入れる。
@@ -25,6 +25,7 @@ LON0, LAT0 = 137.2, 37.75                 # 見本の枠: 経度 137.2〜140.9�
 K0 = (FX1 - FX0) / (140.9 - 137.2)        # 経度 1 度の幅(枠の幅 ÷ 3.7 度)
 CELL = 0.25                               # 雲のマスの大きさ(度。ホシビヨリの ECMWF の格子と同じ切り方)
 R_TIER = {1: 10, 2: 6.5, 3: 5.5, 4: 5}    # マークの半径(付録A)
+TWO_ROWS_OVER = 7                         # ボタンがこれより多ければ 2 段に並べる(横に流さない。本人の決定 2026-12-15)
 HIT_R = 11                                # 小さいマークの当たりの丸(押しやすさ)
 COAST = "#8F8C7E"
 CLOUD = "#7C8FB0"
@@ -87,13 +88,41 @@ def _wd(ds):
     return WD[date.fromisoformat(ds).weekday()]
 
 
-def slot_keys(brief):
-    """対象の日 → 時間帯の切り替え [(key, ボタンの名前)]。日ごとに昼と夜。"""
+def kinds_in(brief, ids=None):
+    """答えに入っている種類 → {"mountain", "stars", "nature"} の一部(2026-12-16)。資料の中身だけで決める(質問の文は読み直さない)。
+    星・生きもの = 資料にその部分がある(聞かれたときだけ入る)。山 = 山の興味の語か名指しの山があるとき、または星も生きものも無いとき
+    (星だけ・生きものだけの質問の資料にも、組み合わせ用の山の事実は入っている)。答えですすめた場所(ids)の種類は、いつも入れる(見えなくしない)。"""
+    f = brief.get("filters") or {}
+    out = {k for k in ("stars", "nature") if brief.get(k)}
+    if f.get("interest_resolved") or f.get("mountains") or not out:
+        out.add("mountain")
+    return out | {{"Y": "mountain", "S": "stars", "E": "nature"}[i[0]] for i in ids or [] if i[:1] in ("Y", "S", "E")}
+
+
+def slot_keys(brief, ids=None):
+    """対象の日 → 時間帯のボタン [(key, ボタンの名前)]。昼(山・生きもの)だけの答えは日ごと「土曜」、星だけは夜ごと「土曜の夜」、
+    どちらもある答えは「土曜の昼」「土曜の夜」。同じ曜日が 2 回ある長い期間は「19日(土)」の形(2026-12-16)。"""
+    kinds = kinds_in(brief, ids)
+    day, night = bool(kinds & {"mountain", "nature"}), "stars" in kinds
+    days = [(d["date"], d.get("weekday") or _wd(d["date"])) for d in (brief.get("when") or {}).get("days") or []]
+    twice = len({w for _, w in days}) < len(days)
     out = []
-    for d in (brief.get("when") or {}).get("days") or []:
-        w = d.get("weekday") or _wd(d["date"])
-        out += [(f"{d['date']}:day", f"{w}曜の昼"), (f"{d['date']}:night", f"{w}曜の夜")]
+    for ds, w in days:
+        name = f"{date.fromisoformat(ds).day}日({w})" if twice else f"{w}曜"
+        if day:
+            out.append((f"{ds}:day", name + ("の昼" if night else "")))
+        if night:
+            out.append((f"{ds}:night", name + "の夜"))
     return out
+
+
+def first_slot(slots, ps, ids):
+    """最初に開くボタン: おすすめの 1 位(ids の先頭から見て、地図に置けた最初の場所)がある時間帯。無ければ最初のボタン。"""
+    for i in ids or []:
+        for p in ps:
+            if i in p["by_id"]:
+                return next((k for k, _ in slots if k in p["by_id"][i]), slots[0][0])
+    return slots[0][0] if slots else ""
 
 
 def load_cities(path=None):
@@ -159,9 +188,10 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
         p = places.get(key)
         if p is None:
             p = places[key] = {"key": key, "tier": tier, "kind": kind, "name": name, "base": base or name, "lat": float(lat), "lon": float(lon),
-                               "slots": {}, "hz": {}, "notes": [], "ids": []}
+                               "slots": {}, "hz": {}, "notes": [], "ids": [], "by_id": {}, "st": {}}
         elif tier < p["tier"]:
             p["tier"] = tier
+        p["st"][slot] = min(tier, p["st"].get(slot, tier))           # その時間帯での段階(土曜にすすめた山が、日曜はただの候補、のことがある)
         if slot and slot not in p["slots"]:
             p["slots"][slot] = text
             if hz:
@@ -170,6 +200,8 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
             p["notes"].append(note)
         if fid and fid not in p["ids"]:
             p["ids"].append(fid)
+        if fid:
+            p["by_id"].setdefault(fid, []).append(slot)
         return True
 
     no_coord = []
@@ -237,7 +269,7 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
     out = sorted(places.values(), key=lambda p: (p["tier"], p["kind"], p["name"]))
     for p in out:
         if p["kind"] in ("mountain", "stars"):
-            ds = sorted({s.split(":")[0] for s in p["slots"]})
+            ds = sorted({s.split(":")[0] for s in p["slots"] if p["tier"] > 1 or p["st"][s] == 1})      # すすめた場所の名前には、すすめた日だけ
             ws = "".join(_wd(x) for x in ds)
             p["label"] = p["base"] + (f"({ws}{'の夜' if p['kind'] == 'stars' else ''})" if ws else "")
         else:
@@ -295,10 +327,12 @@ def cloud_cells(stars, index, night, fr, many_pct):
 
 # ---- HTML ----
 
-def _mark_svg(kind, r, rim=None):
+def _mark_svg(kind, r, rims=None):
+    """rims: {時間帯の key: 危険信号の段階}。縁は時間帯ごとに描き、選んだ時間帯のものだけを出す(2026-12-16)。"""
     s = r / 12.0
     inner = M.MARKS[kind]
-    rim_svg = f'<circle r="{12 + 1.2 / s:.1f}" fill="none" stroke="{RIM[rim]}" stroke-width="{2 / s:.2f}"/>' if rim else ""
+    rim_svg = "".join(f'<circle class="rm" data-slot="{k}" r="{12 + 1.2 / s:.1f}" fill="none" stroke="{RIM[v]}" stroke-width="{2 / s:.2f}"/>'
+                      for k, v in sorted((rims or {}).items()))
     return f'<g transform="scale({s:.3f})">{inner}{rim_svg}</g>'
 
 
@@ -309,6 +343,9 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     land = M.load_land() if land is None else land
     cities = load_cities() if cities is None else cities
     ps, extra = collect(brief, ids, shelf_dir, c, cards)
+    slots = slot_keys(brief, ids)
+    keys = {k for k, _ in slots}
+    ps = [p for p in ps if keys & set(p["slots"])]                  # 出すボタンの無い種類(星だけの答えの山など)は置かない
     org = brief["origin"]
     max_km = (brief.get("limits") or {}).get("max_straight_line_km") or 250
     fr = Frame([(p["lat"], p["lon"]) for p in ps if p["tier"] <= 2] + [(org["lat"], org["lon"])], hc["pad_deg"])
@@ -317,7 +354,6 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
         bx = land["bbox"]
         if not (bx[0] <= lon_a and lon_b <= bx[2] and bx[1] <= lat_a and lat_b <= bx[3]):
             land = None
-    slots = slot_keys(brief)
     ox, oy = fr.xy(org["lat"], org["lon"])
     pos1 = [list(fr.xy(p["lat"], p["lon"])) for p in ps if p["tier"] == 1]
     r1 = R_TIER[1]                                                  # この図(幅 380)の枠に収める(2026-12-08。map.spread の既定は幅 680 の図の枠)
@@ -382,7 +418,7 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     for y_, s_ in M.pairs(brief, ids or []):
         a, b = by_id.get(y_), by_id.get(s_)
         if a and b and a is not b:
-            sl = " ".join(sorted(set(a["slots"]) | set(b["slots"])))
+            sl = " ".join(sorted(set(_picked(a)) | set(_picked(b))))
             svg.append(f'<line class="pr" data-slots="{sl}" x1="{_f(a["x"])}" y1="{_f(a["y"])}" x2="{_f(b["x"])}" y2="{_f(b["y"])}" stroke="{M.INK}" stroke-width="1.5"/>')
     svg.append('<g id="g1">' + "".join(_mark_g(p) for p in ps if p["tier"] == 1) + "</g>")
     svg.append(f'<g transform="translate({_f(ox)},{_f(oy)})">{M.MARKS["origin"]}</g>')
@@ -391,14 +427,15 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     lab_pos = _labels(lab_marks, [b for i, b in enumerate(boxes) if ps[i]["tier"] == 1] + [(ox - 7, oy - 7, ox + 7, oy + 7)])
     t1 = [p for p in ps if p["tier"] == 1]
     for i, (m, (x, y, anc)) in enumerate(zip(lab_marks, lab_pos)):
-        sl = " ".join(sorted(t1[i]["slots"])) if i < len(t1) else "*"
+        sl = " ".join(_picked(t1[i])) if i < len(t1) else "*"
         svg.append(f'<text class="lb" data-slots="{sl}" x="{_f(x)}" y="{_f(y)}" text-anchor="{anc}">{hesc(m["label"])}</text>')
     svg.append("</g>")
     svg.append(f'<rect x="{FX0}" y="{FY0}" width="{FX1 - FX0}" height="{_f(FY1 - FY0)}" rx="8" fill="none" stroke="{M.INK}" stroke-width="1"/>')
     svg.append("</svg>")
-    none_lines = _empty_lines(slots, ps, extra)
-    html = _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps)
-    info = {"counts": counts, "slots": [k for k, _ in slots], "cloud": cloud_any, "expanded": fr.expanded,
+    none_lines = _empty_lines(slots, ps, extra, kinds_in(brief, ids))
+    html = _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps, first_slot(slots, ps, ids))
+    info = {"counts": counts, "slots": [k for k, _ in slots], "names": [n for _, n in slots], "first": first_slot(slots, ps, ids),
+            "starred": _starred(slots, ps), "empty": none_lines, "cloud": cloud_any, "expanded": fr.expanded,
             "marks": [{"tier": p["tier"], "kind": p["kind"], "name": p["name"], "slots": sorted(p["slots"])} for p in ps],
             "no_coord": extra["no_coord"]}
     return html, info
@@ -434,47 +471,74 @@ def _labels(marks, boxes):
     return out
 
 
+def _picked(p):
+    """すすめた時間帯(段階 1)の key。"""
+    return sorted(k for k, t in p["st"].items() if t == 1)
+
+
 def _mark_g(p):
+    """マーク 1 つ。すすめた場所(段階 1)は、すすめた時間帯では大きく、ほかの時間帯ではその時間帯の段階の小さいマークで出す(data-pick・data-low)。"""
     r = R_TIER[p["tier"]]
     slots = sorted(p["slots"])
-    rim = None
     info = "・".join(p["slots"][s] for s in slots)
-    if p["kind"] == "mountain":
-        lv = [p["hz"].get(s) for s in slots if p["hz"].get(s)]
-        rim = max(lv, key=lambda v: {"注意": 1, "警戒": 2, "危険": 3}[v]) if lv else None
     if p["notes"]:
         info += "。" + " ".join(p["notes"])
     hit = f'<circle r="{HIT_R}" fill="#FFFFFF" fill-opacity="0"/>' if r < HIT_R else ""
     rims = " ".join(f'{s}={p["hz"][s]}' for s in slots if p["hz"].get(s))
-    return (f'<g class="mk" data-kind="{p["kind"]}" data-tier="{p["tier"]}" data-slots="{" ".join(slots)}" data-n="{hesc(p["name"])}" data-i="{hesc(info)}" data-rim="{hesc(rims)}" '
-            f'transform="translate({_f(p["x"])},{_f(p["y"])})">{hit}{_mark_svg(p["kind"], r, rim)}</g>')
+    rest = [t for t in p["st"].values() if t > 1]
+    rz = p["hz"] if p["kind"] == "mountain" else None
+    body = _mark_svg(p["kind"], r, rz)
+    more = ""
+    if p["tier"] == 1 and rest:
+        low = min(rest)
+        body = f'<g class="big">{body}</g><g class="low"><circle r="{HIT_R}" fill="#FFFFFF" fill-opacity="0"/>{_mark_svg(p["kind"], R_TIER[low], rz)}</g>'
+        more = f' data-pick="{" ".join(_picked(p))}" data-low="{low}"'
+    return (f'<g class="mk" data-kind="{p["kind"]}" data-tier="{p["tier"]}"{more} data-slots="{" ".join(slots)}" data-n="{hesc(p["name"])}" data-i="{hesc(info)}" data-rim="{hesc(rims)}" '
+            f'transform="translate({_f(p["x"])},{_f(p["y"])})">{hit}{body}</g>')
 
 
-def _empty_lines(slots, ps, extra):
-    """時間帯ごとに、おすすめ(段階 1)が無いときの 1 行。夜は棚の counts の数を添える。"""
+def _starred(slots, ps):
+    """おすすめ(段階 1)がある時間帯の key。ボタンに ★ を付ける。"""
+    return [k for k, _ in slots if any(p["st"].get(k) == 1 for p in ps)]
+
+
+def _empty_lines(slots, ps, extra, kinds=("mountain",)):
+    """時間帯ごとに、おすすめ(段階 1)が無いときの 1 行(文は本人の決定 2026-12-15)。夜は棚の counts の理由を添える。"""
     out = {}
-    for key, name in slots:
-        if any(p["tier"] == 1 and key in p["slots"] for p in ps):
+    star = _starred(slots, ps)
+    for key, _ in slots:
+        if key in star:
             continue
-        what = "星" if key.endswith(":night") else "山と生きもの"
-        line = f"{name}は、{what}のおすすめがありません。"
+        night = key.endswith(":night")
+        line = "この夜はすすめられる場所がありません。" if night else f"この日はすすめられる{'場所' if 'nature' in kinds else '山'}がありません。"
         if key.endswith(":night"):
             r = extra["rn"].get(key.split(":")[0])
             a = ((r or {}).get("counts") or {}).get("all") or {}
             if a.get("total") and a.get("passed") == 0:
-                line = f"{name}は、星のおすすめがありません({ST.zero_reason(a)})。"
+                line = f"この夜はすすめられる場所がありません({ST.zero_reason(a)})。"
         out[key] = line
     return out
 
 
-def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps):
+def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps, first):
     org = brief["origin"]
     css = ("body{margin:0;padding:8px;font-family:sans-serif;color:#2C2C2A;max-width:420px}"
            ".lb{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;fill:#2C2C2A;font-size:11px}"
            "#bm .mk{cursor:pointer}p,div,fieldset{font-size:13px}.sub{color:#5F5E5A}"
-           "fieldset{border:0;padding:0;margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:4px 12px}label{white-space:nowrap}")
-    opts = [("all", "全部")] + slots
-    radios = "".join(f'<label><input type="radio" name="sl" value="{k}"{" checked" if k == "all" else ""}> {hesc(n)}</label>' for k, n in opts)
+           "fieldset{border:0;padding:0;margin:8px 0 4px;min-width:0}label{white-space:nowrap}"
+           "#sl{display:flex;flex-wrap:wrap;gap:6px}#sl.two{display:grid;gap:4px}#sl div{position:relative}"
+           "#sl input{position:absolute;opacity:0;margin:0}"
+           "#sl label{display:block;box-sizing:border-box;height:100%;padding:6px 8px;border:1px solid #8F8C7E;border-radius:8px;background:#fff;text-align:center;cursor:pointer}"
+           "#sl.two label{padding:5px 1px;font-size:11px;white-space:normal}"
+           "#sl input:checked+label{background:#2C2C2A;color:#fff;border-color:#2C2C2A}#sl input:focus-visible+label{outline:2px solid #EF9F27;outline-offset:1px}")
+    star = _starred(slots, ps)
+    radios = "".join(f'<div><input type="radio" name="sl" id="sl{i}" value="{k}"{" checked" if k == first else ""}><label for="sl{i}">{hesc(n)}{" ★" if k in star else ""}</label></div>'
+                     for i, (k, n) in enumerate(slots))
+    two = len(slots) > TWO_ROWS_OVER                                # 多いときは 2 段(昼と夜があるときは、上の段が昼・下の段が夜)
+    both = any(k.endswith(":day") for k, _ in slots) and any(k.endswith(":night") for k, _ in slots)
+    grid = (f' class="two" style="grid-template-columns:repeat({(len(slots) + 1) // 2},minmax(0,1fr))'
+            + (";grid-template-rows:auto auto;grid-auto-flow:column" if both else "") + '"') if two else ""
+    by_slot = {k: [0] + [sum(1 for p in ps if p["st"].get(k, 9) <= t) for t in (1, 2, 3, 4)] for k, _ in slots}
     low = ((extra["stars"] or {}).get("thresholds") or {}).get("cloud_obstruction_threshold_pct", 30)
     tiers_txt = {t: TIER_TEXT[t].format(km=max_km) for t in TIER_TEXT}
     swatch = lambda fill, op: f'<svg width="14" height="14" style="vertical-align:-2px"><rect width="14" height="14" fill="{fill}" fill-opacity="{op}" stroke="#5F5E5A" stroke-width="0.5"/></svg>'   # noqa: E731
@@ -500,19 +564,21 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
     has_stars = any(p["kind"] == "stars" for p in ps)
     attr = ("出典: 山 = ヤマビヨリ、" + ("星と雲" if cloud_any else "星") + " = ホシビヨリ(どちらも Open-Meteo の予報。Weather data by Open-Meteo.com(CC BY 4.0))、"
             "花・紅葉・野鳥 = イキモノビヨリ、海岸線と都市 = Natural Earth。" + ("星の地点は © OpenStreetMap contributors(ODbL)。" if has_stars else ""))
-    data = {"counts": [0, counts[1], counts[2], counts[3], counts[4]], "tiers": ["", tiers_txt[1], tiers_txt[2], tiers_txt[3], tiers_txt[4]],
+    data = {"counts": by_slot, "tiers": ["", tiers_txt[1], tiers_txt[2], tiers_txt[3], tiers_txt[4]],
             "empty": none_lines, "cloud": cloud_any, "regimes": {k: v for k, v in regimes.items()}, "start": hc["start_tier"]}
     js = ("const D=" + json.dumps(data, ensure_ascii=False, sort_keys=True) + ";"
-          "let tier=D.start,slot='all';"
-          "function show(){document.querySelectorAll('#bm .mk').forEach(g=>{const t=+g.dataset.tier,s=g.dataset.slots.split(' ');"
-          "g.style.display=(t<=tier&&(slot==='all'||s.indexOf(slot)>=0))?'':'none';});"
-          "document.querySelectorAll('#bm .lb,#bm .pr').forEach(g=>{const s=g.dataset.slots;g.style.display=(slot==='all'||s==='*'||s.split(' ').indexOf(slot)>=0)?'':'none';});"
+          "let tier=D.start,slot=" + json.dumps(first) + ";"
+          "function show(){document.querySelectorAll('#bm .mk').forEach(g=>{const s=g.dataset.slots.split(' '),pk=!g.dataset.pick||g.dataset.pick.split(' ').indexOf(slot)>=0,t=pk?+g.dataset.tier:+g.dataset.low;"
+          "g.querySelectorAll('.big').forEach(x=>{x.style.display=pk?'':'none';});g.querySelectorAll('.low').forEach(x=>{x.style.display=pk?'none':'';});"
+          "g.style.display=(t<=tier&&s.indexOf(slot)>=0)?'':'none';});"
+          "document.querySelectorAll('#bm .lb,#bm .pr').forEach(g=>{const s=g.dataset.slots;g.style.display=(s==='*'||s.split(' ').indexOf(slot)>=0)?'':'none';});"
+          "document.querySelectorAll('#bm .rm').forEach(g=>{g.style.display=(g.dataset.slot===slot)?'':'none';});"
           "const night=slot.endsWith(':night');document.querySelectorAll('#bm .cl').forEach(g=>{g.style.display=(night&&g.dataset.slot===slot)?'':'none';});"
           "const c=document.getElementById('clg');if(c){c.style.display=(night&&D.cloud)?'':'none';}"
           "const n=document.getElementById('ncl');if(n){n.style.display=night?'':'none';}"
           "const r=document.getElementById('rg');if(r){r.textContent=(D.regimes[slot]==='ECMWF')?' この夜の雲の予報は粗い(目安)。':'';}"
-          "document.getElementById('emp').textContent=(slot!=='all'&&D.empty[slot])?D.empty[slot]:'';"
-          "document.getElementById('lvn').textContent=D.counts[tier]+' か所';document.getElementById('lvd').textContent=D.tiers[tier];}"
+          "document.getElementById('emp').textContent=D.empty[slot]||'';"
+          "document.getElementById('lvn').textContent=(D.counts[slot]||[])[tier]+' か所';document.getElementById('lvd').textContent=D.tiers[tier];}"
           "document.getElementById('lv').addEventListener('input',e=>{tier=+e.target.value;show();});"
           "document.querySelectorAll('input[name=\"sl\"]').forEach(x=>x.addEventListener('change',e=>{slot=e.target.value;show();}));"
           "document.getElementById('bm').addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)document.getElementById('info').textContent=g.dataset.n+' — '+g.dataset.i;});"
@@ -525,7 +591,7 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
              f"<title>{hesc(title)}</title><style>{css}</style></head><body>",
              '<p id="emp" style="min-height:1em;margin:0 0 4px"></p>',
              "\n".join(svg),
-             f'<fieldset><legend class="sub" style="float:left;margin-right:8px">時間帯</legend>{radios}</fieldset>',
+             f'<fieldset><legend class="sub">日と時間帯(★ はおすすめがある{"夜" if not any(k.endswith(":day") for k, _ in slots) else "日" if not both else "時間帯"})</legend><div id="sl"{grid}>{radios}</div></fieldset>',
              cloud_legend, no_cloud,
              f'<div style="display:flex;align-items:center;gap:10px;margin:8px 0 2px"><label for="lv" class="sub">表示する場所</label>'
              f'<input type="range" id="lv" min="1" max="4" step="1" value="{hc["start_tier"]}" style="flex:1"><span id="lvn"></span></div>',

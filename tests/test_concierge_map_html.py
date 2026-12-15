@@ -120,7 +120,8 @@ class Slots(Base):
             self.assertTrue(sl)
             kinds = {s.split(":")[1] for s in sl}
             self.assertEqual(kinds, {"night"} if m["kind"] == "stars" else {"day"}, m)
-        self.assertIn('value="all" checked', html)
+        self.assertNotIn('value="all"', html)                                 # 「全部(まとめて)」は無い(2026-12-16)
+        self.assertIn(f'value="{info["first"]}" checked', html)
 
     def test_star_marks_of_a_night_are_the_passed_sites(self):
         html, _ = self.render()
@@ -140,8 +141,8 @@ class Slots(Base):
         html, _ = self.render()
         D = json.loads(re.search(r"const D=(\{.*?\});let tier", html).group(1))
         for k, line in D["empty"].items():
-            self.assertTrue(line.startswith(("土曜", "日曜", "月曜", "火曜", "水曜", "木曜", "金曜")), line)
-            self.assertIn("おすすめがありません", line)
+            self.assertTrue(line.startswith("この夜は" if k.endswith(":night") else "この日は"), line)
+            self.assertIn("がありません", line)
 
     def test_zero_night_line_has_dark_sky_candidates_and_no_light_pollution(self):
         """0 地点の夜の 1 行(2026-12-16): 答えの決まった文と同じ数え方(暗い空の候補。光害は書かない)。"""
@@ -149,7 +150,7 @@ class Slots(Base):
              "failed_reasons": {"cloud_filter": 897, "light_pollution_filter": 349, "direction_filter": 0},
              "not_examined_reasons": {"no_window_at_site": 0}}
         got = MH._empty_lines([("2026-12-19:night", "土曜の夜")], [], {"rn": {"2026-12-19": {"counts": {"all": a}}}})
-        self.assertEqual(got, {"2026-12-19:night": "土曜の夜は、星のおすすめがありません(暗い空の候補 548 地点のすべてが雲で条件を通りませんでした)。"})
+        self.assertEqual(got, {"2026-12-19:night": "この夜はすすめられる場所がありません(暗い空の候補 548 地点のすべてが雲で条件を通りませんでした)。"})
 
 
 class Cloud(Base):
@@ -263,6 +264,107 @@ class EdgeMarks(Base):
         out = MP.spread([[365.0, 405.0], [366.0, 405.0]], [], 20, bounds=b)                                         # 東・南の端: 枠の中に収まる
         for x, y in out:
             self.assertTrue(b[0] <= x <= b[1] and b[2] <= y <= b[3], (x, y))
+
+
+DAYS7 = "2026-11-28..2026-12-04"
+# 見本(C:/temp の HTML)と同じ材料: 名前 → (質問, 興味, 期間, すすめた場所の選び方)
+SAMPLES = {
+    "mountain-2days": ("今週末、登山のおすすめは?", ["登山・ハイキング"], "今週末", "y_last_day"),
+    "mountain-7days": ("これから 1 週間で、登山に良い日は?", ["登山・ハイキング"], DAYS7, "y_third_day"),
+    "stars": ("今週末、星空を見に行きたい", ["星空"], "今週末", "s"),
+    "mountain-stars": ("今週末、山と星のおすすめは?", ["登山・ハイキング", "星空"], "今週末", "ys"),
+    "no-picks": ("今週末、山と星のおすすめは?", ["登山・ハイキング", "星空"], "今週末", "none"),
+}
+
+
+def sample_map(test, name):
+    """見本の 1 つを作る → (資料, すすめた id, HTML, 情報)。通信しない。"""
+    q, interest, when, how = SAMPLES[name]
+    base = base_hl(test)
+    doc = build(test, q, interest, nature=None, base=base, when=when)
+    days = [d["date"] for d in doc["when"]["days"]]
+    y = {d: [f["id"] for f in doc["facts"] if f["date"] == d] for d in days}
+    s = [f["id"] for f in (doc.get("stars") or {}).get("facts") or []]
+    ids = {"y_last_day": y[days[-1]][:1], "y_third_day": (y[days[min(2, len(days) - 1)]][:1] + y[days[0]][:1]), "s": s[:1], "ys": y[days[0]][:1] + s[:1], "none": []}[how]
+    html, info = MH.render_html(doc, ids, shelf_dir=base / "shelf", cards=[])
+    return doc, ids, html, info
+
+
+def buttons(html):
+    return re.findall(r'<input type="radio" name="sl" id="sl\d+" value="([^"]+)"( checked)?><label for="sl\d+">([^<]+)</label>', html)
+
+
+class DayButtons(unittest.TestCase):
+    """日ごと・時間帯ごとのボタン(本人の決定 2026-12-15)。ボタンの並び・最初に開くボタン・★・0 件の文。"""
+
+    def check(self, name, want, first, star):
+        doc, ids, html, info = sample_map(self, name)
+        bs = buttons(html)
+        self.assertEqual([b[2].replace(" ★", "") for b in bs], want)
+        self.assertEqual([b[2].replace(" ★", "") for b in bs if b[1]], [first])
+        self.assertEqual([b[2][:-2] for b in bs if b[2].endswith(" ★")], star)
+        self.assertEqual([b[0] for b in bs if b[2].endswith(" ★")], sorted({f"{f['date']}:{'night' if f['id'][0] == 'S' else 'day'}" for f in doc["facts"] + ((doc.get("stars") or {}).get("facts") or []) if f["id"] in ids}))
+        self.assertNotIn("全部(まとめて)", html)
+        D = json.loads(re.search(r"const D=(\{.*?\});let tier", html).group(1))
+        self.assertEqual(set(D["empty"]), {b[0] for b in bs if not b[2].endswith(" ★")})      # おすすめの無いボタンを押すと 1 行出る
+        self.assertIn(f'let tier=D.start,slot="{info["first"]}";', html)
+        for m in marks(html):                                                  # すすめた場所は、すすめた日だけ大きい(ほかの日はその日の段階)
+            if m.get("pick"):
+                self.assertEqual(m["tier"], "1")
+                self.assertIn(m["low"], ("2", "3", "4"))
+        for k in (b[0] for b in bs):                                           # つまみの横の数 = 選んだ時間帯に出るマークの数
+            self.assertEqual(D["counts"][k][4], sum(1 for m in marks(html) if k in m["slots"].split()))
+        return D, html, bs
+
+    def test_mountain_two_days(self):
+        D, html, _ = self.check("mountain-2days", ["土曜", "日曜"], "日曜", ["日曜"])
+        self.assertEqual(D["empty"], {"2026-11-28:day": "この日はすすめられる山がありません。"})
+        self.assertFalse(any(m["kind"] == "stars" for m in marks(html)))
+        self.assertNotIn('class="two"', html)
+
+    def test_mountain_seven_days(self):
+        self.check("mountain-7days", ["土曜", "日曜", "月曜", "火曜", "水曜", "木曜", "金曜"], "月曜", ["土曜", "月曜"])
+
+    def test_stars_only(self):
+        D, html, _ = self.check("stars", ["土曜の夜", "日曜の夜"], "土曜の夜", ["土曜の夜"])
+        self.assertTrue(D["empty"]["2026-11-29:night"].startswith("この夜はすすめられる場所がありません"))
+        self.assertEqual({m["kind"] for m in marks(html)}, {"stars"})          # ボタンの無い昼の山は置かない
+
+    def test_mountain_and_stars(self):
+        self.check("mountain-stars", ["土曜の昼", "土曜の夜", "日曜の昼", "日曜の夜"], "土曜の昼", ["土曜の昼", "土曜の夜"])
+
+    def test_no_picks_keeps_every_button(self):
+        D, _, _ = self.check("no-picks", ["土曜の昼", "土曜の夜", "日曜の昼", "日曜の夜"], "土曜の昼", [])
+        self.assertEqual(D["empty"]["2026-11-28:day"], "この日はすすめられる山がありません。")
+
+    def test_picked_mountain_in_a_star_answer_is_not_hidden(self):
+        """星だけの質問でも、答えで山をすすめたら昼のボタンを出す(すすめた場所が見えなくならないように)。"""
+        base = base_hl(self)
+        doc = build(self, "今週末、星空を見に行きたい", ["星空"], nature=None, base=base)
+        y = doc["facts"][0]
+        html, info = MH.render_html(doc, [y["id"]], shelf_dir=base / "shelf", cards=[])
+        self.assertIn(f"{y['date']}:day", info["slots"])
+        self.assertEqual(info["first"], f"{y['date']}:day")
+
+    def test_more_than_seven_buttons_make_two_rows(self):
+        brief = {"when": {"days": [{"date": f"2026-12-{d:02d}"} for d in range(14, 21)]}, "stars": {"facts": []}, "filters": {"interest_resolved": ["hiking"]}}
+        names = [n for _, n in MH.slot_keys(brief)]
+        self.assertEqual(names[:3], ["月曜の昼", "月曜の夜", "火曜の昼"])
+        self.assertEqual(len(names), 14)
+        base = base_hl(self)
+        doc = build(self, "これから 1 週間のおすすめは?", ["登山・ハイキング", "星空"], nature=None, base=base, when=DAYS7)
+        html, _ = MH.render_html(doc, [], shelf_dir=base / "shelf", cards=[])
+        self.assertIn('class="two" style="grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column"', html)
+
+    def test_same_weekday_twice_gets_the_day_number(self):
+        brief = {"when": {"days": [{"date": f"2026-12-{d:02d}"} for d in range(14, 23)]}}
+        self.assertEqual([n for _, n in MH.slot_keys(brief)][0], "14日(月)")
+
+    def test_rim_follows_the_chosen_day(self):
+        """危険信号の縁は、選んだ日の段階だけ(前は「全部」で、いちばん重い日の縁を出していた)。"""
+        g = MH._mark_svg("mountain", 5.5, {"2026-12-19:day": "注意", "2026-12-20:day": "警戒"})
+        self.assertEqual(re.findall(r'class="rm" data-slot="([^"]+)"[^>]*stroke="([^"]+)"', g),
+                         [("2026-12-19:day", MH.RIM["注意"]), ("2026-12-20:day", MH.RIM["警戒"])])
 
 
 class StaticSvgUnchanged(Base):
