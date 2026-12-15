@@ -811,6 +811,9 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
             use(f, "top")
             starts.append({"date": ds, "main": {"kind": "nature", "fact": f}, "adds": [],
                            "frames": [{"slot": s, "label": lab, "kind": k, "fact": f if s == "day_nature" else None} for s, lab, k in ST.FRAMES]})
+    if first:                                              # 2026-12-16(仮置き): 生きものだけの質問で、聞かれた種の名所は、案が作れなくても「例年は○月ごろ」と言えるように事実に残す
+        for f in [f for f in nd["pool"] if f.get("basis") == "species" and f.get("season") and f["selected_by"] is None][:max(0, top - len(used))]:
+            use(f, "season")
     allp = out + starts
     allp.sort(key=lambda p: (p["date"], (p["main"]["kind"] != "nature") if first else (p["main"]["kind"] == "nature")))
     nd["facts"] = sorted(used, key=lambda f: nd["pool"].index(f))

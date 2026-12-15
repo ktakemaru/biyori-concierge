@@ -248,6 +248,34 @@ def in_season(text, days):
     return any((a <= x <= b) if a <= b else (x >= a or x <= b) for a, b in spans for x in md)
 
 
+_PEAK_RE = re.compile(r"[(（]数が多い[^)）]*[)）]")             # 「3月上旬頃まで(数が多いのは1月下旬〜2月上旬)」の括弧は時期の全部ではない
+_TYPICAL_RE = re.compile(r"の例年の時期\s*([^((]+)")
+
+
+def season_texts(cand, ev):
+    """種の名所の例年の時期の文の一覧: 候補の時期と、同じ名所・同じ種の例年の目安の事実の時期(冬桜の桜山公園は、秋〜冬と春の 2 つ)。"""
+    out = [re.sub(r"^例年は?", "", cand["season"])] if cand.get("season") else []
+    sp = cand.get("theme")
+    for e in ev:
+        m = _TYPICAL_RE.search(e.get("content") or "") if e["kind"] == "typical" and sp else None
+        if m and f"{sp}の例年の時期" in e["content"] and not any(m.group(1).strip() in x for x in out):
+            out.append(m.group(1).strip())
+    return out
+
+
+def species_season(cand, ev, days):
+    """→ (時期の文(2 つ以上は「・」でつなぐ), 対象の日が例年の時期に入るか)。どれかに入れば True、読める文が 1 つも無ければ None。"""
+    texts = season_texts(cand, ev)
+    got = [in_season(_PEAK_RE.sub("", t), days) for t in texts]
+    return "・".join(texts) or None, True if True in got else None if None in got or not got else False
+
+
+def lowered(f):
+    """2026-12-16(仮置き): 並びを下げる種の名所か。例年の時期の外で、今年の様子(現況の日付・花の名前と状態・鳥の観察の記録)も無いもの。
+    外さない(「例年は○月ごろ」と時期を添えて言えるように残す)。時期の文が読めない名所は下げない(推測しない)。"""
+    return off_season(f) == "out_of_season" and not f.get("flower_names") and not f.get("bird_records")
+
+
 def map_line(f):
     """地図の小さいマークを押したときの 1 行: 今年の様子 → 見込み → 例年の時期 の順に、あるものを 1 つ。無ければ None。"""
     st = f.get("current_state")
@@ -477,6 +505,11 @@ def select(nat, keys, target_days, org, c, B):
             say += _md(before["date"]) + [f"{m}時点" for m in _md(before["date"])] + ([before["state"]] if before.get("state") else [])
         for x in fl:
             say += [x["name"], x["state"]] + _md(x["date"]) + [f"{m}時点" for m in _md(x["date"])] + ([x["part"]] if x.get("part") else [])
+        season = inside = None
+        if cand.get("basis") == "species":
+            season, inside = species_season(cand, ev, days)
+            if season:                                         # 例年の時期は、時期の文のまま「例年は…」と書ける
+                say += [season, f"例年は{season}"] + season_texts(cand, ev)
         if cand.get("outlook") and cand.get("phrase"):        # 古い記録を弱める言い方(イキモノビヨリの phrase。2026-12-07 夜 第4部)
             say.append(cand["phrase"])
         sources = list(dict.fromkeys(e["source"] for e in sorted(ev, key=lambda e: e["source_class"] != "official") if e.get("source")))
@@ -494,9 +527,9 @@ def select(nat, keys, target_days, org, c, B):
                      "old_current_date": old_date, "flower_names": fl,
                      "sources": sources, "evidence": ev, "say": list(dict.fromkeys(say)),
                      "say_more": [e["content"] for e in ev if e.get("content")], "selected_by": None,
-                     **({"basis": "species", "season": cand.get("season"), "in_season": in_season(cand.get("season"), days)} if cand.get("basis") == "species" else {}), "dates": [d.isoformat() for d in days]})
+                     **({"basis": "species", "species": cand.get("theme"), "season": season, "in_season": inside} if cand.get("basis") == "species" else {}), "dates": [d.isoformat() for d in days]})
     order = {s: i for i, s in enumerate(want)}
-    pool.sort(key=lambda f: (order[f["subject"]], f["rank"] is None, f["rank"] or 0, f["distance_km"] is None, f["distance_km"] or 0, f["name"]))
+    pool.sort(key=lambda f: (order[f["subject"]], lowered(f), f["rank"] is None, f["rank"] or 0, f["distance_km"] is None, f["distance_km"] or 0, f["name"]))
     return {"available": True, "problem": None, "generator": ib.get("generator"), "source_brief": ib.get("id"), "now": ib.get("now"),
             **({"origin_call": dict(nat["origin_call"], ikimono_origin=ib.get("origin"), ikimono_origin_source=ib.get("origin_source"))}
                if nat.get("origin_call") else {}),
@@ -532,7 +565,7 @@ def for_mountain(nd, mid, lat, lon, B, c):
             km = _near(f, lat, lon, B, c["combo"]["near_km"])
             if km is not None:
                 hits.append((1, f, km, "near"))
-    hits.sort(key=lambda x: (x[0], x[1]["rank"] is None, x[1]["rank"] or 0, x[2] if x[2] is not None else 0, x[1]["name"]))
+    hits.sort(key=lambda x: (x[0], lowered(x[1]), x[1]["rank"] is None, x[1]["rank"] or 0, x[2] if x[2] is not None else 0, x[1]["name"]))
     return (hits[0][1], hits[0][2], hits[0][3]) if hits else None
 
 
@@ -552,9 +585,9 @@ def for_star(nd, s, B, c, mid=None):
             continue
         km = _near(f, s.get("lat"), s.get("lon"), B, c["combo"]["near_km"])
         if km is not None:
-            hits.append((f["rank"] is None, f["rank"] or 0, km, f["name"], f))
-    hits.sort(key=lambda x: x[:4])
-    return (hits[0][4], hits[0][2], "near") if hits else None
+            hits.append((lowered(f), f["rank"] is None, f["rank"] or 0, km, f["name"], f))
+    hits.sort(key=lambda x: x[:5])
+    return (hits[0][5], hits[0][3], "near") if hits else None
 
 
 def flowers_for(nd, nat, facts, c):
@@ -635,6 +668,9 @@ RULES = [
 BIRD_RULE = ("野鳥の名所は、資料の「観察の記録」の時点・発信元・種の数・鳥の名前で書く(例: 11月27日時点の東京港野鳥公園 レンジャーブログの発表では、"
              "レンジャーが39種を確認していました)。野鳥には「見頃」「見ごろ」を書かない(紅葉・花の言い方。見込みは資料から外してある)。"
              "観察の記録の無い野鳥の名所は、名前と距離だけを書く。")
+SEASON_RULE = ("「例年の時期の外」と付いた名所は、「○○は例年は1月中旬〜3月中旬です」のように、時期を添えて書く。今見られる・見頃・見頃の見込みとは書かない。"
+               "聞かれた花・鳥の時期がまだ先のときは、先に「今はまだ例年の時期の前です」と書いてから、時期と名所を書く。"
+               "今年の様子のある名所・例年の時期の中の名所があれば、そちらを先に書く。")
 NO_MOUNTAIN_RULE = ("答えに山を 1 つも書かない(山の事実の印 [Y…] も山の名前も無い)ときは、山の決まった文(予報の時点 data_time・調べた座数・モデルの回・"
                     "何日先の文・気象データの出典 attribution・新しくする方法)を書かない(古い予報のときに data_time を最初に置く決まりも当てはまらない)。"
                     "山を 1 つでも書いたら、今までどおり全部写す。")
@@ -642,7 +678,7 @@ NO_MOUNTAIN_RULE = ("答えに山を 1 つも書かない(山の事実の印 [Y�
 
 def rules_for(nd):
     """生きものの資料の書くときの決まり(野鳥のときは野鳥の 1 行を足す。A 2026-11-30 夜)。"""
-    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + [NO_MOUNTAIN_RULE]
+    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + ([SEASON_RULE] if any(lowered(f) for f in nd["facts"]) else []) + [NO_MOUNTAIN_RULE]
 
 
 DROPPED_SAY = {"newer": "見込みなし(前の現況からの見込みのため外した)",
@@ -682,6 +718,9 @@ def render_md(b):
                    + (f"{drop}・" if drop else f"見込み「{f['outlook'] or 'なし'}」{ph}・") + f"{cur}{stale}。確かさ: {CERT_SAY[f['certainty']]}。{coord}"
                    + (f"。山の名所({f['mountain_site_ref']})" if f["mountain_site_ref"] else ""))
         out.append(f"  - 書いてよい表記: {' / '.join(f['say'])}")
+        if f.get("season"):
+            out.append(f"  - {f.get('species') or ''}の例年の時期: {f['season']}" + {False: "(対象の日は例年の時期の外。「例年は…」と時期を添えて書き、今見られるとは書かない)",
+                                                                                True: "(対象の日は例年の時期の中)"}.get(f.get("in_season"), ""))
         if f["subject"] == "birds":                        # A: 野鳥は観察の記録で書く
             if f.get("bird_records"):
                 out.append("  - 観察の記録(野鳥は、この記録の時点・発信元・種の数・鳥の名前で書く。「見頃」と書かない): "
