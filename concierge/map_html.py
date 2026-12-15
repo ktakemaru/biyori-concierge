@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import closures as CL
 from . import map as M
+from . import stars as ST
 from .common import config
 
 W, H_MAP = 380, 416                       # 図(枠と輪と雲とマーク)の大きさ。枠は x 10〜370、y 8〜408.2(付録A)
@@ -461,8 +462,7 @@ def _empty_lines(slots, ps, extra):
             r = extra["rn"].get(key.split(":")[0])
             a = ((r or {}).get("counts") or {}).get("all") or {}
             if a.get("total") and a.get("passed") == 0:
-                why = "雲で" if (a.get("failed_reasons") or {}).get("cloud_filter") == a.get("failed") else ""
-                line = f"{name}は、星のおすすめがありません(調べた {a['total']} 地点のすべてが{why}条件を通りませんでした)。"
+                line = f"{name}は、星のおすすめがありません({ST.zero_reason(a)})。"
         out[key] = line
     return out
 
