@@ -17,7 +17,7 @@ import urllib.request
 from pathlib import Path
 
 URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson"
-BBOX = (136.0, 32.8, 142.8, 38.2)              # 経度の西・緯度の南・経度の東・緯度の北(横浜から直線 250 km が入る範囲)
+BBOX = (136.0, 32.8, 142.8, 38.2)              # 経度の西・緯度の南・経度の東・緯度の北(既定の出発地の東京駅から直線 250 km が入る範囲。2026-12-16 に計算で確かめた: 円は緯度 33.43〜37.93・経度 137.00〜142.54)
 K = 170.0                                      # 見本の位置の計算の 170(経度 1 度 = 170 ピクセル)
 TOL_PX = 0.5                                   # 間引きの粗さ(図の上のピクセル)
 OUT = Path(__file__).resolve().parent.parent / "concierge" / "data" / "map" / "land.json"
