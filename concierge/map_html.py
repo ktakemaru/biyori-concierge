@@ -2,7 +2,7 @@
 python -X utf8 -m concierge map --brief <id> --html [--out <ファイル>] → 1 つで完結した HTML(外のファイル・フォント・地図サービス・スクリプトを読まない。通信しない)。
 
 置くのは、資料(briefs/<id>.json)と手元の棚の値だけ(AI が場所や数字を足さない)。
-- 表示する場所の 4 段階: 1 すすめた場所 / 2 資料にあるほかの候補 / 3 行ける山を全部(棚。足切り以上・距離の範囲)/ 4 星の主な地点を全部(棚の requested_nights[].sites の主な地点で条件を通ったもの)。
+- 表示する場所の 4 段階: 1 すすめた場所 / 2 資料にあるほかの候補 / 3 行ける山を全部(棚。足切り以上・距離の範囲)と生きものの候補(資料の nature.map_pool)/ 4 星の主な地点を全部(棚の requested_nights[].sites の主な地点で条件を通ったもの)。
 - 時間帯のボタン: 答えに入っている種類で決める(2026-12-16)。山・生きものだけ = 日ごと、星だけ = 夜ごと、どちらもある = 昼と夜。「全部」は無い。最初はおすすめの 1 位の時間帯。
 - 夜の雲: 棚の requested_nights[].cloud_all(ホシビヨリ 2026-12-07 の新しい欄)を 0.25 度のマスで平均して 3 段階。無ければ雲を出さない。
   既定では出さない(config.yaml の concierge.map.html.show_cloud。利用者の決定 2026-12-08: 昼に雲が無く夜だけ雲が出るのは違和感がある)。
@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import closures as CL
 from . import map as M
+from . import nature as NT
 from . import stars as ST
 from .common import config
 
@@ -34,6 +35,7 @@ RIM = {"注意": "#EF9F27", "警戒": "#D9482B", "危険": "#D9482B"}
 KIND_CODE = {"mountain": "m", "stars": "s", "autumn_leaves": "l", "flowers": "f", "birds": "b"}
 WD = "月火水木金土日"
 TIER_TEXT = {1: "答えですすめた場所だけ", 2: "資料にあるほかの候補も", 3: "行ける山を全部(対象の日に点数が基準以上で、出発地から直線 {km}km まで)",
+             "3n": "生きものの候補も(出発地から直線 {km}km まで)", "3mn": "行ける山(対象の日に点数が基準以上)と生きものの候補を全部(出発地から直線 {km}km まで)",
              4: "星の主な地点も全部(その夜に条件を通った地点。出発地から直線 {km}km まで)"}
 
 
@@ -223,6 +225,8 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
                 base = short.get(f["site_id"], f["name"])
             else:
                 base = f["name"]
+                if tier > 1 and NT.off_season(f):                  # 例年の時期の外の種の名所は、すすめたときだけ出す(2026-12-16)
+                    continue
             if note == "closed":
                 continue
             slots = [slot] if slot != "day" else [f"{d}:day" for d in days]
@@ -249,6 +253,11 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
             lv = {0: None, 1: "注意", 2: "警戒", 3: "危険"}.get(worst)
             add(("Y", mt["id"]), 3, "mountain", mt["name"], mt["lat"], mt["lon"], f"{d}:day",
                 f"{_md(d)} {B.num(sc)}点・危険信号 {lv or 'なし'}", lv, mt["name"].split("(")[0], note)
+    # 段階 3: 生きものの候補(資料の nature.map_pool。答えですすめた場所・資料の事実の場所は、上で小さい段階に入っている)
+    for f in (brief.get("nature") or {}).get("map_pool") or []:
+        for d in days:
+            add(("E", f.get("place_id") or f["name"]), 3, f["subject"], f["name"], f.get("lat"), f.get("lon"), f"{d}:day",
+                f.get("line") or "今年の様子は資料にありません")
     # 段階 4: 星の主な地点(棚の requested_nights[].sites の主な地点で、条件を通ったもの)
     stars, index = _shelf_stars(sd)
     rn = {r["night_date"]: r for r in (stars or {}).get("requested_nights") or []}
@@ -541,6 +550,8 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
     by_slot = {k: [0] + [sum(1 for p in ps if p["st"].get(k, 9) <= t) for t in (1, 2, 3, 4)] for k, _ in slots}
     low = ((extra["stars"] or {}).get("thresholds") or {}).get("cloud_obstruction_threshold_pct", 30)
     tiers_txt = {t: TIER_TEXT[t].format(km=max_km) for t in TIER_TEXT}
+    if any(p["tier"] == 3 and p["key"][0] == "E" for p in ps):
+        tiers_txt[3] = tiers_txt["3mn" if any(p["tier"] == 3 and p["key"][0] == "Y" for p in ps) else "3n"]
     swatch = lambda fill, op: f'<svg width="14" height="14" style="vertical-align:-2px"><rect width="14" height="14" fill="{fill}" fill-opacity="{op}" stroke="#5F5E5A" stroke-width="0.5"/></svg>'   # noqa: E731
     hatch = ('<svg width="14" height="14" style="vertical-align:-2px"><defs><pattern id="hx2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
              f'<line x1="0" y1="0" x2="0" y2="6" stroke="{HATCH}" stroke-opacity="0.45" stroke-width="0.9"/></pattern></defs><rect width="14" height="14" fill="url(#hx2)" stroke="#5F5E5A" stroke-width="0.5"/></svg>')

@@ -91,7 +91,8 @@ class Tiers(Base):
         more = {mt["id"] for d in days for mt in ms_ if (d, mt["id"]) in props
                 and (props[d, mt["id"]]["suitability"]["score"] or {}).get("value", 0) >= B.GO_THRESHOLD
                 and B.distance_km(org["lat"], org["lon"], mt["lat"], mt["lon"]) <= self.doc["limits"]["max_straight_line_km"]}
-        self.assertEqual(c[3] - c[2], len(more - {k[1] for k in keys if k[0] == "Y"}))
+        pool = {("E", f.get("place_id") or f["name"]) for f in self.doc["nature"]["map_pool"]}      # 2026-12-16: 段階 3 に生きものの候補も入れる(第4部)
+        self.assertEqual(c[3] - c[2], len(more - {k[1] for k in keys if k[0] == "Y"}) + len(pool - keys))
         # 段階 4 で足す星 = その夜に条件を通った主な地点で、資料の事実に無い地点
         st = self.stars()
         idx = {s["site_id"]: s for s in st["site_index"]}

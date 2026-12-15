@@ -22,6 +22,8 @@ SUBJECT_LABEL = {"autumn_leaves": "紅葉", "flowers": "花", "birds": "野鳥"}
 EVIDENCE_KINDS = ("current", "typical", "event", "safety")
 UNAVAILABLE = "花・紅葉・野鳥の情報は今回使えませんでした。"
 NO_SUBJECT = "「{labels}」の情報は、イキモノビヨリの資料にありません。"
+UNKNOWN_OUTLOOKS = ("見込みは不明",)   # 見込みの語として地図に出さないもの
+MAP_LINE_MAX = 30                       # 地図の小さいマークの 1 行に入れる現況の長さ(字。仮の値。資料を大きくしない)
 DAY_MISMATCH = "{days}の花・紅葉・野鳥の情報は、今回は手元にありません。"      # 2026-11-30: 「資料」は内部の言葉(internal_word)に当たるため言い換えた
 
 
@@ -216,6 +218,73 @@ def _newer_current(cand, ev, first):
             and e.get("source_class") == "official" and this_year(e["observed"], first) and state_text(e)]
     hits.sort(key=lambda e: str(e["observed"]), reverse=True)
     return hits[0] if hits else None
+
+
+_PART_DAY = {"上旬": (1, 10), "初旬": (1, 10), "中旬": (11, 20), "下旬": (21, 31), None: (1, 31)}
+_SEASON_RE = re.compile(r"(\d{1,2})月?(上旬|中旬|下旬|初旬)?(?:頃|ごろ)?\s*[〜～~]\s*(\d{1,2})月(上旬|中旬|下旬|初旬)?")
+
+
+_MONTH_RE = re.compile(r"\s*(\d{1,2})月(上旬|中旬|下旬|初旬)?(?:頃|ごろ)?\s*(?:\([^)]*\))?\s*")
+
+
+def season_spans(text):
+    """例年の時期の文(「1月中旬〜3月下旬」「11〜2月」、文の全部が「2月」「2月中旬ごろ」)→ [((月, 日), (月, 日))]。読めない文(「冬」など)は空(推測しない)。"""
+    out = []
+    text = str(text or "")
+    one = _MONTH_RE.fullmatch(text)
+    for m1, p1, m2, p2 in ([one.groups() * 2] if one else _SEASON_RE.findall(text)):
+        a, b = int(m1), int(m2)
+        if 1 <= a <= 12 and 1 <= b <= 12:
+            out.append(((a, _PART_DAY[p1 or None][0]), (b, _PART_DAY[p2 or None][1])))
+    return out
+
+
+def in_season(text, days):
+    """対象の日のどれかが例年の時期に入るか → True / False。時期の文が読めなければ None。年をまたぐ時期(12月〜2月)も読む。"""
+    spans = season_spans(text)
+    if not spans or not days:
+        return None
+    md = [(d.month, d.day) for d in days]
+    return any((a <= x <= b) if a <= b else (x >= a or x <= b) for a, b in spans for x in md)
+
+
+def map_line(f):
+    """地図の小さいマークを押したときの 1 行: 今年の様子 → 見込み → 例年の時期 の順に、あるものを 1 つ。無ければ None。"""
+    st = f.get("current_state")
+    if st and st not in UNKNOWN_STATES and f.get("current_date"):
+        st = st if len(st) <= MAP_LINE_MAX else st[:MAP_LINE_MAX - 1] + "…"
+        return f"{st}({_md(f['current_date'])[1]}時点)"
+    if f.get("outlook") and f["outlook"] not in UNKNOWN_OUTLOOKS:
+        return f.get("phrase") or f["outlook"]
+    return f"例年の時期は{f['season']}" if f.get("season") else None
+
+
+def off_season(f):
+    """例年の時期の外(か、時期の文が読めない)種の名所で、今年の現況も無いもの → "out_of_season" / "season_unknown"。当たらなければ None。"""
+    if f.get("basis") != "species" or f.get("current_date") or f.get("in_season"):
+        return None
+    return "season_unknown" if f.get("in_season") is None else "out_of_season"
+
+
+def map_pool(nd):
+    """地図の小さいマークにする候補(答えに使った事実を除く)→ ([{name, subject, place_id, lat, lon, line}], 数え)。
+    座標の無い候補は飛ばす。種の名所(basis: species)は、今年の現況が無く、例年の時期の外か時期が読めないものを入れない(2026-12-16。本人の決定)。"""
+    used = {id(f) for f in nd["facts"]}
+    out, n = [], {"shown": 0, "no_coords": 0, "out_of_season": 0, "season_unknown": 0}
+    for f in nd["pool"]:
+        if id(f) in used:
+            continue
+        why = off_season(f)
+        if why:
+            n[why] += 1
+            continue
+        if not all(isinstance(f.get(k), (int, float)) for k in ("lat", "lon")):
+            n["no_coords"] += 1
+            continue
+        row = {"name": f["name"], "subject": f["subject"], "place_id": f.get("place_id"), "lat": f["lat"], "lon": f["lon"], "line": map_line(f)}
+        out.append({k: v for k, v in row.items() if v is not None})
+    n["shown"] = len(out)
+    return out, n
 
 
 FLOWER_NAME = r"[一-龥ァ-ヴー]{1,12}"
@@ -424,7 +493,8 @@ def select(nat, keys, target_days, org, c, B):
                      "outlook_dropped_why": dropped_why, "bird_records": br,
                      "old_current_date": old_date, "flower_names": fl,
                      "sources": sources, "evidence": ev, "say": list(dict.fromkeys(say)),
-                     "say_more": [e["content"] for e in ev if e.get("content")], "selected_by": None, "dates": [d.isoformat() for d in days]})
+                     "say_more": [e["content"] for e in ev if e.get("content")], "selected_by": None,
+                     **({"basis": "species", "season": cand.get("season"), "in_season": in_season(cand.get("season"), days)} if cand.get("basis") == "species" else {}), "dates": [d.isoformat() for d in days]})
     order = {s: i for i, s in enumerate(want)}
     pool.sort(key=lambda f: (order[f["subject"]], f["rank"] is None, f["rank"] or 0, f["distance_km"] is None, f["distance_km"] or 0, f["name"]))
     return {"available": True, "problem": None, "generator": ib.get("generator"), "source_brief": ib.get("id"), "now": ib.get("now"),
