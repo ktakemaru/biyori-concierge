@@ -834,7 +834,8 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
         p["frames"] = [dict(x, fact=x["fact"]["id"]) if isinstance(x["fact"], dict) else x for x in p["frames"]]
         final.append({"id": p["id"], "date": p["date"], "main": p["main"], "adds": p["adds"], "frames": p["frames"]})
     doc = {k: v for k, v in nd.items() if k not in ("pool", "_nc", "_mnames")}
-    doc["counts"] = {"pool": len(nd["pool"]), "used": len(nd["facts"]), "excluded": nd["excluded"]}
+    doc["map_pool"], nmap = NT.map_pool(nd)                # 地図の小さいマークだけに使う候補(答えに書ける事実ではない。2026-12-16)
+    doc["counts"] = {"pool": len(nd["pool"]), "used": len(nd["facts"]), "excluded": nd["excluded"], "map_pool": nmap}
     line = NT.attribution(nd) if (nd["facts"] or nd["flowers"]) else None
     return final, doc, line
 
