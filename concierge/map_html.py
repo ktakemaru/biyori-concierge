@@ -358,6 +358,8 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     ps, extra = collect(brief, ids, shelf_dir, c, cards)
     slots = slot_keys(brief, ids)
     keys = {k for k, _ in slots}
+    if kinds_in(brief, ids) == {"nature"}:                         # 生きものだけを聞いた質問: 山と星のマークを置かない(本人の決定 2026-12-16)
+        ps = [p for p in ps if p["kind"] not in ("mountain", "stars")]
     ps = [p for p in ps if keys & set(p["slots"])]                  # 出すボタンの無い種類(星だけの答えの山など)は置かない
     org = brief["origin"]
     max_km = (brief.get("limits") or {}).get("max_straight_line_km") or 250
@@ -599,10 +601,13 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
                     f'<span>{hatch} 分からない(地点の無いマス)</span>'
                     f'<br>色は夜のあいだの平均(0.25 度のマスごと)。星のマークは、晴れ間が 1 時間以上ある地点。<span id="rg"></span></div>')
     no_cloud = '' if (cloud_any or not hc["show_cloud"]) else '<p id="ncl" class="sub" style="display:none">雲の値が棚に無いため、雲は出していません。</p>'
+    only_nature = not any(k.endswith(":night") for k, _ in slots) and not any(p["kind"] in ("mountain", "stars") for p in ps) and bool(brief.get("nature"))
     legend_marks = "".join(f'<span><svg width="18" height="18" viewBox="-13 -13 26 26" style="vertical-align:-4px">{M.MARKS[k]}</svg> {n}</span> '
-                           for k, n in M.LEGEND)
+                           for k, n in M.LEGEND if not only_nature or k not in ("mountain", "stars"))
     rims = (f'<span><svg width="18" height="18" viewBox="-14 -14 28 28" style="vertical-align:-4px">{M.MARKS["mountain"]}<circle r="13" fill="none" stroke="{RIM["注意"]}" stroke-width="2"/></svg> 注意</span> '
             f'<span><svg width="18" height="18" viewBox="-14 -14 28 28" style="vertical-align:-4px">{M.MARKS["mountain"]}<circle r="13" fill="none" stroke="{RIM["警戒"]}" stroke-width="2"/></svg> 警戒</span>')
+    if only_nature:
+        rims = ""
     shelf = brief.get("shelf") or {}
     star_t = (brief.get("stars") or {}).get("data_time")
     times = []
@@ -613,6 +618,8 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
     has_stars = any(p["kind"] == "stars" for p in ps)
     attr = ("出典: 山 = ヤマビヨリ、" + ("星と雲" if cloud_any else "星") + " = ホシビヨリ(どちらも Open-Meteo の予報。Weather data by Open-Meteo.com(CC BY 4.0))、"
             "花・紅葉・野鳥 = イキモノビヨリ、海岸線と都市 = Natural Earth。" + ("星の地点は © OpenStreetMap contributors(ODbL)。" if has_stars else ""))
+    if only_nature:
+        attr = "出典: 花・紅葉・野鳥 = イキモノビヨリ、海岸線と都市 = Natural Earth。"
     data = {"counts": by_slot, "tiers": ["", tiers_txt[1], tiers_txt[2], tiers_txt[3], tiers_txt[4]],
             "empty": none_lines, "cloud": cloud_any, "regimes": {k: v for k, v in regimes.items()}, "start": hc["start_tier"]}
     js = ("const D=" + json.dumps(data, ensure_ascii=False, sort_keys=True) + ";"
@@ -648,9 +655,10 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
              '<p id="info" style="min-height:2.6em;margin:0 0 6px">マークを押すと、名前と予報や時期が出ます。</p>',
              f'<div class="sub" style="display:flex;flex-wrap:wrap;gap:4px 10px">{legend_marks}{rims}</div>',
              f'<p class="sub" style="font-size:12px">◎ 出発地({hesc(org["name"])})。点線の輪は出発地から {"km・".join(str(k) for k in hc["rings_km"])}km。'
-             '太い線は、同じ日に合わせる山と星。大きいマーク(名前つき)は答えですすめた場所、小さいマークはほかの候補。山のマークの縁の色は危険信号。</p>',
+             + ('' if only_nature else '太い線は、同じ日に合わせる山と星。') + '大きいマーク(名前つき)は答えですすめた場所、小さいマークはほかの候補。'
+             + ('' if only_nature else '山のマークの縁の色は危険信号。') + '</p>',
              (f'<p class="sub" style="font-size:12px">地図に出せない場所: {hesc("・".join(extra["no_coord"]))}</p>' if extra["no_coord"] else ""),
-             f'<p class="sub" style="font-size:12px">予報の時点: {hesc("・".join(times))}。{hesc(attr)}</p>',
+             '<p class="sub" style="font-size:12px">' + ("" if only_nature else f'予報の時点: {hesc("・".join(times))}。') + f'{hesc(attr)}</p>',
              '<p class="sub" style="font-size:12px">' + ("位置と雲は目安です。" if cloud_any else "位置は目安です。") + '</p>',
              f"<script>{js}</script>", "</body></html>"]
     return "\n".join(x for x in parts if x) + "\n"

@@ -3,6 +3,9 @@ import unittest
 
 import helpers  # noqa: F401  (通信禁止)
 
+from test_concierge_map_html import marks
+from test_concierge_nature import ALL, base_hl, build, sample
+
 from concierge import map_html as MH
 from concierge import nature as NT
 
@@ -55,6 +58,26 @@ class NoMountainReason(unittest.TestCase):
         got = MH._empty_lines(DAYS[:1], [place("flowers", ["2026-12-19:day"])], {"rn": {}}, {"mountain", "nature"}, b)
         self.assertEqual(got, {"2026-12-19:day": "この日はすすめられる山がありません。70点以上の山がありません。"})
         self.assertEqual(MH._empty_lines(DAYS[:1], [place("flowers", ["2026-12-19:day"])], {"rn": {}}, {"nature"}, b), {})
+
+
+class CreaturesOnly(unittest.TestCase):
+    """生きものだけを聞いた質問の地図に、山と星のマークを置かない。開いた質問は今までどおり。"""
+
+    def kinds(self, interest, q):
+        base = base_hl(self)
+        doc = build(self, q, interest, base=base, nature=sample("plan"))
+        e = doc["nature"]["facts"][0]
+        html, _ = MH.render_html(doc, [e["id"]], shelf_dir=base / "shelf", cards=[])
+        return {m["kind"] for m in marks(html)}, html
+
+    def test_marks(self):
+        kinds, html = self.kinds(["紅葉"], "今週末、紅葉を見に行きたい")
+        self.assertTrue(kinds)
+        self.assertFalse(kinds & {"mountain", "stars"})
+        self.assertNotIn("ヤマビヨリ", html)
+        kinds, html = self.kinds(ALL, "今週末のおすすめは?")
+        self.assertIn("mountain", kinds)
+        self.assertIn("ヤマビヨリ", html)
 
 
 if __name__ == "__main__":
