@@ -1196,8 +1196,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         for x in wlines:
             n += 1
             lines_out["winter"].append({"id": f"L{n}", "text": x["text"], "key": x["key"], "facts": x["facts"]})
-    peaks = ST.peak_lines(star_doc, lines_out, digest is not None) if star_doc and len(target) > 1 else []
-    if peaks:                                     # 期間を聞かれた答え: 流星群の極大の夜が期間に入るときだけ、その 1 行(本人の決定 2026-12-17)。番号はいちばんあと
+    peaks = ST.peak_lines(star_doc, lines_out, digest is not None) if star_doc else []
+    if peaks:                                     # 流星群の極大の夜が、聞かれた日に入るときだけ、その 1 行(本人の決定 2026-12-17。1 日だけの質問でも: 同日、仮置き)。番号はいちばんあと
         lines_out["star_peak"] = []
         for x in peaks:
             n += 1

@@ -107,9 +107,23 @@ class PeakInPeriod(unittest.TestCase):
         self.assertIn("line_missing", [e["code"] for e in V.check(F.draft(d).replace(self.TEXT, ""), d)["errors"]])
 
     def test_not_when_the_peak_is_outside_or_one_day(self):
-        for when in ("2026-12-15..2026-12-16", "2026-12-11..2026-12-13", "2026-12-14"):
+        for when in ("2026-12-15..2026-12-16", "2026-12-11..2026-12-13"):
             d = self.digest(when)
             self.assertNotIn("star_peak", d["lines"], when)
+        self.assertEqual([x["text"] for x in self.digest("2026-12-14")["lines"]["star_peak"]], [self.TEXT])      # 1 日だけでも入れる(2026-12-17 の C2 で変えた)
+
+    def test_one_day_with_sites_says_the_peak_night(self):
+        """1 日だけの質問でも、その夜が極大の夜なら 1 行を入れる(2026-12-17 の C2)。極大の夜でなければ入れない。"""
+        day, text = "2026-11-28", "11月28日(土)の夜は、ふたご座流星群の極大(11月28日(土) 23:00)の夜です。"
+        peak = {"peak_time": "2026-11-28T23:00:00+09:00", "peak_night_date": day}
+        d = make(self, day, {day: row(0, True, **peak)}, q="11月28日のおすすめ")
+        self.assertTrue(d["stars"]["facts"])
+        self.assertEqual(([x["text"] for x in d["lines"]["star_peak"]], cal(d)), ([text], []))
+        r = V.check(F.draft(d), d)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn(text, r["final"])
+        self.assertIn("line_missing", [e["code"] for e in V.check(F.draft(d).replace(text, ""), d)["errors"]])
+        self.assertNotIn("star_peak", make(self, day, {day: row(-2, True)}, q="11月28日のおすすめ")["lines"])
 
     def test_other_answers_need_the_calendar_line(self):
         d = make(self, "2026-12-12..2026-12-16", {"2026-12-14": row(0, True, peak_time="2026-12-14T23:00:00+09:00")}, q="来週、星を見たい")
