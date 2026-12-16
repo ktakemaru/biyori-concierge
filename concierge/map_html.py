@@ -17,6 +17,7 @@ from pathlib import Path
 from . import closures as CL
 from . import map as M
 from . import nature as NT
+from . import star_access as SA
 from . import stars as ST
 from .common import config
 
@@ -202,6 +203,8 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
             p["notes"].append(note)
         if fid and fid not in p["ids"]:
             p["ids"].append(fid)
+        if fid in E and tier == 1 and NT.has_current(E[fid]):
+            p["current"] = True                                       # 今年の現況のある生きものの名所(★ の判定。2026-12-16)
         if fid:
             p["by_id"].setdefault(fid, []).append(slot)
         return True
@@ -260,6 +263,7 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
                 f.get("line") or "今年の様子は資料にありません")
     # 段階 4: 星の主な地点(棚の requested_nights[].sites の主な地点で、条件を通ったもの)
     stars, index = _shelf_stars(sd)
+    stars = SA.apply(stars, SA.climbing(brief.get("question"), c), c)[0]      # 登山が必要な地点は、登山を前提にした質問のときだけ(2026-12-16)
     rn = {r["night_date"]: r for r in (stars or {}).get("requested_nights") or []}
     for d in days:
         r = rn.get(d)
@@ -354,6 +358,8 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     ps, extra = collect(brief, ids, shelf_dir, c, cards)
     slots = slot_keys(brief, ids)
     keys = {k for k, _ in slots}
+    if kinds_in(brief, ids) == {"nature"}:                         # 生きものだけを聞いた質問: 山と星のマークを置かない(本人の決定 2026-12-16)
+        ps = [p for p in ps if p["kind"] not in ("mountain", "stars")]
     ps = [p for p in ps if keys & set(p["slots"])]                  # 出すボタンの無い種類(星だけの答えの山など)は置かない
     org = brief["origin"]
     max_km = (brief.get("limits") or {}).get("max_straight_line_km") or 250
@@ -441,7 +447,7 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     svg.append("</g>")
     svg.append(f'<rect x="{FX0}" y="{FY0}" width="{FX1 - FX0}" height="{_f(FY1 - FY0)}" rx="8" fill="none" stroke="{M.INK}" stroke-width="1"/>')
     svg.append("</svg>")
-    none_lines = _empty_lines(slots, ps, extra, kinds_in(brief, ids))
+    none_lines = _empty_lines(slots, ps, extra, kinds_in(brief, ids), brief)
     html = _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps, first_slot(slots, ps, ids))
     info = {"counts": counts, "slots": [k for k, _ in slots], "names": [n for _, n in slots], "first": first_slot(slots, ps, ids),
             "starred": _starred(slots, ps), "empty": none_lines, "cloud": cloud_any, "expanded": fr.expanded,
@@ -506,20 +512,54 @@ def _mark_g(p):
             f'transform="translate({_f(p["x"])},{_f(p["y"])})">{hit}{body}</g>')
 
 
+def _picked_slots(slots, ps, kinds=None):
+    """おすすめ(段階 1)がある時間帯の key。kinds(マークの種類)を渡すと、その種類だけを見る。"""
+    return [k for k, _ in slots if any(p["st"].get(k) == 1 and (kinds is None or p["kind"] in kinds) for p in ps)]
+
+
 def _starred(slots, ps):
-    """おすすめ(段階 1)がある時間帯の key。ボタンに ★ を付ける。"""
-    return [k for k, _ in slots if any(p["st"].get(k) == 1 for p in ps)]
+    """ボタンに ★ を付ける時間帯の key: 山・星のおすすめがあるか、今年の現況のある生きものの名所をすすめた時間帯(本人の決定 2026-12-16)。
+    今年の現況の無い(例年の時期だけの)生きものの名所は日を選ばないので、それだけの日には付けない。"""
+    return [k for k, _ in slots if any(p["st"].get(k) == 1 and (p["kind"] in ("mountain", "stars") or p.get("current")) for p in ps)]
 
 
-def _empty_lines(slots, ps, extra, kinds=("mountain",)):
+def _no_mountain_reason(brief, ds):
+    """その日にすすめられる山が無い理由の 1 文(資料にある値から 1 つだけ選ぶ。本人の決定 2026-12-16)。主役にできる山がある日・分からないときは空。"""
+    from .brief import GO_THRESHOLD, num
+    go = num(GO_THRESHOLD)
+    lab = next((d.get("label") for d in (brief.get("when") or {}).get("days") or [] if d["date"] == ds), None)
+    facts = [f for f in brief.get("facts") or [] if f["date"] == ds]
+    if any(f["main_ok"] for f in facts):
+        return ""
+    for g in brief.get("gaps") or []:
+        if lab and lab in (g.get("say") or []):
+            if g["kind"] == "day_not_in_forecast":
+                return "山の予報が、この日にはまだありません。"
+            if g["kind"] == "no_mountain_above":
+                return f"{go}点以上の山がありません。"
+    n = next((x for x in brief.get("hazard_counts") or [] if x["date"] == ds), None)
+    if not n or not n["above"]:
+        return ""
+    if n["all"]["total"]:
+        names = [h["label"] for f in facts if "hazard_hard" in f["main_ng"] for h in f["hazards"] if h["level"] in ("警戒", "危険")]
+        top = sorted(set(names), key=lambda x: (-names.count(x), x))[:1]
+        return f"{go}点以上の山はありますが、危険信号{f'({top[0]}など)' if top else ''}があるためすすめていません。"
+    return f"{go}点以上の山はありますが、点数のほかのくわしい値が無いためすすめていません。"
+
+
+def _empty_lines(slots, ps, extra, kinds=("mountain",), brief=None):
     """時間帯ごとに、おすすめ(段階 1)が無いときの 1 行(文は本人の決定 2026-12-15)。夜は棚の counts の理由を添える。"""
     out = {}
-    star = _starred(slots, ps)
+    star = _picked_slots(slots, ps)
+    mt = _picked_slots(slots, ps, ("mountain",))
     for key, _ in slots:
-        if key in star:
-            continue
         night = key.endswith(":night")
-        line = "この夜はすすめられる場所がありません。" if night else f"この日はすすめられる{'場所' if 'nature' in kinds else '山'}がありません。"
+        why = _no_mountain_reason(brief, key.split(":")[0]) if brief and not night and "mountain" in kinds and key not in mt else ""
+        if key in star:
+            if why:                                            # 生きものの名所だけをすすめた日: 山が無い理由を出す(小さい山のマークと並ぶため)
+                out[key] = f"この日はすすめられる山がありません。{why}"
+            continue
+        line = "この夜はすすめられる場所がありません。" if night else f"この日はすすめられる{'場所' if 'nature' in kinds else '山'}がありません。{why}"
         if key.endswith(":night"):
             r = extra["rn"].get(key.split(":")[0])
             a = ((r or {}).get("counts") or {}).get("all") or {}
@@ -561,10 +601,13 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
                     f'<span>{hatch} 分からない(地点の無いマス)</span>'
                     f'<br>色は夜のあいだの平均(0.25 度のマスごと)。星のマークは、晴れ間が 1 時間以上ある地点。<span id="rg"></span></div>')
     no_cloud = '' if (cloud_any or not hc["show_cloud"]) else '<p id="ncl" class="sub" style="display:none">雲の値が棚に無いため、雲は出していません。</p>'
+    only_nature = not any(k.endswith(":night") for k, _ in slots) and not any(p["kind"] in ("mountain", "stars") for p in ps) and bool(brief.get("nature"))
     legend_marks = "".join(f'<span><svg width="18" height="18" viewBox="-13 -13 26 26" style="vertical-align:-4px">{M.MARKS[k]}</svg> {n}</span> '
-                           for k, n in M.LEGEND)
+                           for k, n in M.LEGEND if not only_nature or k not in ("mountain", "stars"))
     rims = (f'<span><svg width="18" height="18" viewBox="-14 -14 28 28" style="vertical-align:-4px">{M.MARKS["mountain"]}<circle r="13" fill="none" stroke="{RIM["注意"]}" stroke-width="2"/></svg> 注意</span> '
             f'<span><svg width="18" height="18" viewBox="-14 -14 28 28" style="vertical-align:-4px">{M.MARKS["mountain"]}<circle r="13" fill="none" stroke="{RIM["警戒"]}" stroke-width="2"/></svg> 警戒</span>')
+    if only_nature:
+        rims = ""
     shelf = brief.get("shelf") or {}
     star_t = (brief.get("stars") or {}).get("data_time")
     times = []
@@ -575,6 +618,8 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
     has_stars = any(p["kind"] == "stars" for p in ps)
     attr = ("出典: 山 = ヤマビヨリ、" + ("星と雲" if cloud_any else "星") + " = ホシビヨリ(どちらも Open-Meteo の予報。Weather data by Open-Meteo.com(CC BY 4.0))、"
             "花・紅葉・野鳥 = イキモノビヨリ、海岸線と都市 = Natural Earth。" + ("星の地点は © OpenStreetMap contributors(ODbL)。" if has_stars else ""))
+    if only_nature:
+        attr = "出典: 花・紅葉・野鳥 = イキモノビヨリ、海岸線と都市 = Natural Earth。"
     data = {"counts": by_slot, "tiers": ["", tiers_txt[1], tiers_txt[2], tiers_txt[3], tiers_txt[4]],
             "empty": none_lines, "cloud": cloud_any, "regimes": {k: v for k, v in regimes.items()}, "start": hc["start_tier"]}
     js = ("const D=" + json.dumps(data, ensure_ascii=False, sort_keys=True) + ";"
@@ -610,9 +655,10 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
              '<p id="info" style="min-height:2.6em;margin:0 0 6px">マークを押すと、名前と予報や時期が出ます。</p>',
              f'<div class="sub" style="display:flex;flex-wrap:wrap;gap:4px 10px">{legend_marks}{rims}</div>',
              f'<p class="sub" style="font-size:12px">◎ 出発地({hesc(org["name"])})。点線の輪は出発地から {"km・".join(str(k) for k in hc["rings_km"])}km。'
-             '太い線は、同じ日に合わせる山と星。大きいマーク(名前つき)は答えですすめた場所、小さいマークはほかの候補。山のマークの縁の色は危険信号。</p>',
+             + ('' if only_nature else '太い線は、同じ日に合わせる山と星。') + '大きいマーク(名前つき)は答えですすめた場所、小さいマークはほかの候補。'
+             + ('' if only_nature else '山のマークの縁の色は危険信号。') + '</p>',
              (f'<p class="sub" style="font-size:12px">地図に出せない場所: {hesc("・".join(extra["no_coord"]))}</p>' if extra["no_coord"] else ""),
-             f'<p class="sub" style="font-size:12px">予報の時点: {hesc("・".join(times))}。{hesc(attr)}</p>',
+             '<p class="sub" style="font-size:12px">' + ("" if only_nature else f'予報の時点: {hesc("・".join(times))}。') + f'{hesc(attr)}</p>',
              '<p class="sub" style="font-size:12px">' + ("位置と雲は目安です。" if cloud_any else "位置は目安です。") + '</p>',
              f"<script>{js}</script>", "</body></html>"]
     return "\n".join(x for x in parts if x) + "\n"

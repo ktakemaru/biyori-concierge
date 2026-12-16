@@ -148,3 +148,16 @@
 - 天文暦 `de421.bsp`(無いときだけ 1 回): `hb_paths.py` の `_EphemerisLoad` が Skyfield の `Loader` に渡す。取得先は Skyfield 1.55(手元に入っている版)の `iokit.py` 64 行 `_JPL = 'https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/'` と 127 行 `('*.bsp', _JPL)`。
   実通信では確かめていない(転送先が別のホストなら、計測フックが止める)。`load.timescale()` は Skyfield に入っている表を使い、通信しない(`builtin=True` が既定)。
 - 光害・地平線のデータ(`step3_light_pollution/data/`・`step2_terrain/horizon_*.csv`)と `stargazing_spots.json` はリポジトリに入っていて、実行時に取得しない。
+
+## 登山が必要な地点(2026-12-16)
+
+- `site_index[].access`(`car`・`short_walk`・`mountaineering`・`excluded`・`null`)と、夜ごとの `requested_nights[].mountaineering_sites`(登山の地点で条件を通ったもの)を、`concierge/star_access.py` が読む。
+- ふだんは `mountaineering` と `excluded` を候補・件数・地図に入れない。登山を前提にした質問(`config.yaml` の `concierge.stars.access.climbing_words`)のときだけ `mountaineering` を候補に戻し、並びの先に置き、「登山が必要(一般向けではありません)」の決まった文(`star_lifts` の並び)を付ける。`verify` は、その地点を書いた答えに文が無ければ止める。
+- 棚の写しに `access` の欄が無いあいだは、`fallback_names` の地点だけを登山の地点とみなす。欄が載ったら使われない。
+
+## 夜空の暦と流星群(2026-12-16)
+
+- 流星群の事実 [M…] は、星の地点・雲によらない暦の事実なので、地点の無い夜にも作る。極大の夜は `highlights.showers[].night_date`、極大の前後と活動の期間の中の夜は `highlights.calendar[夜].showers[]`(新しい欄。無ければ極大の夜だけ)から読む。
+- `active` が真 → 「活動期間中(極大は○月○日)」。`null`(期間が分からない)→ 「極大(○月○日)の N 日前の夜」。偽(期間の外)→ 書かない。
+- 地点の無い夜には、決まった文 `lines.star_calendar`(流星群と、極大の夜は放射点・月の時間帯)を作る。続く夜は 1 行にまとめる。聞かれた日が 2 日以内のとき・質問に「流星」があるときは、写していない答えを `verify` が止める(ダイジェストは別)。
+- `shower_claim`: 「活動している」「よく見える」などは、`active` が真の事実の印がある文だけ。「極大の夜」は極大の夜だけ。

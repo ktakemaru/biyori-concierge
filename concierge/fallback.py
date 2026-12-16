@@ -344,7 +344,7 @@ def _hl_sentence(brief, ds, per_slot=None, facts=None):
         ids = list(dict.fromkeys(ids))
         out = f"{lab}に見られる星や惑星の目安は、{'、'.join(parts)}です。" + "".join(f"[{i}]" for i in ids)
     for f in [f for f in h["showers"] if f["date"] == ds]:
-        out += f"{f['label']}は、{f['name']}の極大の夜です。[{f['id']}]"
+        out += f"{f['label']}は、{f['name']}の{f.get('phase') or '極大の夜'}です。[{f['id']}]"
         ids.append(f["id"])
     return out, ids
 
@@ -385,9 +385,10 @@ def _star_notes(brief, shown):
 
 def _star_skips(brief):
     L = brief["lines"]
+    cal = [] if brief.get("digest") else [_ln(x) for x in L.get("star_calendar") or []]      # 星の地点が無い夜の流星群と月(2026-12-16)
     if not L["star_skips"]:
-        return []
-    out = [_ln(x) for x in L["star_skips"]][:MAX_SKIP_DAYS]
+        return cal
+    out = [_ln(x) for x in L["star_skips"]][:MAX_SKIP_DAYS] + cal
     if L["star_regime"] and any(t["regime"] == "ECMWF" and t["line"] for t in brief["stars"]["counts"]):
         out.append(_ln(L["star_regime"]))
     return out

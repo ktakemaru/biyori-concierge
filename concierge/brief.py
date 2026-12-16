@@ -24,6 +24,7 @@ from collect.yamabiyori import GO_THRESHOLD, HAZARD_HARD, RELIABLE_UP_TO_DAYS
 
 from . import dates as D
 from . import shelf as S
+from . import star_access as SA
 from . import stars as ST
 from . import nature as NT
 from . import livepoint as LP
@@ -625,6 +626,8 @@ def _day_compare(facts, counts_, all_by_day, days_in_forecast, c):
             verdict = "rain"
             parts = "、".join(f"{r['label']}が {r['rain']['say']}" for r in rows if r["rain"])
             text = dc["rain"].format(lead=lead["label"], parts=parts)
+    if text is None and len(ok) < len(rows) and dc.get("some_none"):      # すすめられる山が 0 座の日があれば「大きな差はありません」と書かない(2026-12-16)
+        text = dc["some_none"].format(none="・".join(r["label"] for r in rows if r["mains"] == 0))
     if text is None:
         text = dc["even"].format(days="と".join(labs) if len(labs) == 2 else "・".join(labs))
     return {"days": rows, "verdict": verdict, "lead": lead["date"] if lead else None,
@@ -811,6 +814,9 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
             use(f, "top")
             starts.append({"date": ds, "main": {"kind": "nature", "fact": f}, "adds": [],
                            "frames": [{"slot": s, "label": lab, "kind": k, "fact": f if s == "day_nature" else None} for s, lab, k in ST.FRAMES]})
+    if first:                                              # 2026-12-16(仮置き): 生きものだけの質問で、聞かれた種の名所は、案が作れなくても「例年は○月ごろ」と言えるように事実に残す
+        for f in [f for f in nd["pool"] if f.get("basis") == "species" and f.get("season") and f["selected_by"] is None][:max(0, top - len(used))]:
+            use(f, "season")
     allp = out + starts
     allp.sort(key=lambda p: (p["date"], (p["main"]["kind"] != "nature") if first else (p["main"]["kind"] == "nature")))
     nd["facts"] = sorted(used, key=lambda f: nd["pool"].index(f))
@@ -877,7 +883,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     ssh = S.load_stars(base) if star_keys and point is None else None          # 登録外の場所の夜空は、今回は取り直さない
     wcards = CL.load() if point is None else []                               # 冬の通行止めのカード(2026-12-07 夜 第1部。出典の欠けたカードは止める)
     wclosed = []                                                              # 外した地点(closed)
-    star = (ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys, winter=(wcards, wclosed))
+    star = (ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys, winter=(wcards, wclosed), climbing=SA.climbing(question, c))
             if ssh and ssh["ok"] else None)
     all_by_day, coords = {}, {}                                               # 日ごとの、その日の山の事実の全部(星の近くの山を探す)
     gaps, lines, facts = [], {}, []
@@ -1047,9 +1053,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     gap("no_safety_info", "山の難しさ・必要な装備・積雪や凍結・ルートの状態・所要時間は、この予報からは判断できません。")
     if star_keys and star is None:
         gap("interest_not_mountain", "星の予報は今回使えませんでした。")
-    for t in (star or {}).get("counts") or []:
-        if t["state"] == "not_examined":
-            gap("star_not_examined", f"{t['label']}は、{ST.NOT_EXAMINED}", [t["label"]])
+    for ts in ST.not_examined_runs((star or {}).get("counts") or []):         # 続く夜は 1 行にまとめる(2026-12-16 本人の決定)
+        gap("star_not_examined", ST.not_examined_text(ts), [t["label"] for t in ts])
     hl_gap_at = len(gaps)                  # 見どころの足りないもの(no_star_objects)の位置。見どころは案のあとに作り直すので、文はそこで入れる
     if other_ints:
         v = _vocab()["interests"]
@@ -1072,7 +1077,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         star["facts"] += add_s
         ST.cut_highlights(star)                                               # 見どころは、案に入る地点の晴れ間を合わせた幅で(2026-11-29)
         hl, at = star.get("hl"), len(gaps)                                    # 見どころの事実が無いとき(古い版の出力・その夜が null)だけ
-        if not hl or not (hl["facts"] or hl["showers"]):
+        if not hl or not hl["facts"]:
             gap("no_star_objects", "どの星や惑星が見えるかは、この予報に含まれていません。")
         elif hl["null_nights"]:
             gap("no_star_objects", f"{'・'.join(hl['null_nights'])}は、どの星や惑星が見えるかが、この予報に含まれていません。", hl["null_nights"])
@@ -1390,8 +1395,8 @@ def render_md(b):
     if b.get("stars"):
         for x in ST.all_lines(b):
             note = {f["id"]: f["name"] for f in b["stars"]["facts"]}.get(x.get("fact"))
-            kind = "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else "リフト要"
-            out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
+            kind = "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要"
+            out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note or kind.startswith("流星群") else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
     tail_note = {"data_runs": "モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く",
                  "when_notice": "答えの最初の文。書かなくても verify が答えのいちばん最初に置く"}
     for key in TAIL_KEYS:
