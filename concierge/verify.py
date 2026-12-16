@@ -991,6 +991,8 @@ def check(draft, brief):
             plain = plain.replace(x["label"], "　")
         for n in sorted(X.star.short, key=len, reverse=True):      # 2 回目からの短い名前も
             plain = plain.replace(n, "　")
+    for n in _proper_names(brief):               # 生きものの名所・市町村・発信元の名前(「印西市」の「印」など。2026-12-16)
+        plain = plain.replace(n, "　")
     plain_n = exempt_re.sub(" ", _norm(plain))
     for line in plain_n.split(NL):
         for rx in W["internal"]:
@@ -1068,6 +1070,15 @@ def place_winter(body, X, mre):
     while j > 0 and rows[j - 1].strip() != "":
         j -= 1
     return NL.join(rows[:j] + [f"{g['text']}[{g['id']}]"] + rows[j:]) + (NL if body.endswith(NL) else "")
+
+
+def _proper_names(brief):
+    """資料にある生きものの名所・都県・市町村・発信元の名前(長い順)。内部の言葉の検査から外すためだけに使う(文や説明は入れない)。"""
+    nat = brief.get("nature") or {}
+    out = set()
+    for f in list(nat.get("facts") or []) + list(nat.get("map_pool") or []):
+        out |= {f.get("name"), f.get("prefecture"), f.get("city"), *(f.get("sources") or []), *(e.get("source") for e in f.get("evidence") or [])}
+    return sorted((n for n in out if isinstance(n, str) and len(n) > 1), key=lambda n: (-len(n), n))
 
 
 def _check_day_compare(X, body, present, free, errs):
