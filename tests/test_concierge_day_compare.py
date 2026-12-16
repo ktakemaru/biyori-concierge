@@ -50,6 +50,14 @@ class Verdicts(unittest.TestCase):
         self.assertEqual((x["verdict"], x["lead"]), ("even", None))
         self.assertEqual(x["text"], "山の条件は、12月12日(土)と12月13日(日)で大きな差はありません。")
 
+    def test_a_day_without_mountains_is_said_instead_of_even(self):
+        """すすめられる山が 0 座の日があれば「大きな差はありません」と書かない(本人の決定 2026-12-16)。"""
+        d3 = date(2026, 12, 14)
+        fs = [_f("2026-12-12", 10, "a"), _f("2026-12-13", 20, "b")]
+        x = B._day_compare(fs, _counts("2026-12-12", "2026-12-13"), {"2026-12-12": fs[:1], "2026-12-13": fs[1:], "2026-12-14": []}, [D1, D2, d3], self.c)
+        self.assertEqual((x["verdict"], x["lead"]), ("even", None))
+        self.assertEqual(x["text"], "12月14日(月)は、すすめられる山がありません。")
+
     def test_only_one_day_with_mountains(self):
         fs = [_f("2026-12-13", 50, "b")]
         x = self.run_(fs, {"2026-12-12": [], "2026-12-13": fs})

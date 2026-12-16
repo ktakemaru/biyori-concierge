@@ -626,6 +626,8 @@ def _day_compare(facts, counts_, all_by_day, days_in_forecast, c):
             verdict = "rain"
             parts = "、".join(f"{r['label']}が {r['rain']['say']}" for r in rows if r["rain"])
             text = dc["rain"].format(lead=lead["label"], parts=parts)
+    if text is None and len(ok) < len(rows) and dc.get("some_none"):      # すすめられる山が 0 座の日があれば「大きな差はありません」と書かない(2026-12-16)
+        text = dc["some_none"].format(none="・".join(r["label"] for r in rows if r["mains"] == 0))
     if text is None:
         text = dc["even"].format(days="と".join(labs) if len(labs) == 2 else "・".join(labs))
     return {"days": rows, "verdict": verdict, "lead": lead["date"] if lead else None,
