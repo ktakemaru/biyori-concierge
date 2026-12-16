@@ -124,8 +124,12 @@ def sentence_errors(X, s, t, sites, ids, mk):
                f"「{f['label']}」か「{ST.night_says(date.fromisoformat(f['date']))[1]}」と書く")
             break
     if star:
+        t_free = t                                 # 続く夜をまとめた決まった文(「12月30日〜1月4日の夜は…」。2026-12-16)だけは、夜の幅を書いてよい
+        for g in X.b["gaps"]:
+            if g["kind"] == "star_not_examined":
+                t_free = t_free.replace(g["text"], " ").replace(g["text"].rstrip("。"), " ")
         for rx in R["bad_night"]:
-            m = re.search(rx, t)
+            m = re.search(rx, t_free)
             if m:
                 right = (ss + ts + hs)[0]["label"] if ss + ts + hs else "28日(土)の夜"
                 mk("night_label", f"星の夜を「{m.group(0)}」と書いている", f"夜の始まりの日で「{right}」と書く")

@@ -221,6 +221,25 @@ def _night_fact(d, night, in_range, max_km, origin_name, min_hours, B):
     return dict(out, state="none_passed", say=say)
 
 
+def not_examined_runs(counts):
+    """雲の予報を調べていない夜 → 日付の続く夜ごとのまとまり [[t, …], …](間の夜を調べていれば分ける)。"""
+    out = []
+    for t in sorted((t for t in counts if t["state"] == "not_examined"), key=lambda t: t["date"]):
+        if out and (date.fromisoformat(t["date"]) - date.fromisoformat(out[-1][-1]["date"])).days == 1:
+            out[-1].append(t)
+        else:
+            out.append([t])
+    return out
+
+
+def not_examined_text(ts):
+    """まとまり 1 つの文。1 夜だけなら今までの文のまま。2 夜以上は「12月30日〜1月4日の夜は、雲の予報をまだ調べていません。」。"""
+    if len(ts) == 1:
+        return f"{ts[0]['label']}は、{NOT_EXAMINED}"
+    a, b = (date.fromisoformat(t["date"]) for t in (ts[0], ts[-1]))
+    return f"{a.month}月{a.day}日〜{b.month}月{b.day}日の夜は、雲の予報をまだ調べていません。"
+
+
 def is_osm(f):
     """星の地点の事実が OSM 由来か(ODbL の表示が要るか)。origin の無い地点は OSM 由来とみなす。"""
     return f.get("origin") is None or f["origin"] in OSM_ORIGINS

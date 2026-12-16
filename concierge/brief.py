@@ -1053,9 +1053,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     gap("no_safety_info", "山の難しさ・必要な装備・積雪や凍結・ルートの状態・所要時間は、この予報からは判断できません。")
     if star_keys and star is None:
         gap("interest_not_mountain", "星の予報は今回使えませんでした。")
-    for t in (star or {}).get("counts") or []:
-        if t["state"] == "not_examined":
-            gap("star_not_examined", f"{t['label']}は、{ST.NOT_EXAMINED}", [t["label"]])
+    for ts in ST.not_examined_runs((star or {}).get("counts") or []):         # 続く夜は 1 行にまとめる(2026-12-16 本人の決定)
+        gap("star_not_examined", ST.not_examined_text(ts), [t["label"] for t in ts])
     hl_gap_at = len(gaps)                  # 見どころの足りないもの(no_star_objects)の位置。見どころは案のあとに作り直すので、文はそこで入れる
     if other_ints:
         v = _vocab()["interests"]
