@@ -2,10 +2,13 @@
 import copy
 import json
 import unittest
+from datetime import date
 
 from test_concierge_stars import DAY_FIX, STARS, make, stars_edit
 
+from concierge import fallback as F
 from concierge import star_access as SA
+from concierge import verify as V
 from concierge.common import config
 
 Q_PLAIN, Q_CLIMB = "土曜の夜に星を見たい", "山小屋に泊まって星を撮りたい"
@@ -74,6 +77,58 @@ class Apply(unittest.TestCase):
         self.mark("excluded")
         for climb in (False, True):
             self.assertNotIn(self.sid, {x["site_id"] for x in self.night(SA.apply(self.n, climb, self.c)[0])["sites"]})
+
+
+class WinterNote(unittest.TestCase):
+    """登山の地点の冬山の注意(本人の決定 2026-12-17)。棚の欄を使い、欄の無い棚では同じ条件(11〜5 月)で決める。"""
+
+    def test_months_without_the_column(self):
+        for m in range(1, 13):
+            self.assertEqual(SA.winter_note({}, date(2026, m, 15)), SA.WINTER_NOTE if m >= 11 or m <= 5 else None, m)
+
+    def test_the_column_wins(self):
+        self.assertEqual(SA.winter_note({"winter_note": "棚の文。"}, date(2026, 7, 1)), "棚の文")
+        self.assertIsNone(SA.winter_note({"winter_note": None}, date(2026, 12, 1)))
+
+    def test_in_the_answer_and_required(self):
+        plain = make(self, interest=STARS, q=Q_PLAIN)
+        sid = next(f for f in plain["stars"]["facts"] if f["date"] == "2026-11-28")["site_id"]
+
+        def mark(d):
+            for x in d["site_index"]:
+                x["access"] = "mountaineering" if x["site_id"] == sid else None
+        b = make(self, interest=STARS, q=Q_CLIMB, edit=stars_edit(mark))
+        f = next(f for f in b["stars"]["facts"] if f["site_id"] == sid)
+        line = next(x for x in b["lines"]["star_lifts"] if x["fact"] == f["id"])
+        self.assertTrue(line["text"].endswith(f"は、{SA.NOTE}。{SA.WINTER_NOTE}。"), line)
+        self.assertNotIn(SA.WINTER_NOTE, json.dumps(plain["lines"], ensure_ascii=False))
+        text = F.draft(b)
+        self.assertIn(line["text"], text)
+        r = V.check(text, b)
+        self.assertTrue(r["ok"], r["errors"])
+        bad = V.check(text.replace(SA.WINTER_NOTE + "。", ""), b)
+        self.assertFalse(bad["ok"])
+
+
+class SiteNote(unittest.TestCase):
+    def test_site_note_is_said_and_required(self):
+        """棚に地点の注意の文(site_note)があれば、その地点をすすめるときに必ず出す(本人の決定 2026-12-17)。"""
+        note = "冬期は富士スバルラインが通行止めになります"
+        plain = make(self, interest=STARS, q=Q_PLAIN)
+        sid = next(f for f in plain["stars"]["facts"] if f["date"] == "2026-11-28")["site_id"]
+
+        def mark(d):
+            for x in d["site_index"]:
+                x["site_note"] = note if x["site_id"] == sid else None
+        b = make(self, interest=STARS, q=Q_PLAIN, edit=stars_edit(mark))
+        f = next(f for f in b["stars"]["facts"] if f["site_id"] == sid)
+        (line,) = [x for x in b["lines"]["star_lifts"] if note in x["text"] and x["fact"] == f["id"]]
+        text = F.draft(b)
+        self.assertIn(line["text"], text)
+        r = V.check(text, b)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn("line_missing", [e["code"] for e in V.check(text.replace(line["text"], ""), b)["errors"]])
+        self.assertNotIn(note, json.dumps(plain["lines"], ensure_ascii=False))
 
 
 class InBrief(unittest.TestCase):

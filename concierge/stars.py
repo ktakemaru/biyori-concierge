@@ -319,8 +319,20 @@ def highlight_facts(hl, d, window=None):
     return facts, shower_facts(hl, d), unver
 
 
+# 「活動期間中」と書くのは、極大の夜の前後この夜数まで(本人の決定 2026-12-17。ホシビヨリの METEOR_TEXT_NIGHTS と同じ)
+SHOWER_ACTIVE_NIGHTS = 3
+
+
+def _says_active(x):
+    """その夜に「活動期間中」と書いてよいか: 出典のある活動の期間の中で、極大の夜の前後 SHOWER_ACTIVE_NIGHTS 夜まで。
+    期間だけで決めていたころの棚(active_text が期間の全部の夜にある)でも同じに判断する。"""
+    n = x.get("nights_from_peak")
+    return bool(x.get("active")) and n is not None and abs(n) <= SHOWER_ACTIVE_NIGHTS
+
+
 def _calendar_rows(hl, ds):
-    """その夜の流星群 → [(流星群の値, 段階)]。段階: peak(極大の夜)/ active(活動の期間の中。出典のある期間だけ)/ near(極大の前後の夜で、期間が分からない)。
+    """その夜の流星群 → [(流星群の値, 段階)]。段階: peak(極大の夜)/ active(活動の期間の中で、極大の前後 3 夜まで。出典のある期間だけ)/
+    near(極大の前後の夜で、期間が分からない)。
     暦(highlights.calendar。ホシビヨリ 2026-12-16 の新しい欄)があれば暦から、無ければ今までどおり showers の極大の夜だけ。"""
     base = {x["id"]: x for x in hl.get("showers") or []}
     rows = ((hl.get("calendar") or {}).get(ds) or {}).get("showers") or []
@@ -331,8 +343,8 @@ def _calendar_rows(hl, ds):
     for x in rows:
         if x["id"] in have:
             continue
-        kind = "peak" if x.get("nights_from_peak") == 0 else "active" if x.get("active") else "near" if x.get("active") is None else None
-        if kind is None:                                          # 期間の外の夜(active が偽)は書かない
+        kind = "peak" if x.get("nights_from_peak") == 0 else "active" if _says_active(x) else "near" if x.get("active") is None else None
+        if kind is None:                                          # 期間の外の夜(active が偽)と、極大から 4 夜以上離れた夜は書かない
             continue
         out.append((dict({k: base.get(x["id"], {}).get(k) for k in ("zhr_note", "radiant_min_alt_deg")}, **x), kind))
     return out
@@ -425,6 +437,19 @@ def calendar_lines(counts, showers):
             lab = fs[0]["label"] if len(fs) == 1 else f"{a.month}月{a.day}日〜{b.month}月{b.day}日の夜"
             out.append({"text": f"{lab}は、{fs[0]['name']}の{fs[0]['phase']}です。", "fact": fs[0], "dates": [x["date"] for x in fs]})
     return sorted(out, key=lambda x: x["dates"][0])
+
+
+def peak_lines(star_doc, lines, digest):
+    """期間(2 日以上)を聞かれた答えに必ず入れる、流星群の極大の夜の 1 行 → [{text, fact, dates}]。極大の夜が期間に入らなければ空(本人の決定 2026-12-17)。
+    ダイジェストでは極大の夜ごと。ほかの答えでは、同じ夜の流星群と月の文(star_calendar)が無いときだけ(あるときはその文を必須にする。stars_verify)。"""
+    have = set() if digest else {x["fact"] for x in lines.get("star_calendar") or []}
+    out = []
+    for f in (star_doc.get("highlights") or {}).get("showers") or []:
+        if f.get("phase_kind", "peak") != "peak" or not f.get("peak_time") or f["id"] in have:
+            continue
+        p = datetime.fromisoformat(f["peak_time"]).astimezone(JST)
+        out.append({"text": f"{f['label']}は、{f['name']}の極大({md_label(p.date())} {clock(f['peak_time'], p.date())})の夜です。", "fact": f["id"], "dates": [f["date"]]})
+    return out
 
 
 def _inside(t, span):
@@ -582,6 +607,12 @@ def build(sh, target, origin, now, c, B, interests=(), winter=None, climbing=Fal
             if access.get(s["site_id"]) == SA.MOUNTAINEERING:
                 f["access"] = SA.MOUNTAINEERING
                 f["say"].append(SA.NOTE)
+                wn = SA.winter_note(s, d)                          # 冬山の注意(2026-12-17)。決まった文(star_lifts)に続けて出す
+                if wn:
+                    f["winter_note"] = wn
+            sn = s.get("site_note") or sites[s["site_id"]].get("site_note")      # 地点の注意の文(棚にあるときだけ。2026-12-17)
+            if sn:
+                f["site_note"] = sn.rstrip("。")
             if f["distance_km"] <= max_km:
                 cands.append(f)
         cands.sort(key=lambda f: site_key(f, f["distance_km"]))
@@ -736,8 +767,10 @@ def finish(stars, plans, start_line, B, c):
     L = [{"key": k, "text": stars["lines"][k]} for k in LINE_KEYS + NEW_LINE_KEYS if k in stars["lines"]]
     L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}はリフト要の地点で、運行は確かめていません。", "fact": f["id"]}
           for f in facts if f["requires_lift_access"]]
-    L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{SA.NOTE}。", "fact": f["id"]}      # リフトの文と同じ扱い(書いたら必ず写す)
+    L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{SA.NOTE}。" + (f"{f['winter_note']}。" if f.get("winter_note") else ""), "fact": f["id"]}      # リフトの文と同じ扱い(書いたら必ず写す)
           for f in facts if f.get("access") == SA.MOUNTAINEERING]
+    L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{f['site_note']}。", "fact": f["id"]}      # 地点の注意(冬期の通行止めなど)。書いたら必ず写す
+          for f in facts if f.get("site_note")]
     L += [{"key": "star_skips", "text": t["line"], "fact": t["id"], "date": t["date"]} for t in stars["counts"] if t["line"]]
     L += [{"key": "star_showers", "text": f["line_text"], "fact": f["id"]} for f in (hl or {}).get("showers") or []]
     L += [{"key": "star_calendar", "text": x["text"], "fact": x["fact"]["id"], "dates": x["dates"]} for x in calendar_lines(stars["counts"], (hl or {}).get("showers") or [])]
@@ -769,7 +802,8 @@ def all_lines(brief):
     """資料の星の決まった文の全部(星の無い資料なら空)。"""
     L = brief["lines"]
     return ([L[k] for k in LINE_KEYS + NEW_LINE_KEYS if L.get(k)] + list(L.get("star_lifts") or []) + list(L.get("star_skips") or [])
-            + list(L.get("star_showers") or []) + list(L.get("star_calendar") or []) + list(L.get("star_window_ends") or []) + ([L["star_lead_time"]] if L.get("star_lead_time") else []))
+            + list(L.get("star_showers") or []) + list(L.get("star_calendar") or []) + list(L.get("star_window_ends") or []) + ([L["star_lead_time"]] if L.get("star_lead_time") else [])
+            + list(L.get("star_peak") or []))
 
 
 RULES = [
@@ -802,7 +836,7 @@ HL_RULES = [
 
 
 CALENDAR_RULE = ("星の地点が無い夜でも、流星群と月の決まった文 [L…](star_calendar)は写してよい(聞かれた日が 2 日以内のとき・流星群を聞かれたときは必ず写す。"
-                 "ダイジェストには書かない)。流星群が「活動している」「よく見える」と書けるのは、活動期間中の事実 [M…] のある夜だけ。「極大の夜」と書けるのは極大の夜だけ。")
+                 "ダイジェストには書かない)。期間を聞かれた答えでは、極大の夜の 1 行 [L…](star_peak)があれば必ず写す(ダイジェストでも、段のあとに写す)。流星群が「活動している」「よく見える」と書けるのは、活動期間中の事実 [M…] のある夜だけ。「極大の夜」と書けるのは極大の夜だけ。")
 ODBL_RULE = ("星の帰属の文は 2 つある。OSM 由来の地点(資料に「OSM 由来の地点」とある地点)を 1 つでも書いた・すすめた答えは、ODbL のある文 [L…](star_attribution)を写す。"
              "OSM 由来の地点を書かない答えだけ、ODbL の無い文 [L…](star_attribution_plain)を写してよい。")
 

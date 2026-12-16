@@ -3,7 +3,7 @@
 import json
 import unittest
 
-from test_concierge_nature import base_hl, build
+from test_concierge_nature import ALL, base_hl, build
 from test_concierge_stars import edit_json
 
 from concierge import fallback as F
@@ -63,6 +63,16 @@ class ZeroNight(unittest.TestCase):
         r = V.check(F.draft(d), d)
         self.assertTrue(r["ok"], r["errors"])
 
+    def test_active_only_within_three_nights_of_the_peak(self):
+        """期間の中でも、極大の夜から 4 夜以上離れた夜は「活動期間中」と書かない(本人の決定 2026-12-17。棚の active_text があっても)。"""
+        for n in (-10, -4, 4):
+            d = make(self, ZERO, {ZERO: row(n, True)})
+            self.assertEqual((cal(d), d["stars"]["highlights"]["showers"]), ([], []), n)
+            r = V.check(F.draft(d) + "\n\n4日(金)の夜は、ふたご座流星群の活動期間中です。", d)
+            self.assertIn("shower_claim", [e["code"] for e in r["errors"]], n)
+        for n in (-3, 3):
+            self.assertEqual(cal(make(self, ZERO, {ZERO: row(n, True)})), ["12月4日(金)の夜は、ふたご座流星群の活動期間中(極大は12月14日)です。"], n)
+
     def test_outside_the_period_is_not_a_fact(self):
         d = make(self, ZERO, {ZERO: row(-10, False)})
         self.assertEqual((cal(d), d["stars"]["highlights"]["showers"]), ([], []))
@@ -71,6 +81,43 @@ class ZeroNight(unittest.TestCase):
         d = make(self, ZERO, {ZERO: row(-3, None)})
         self.assertEqual(cal(d), ["12月4日(金)の夜は、ふたご座流星群の極大(12月14日)の3日前の夜です。"])
         self.assertNotIn("活動", json.dumps(d["stars"]["highlights"]["showers"], ensure_ascii=False))
+
+
+class PeakInPeriod(unittest.TestCase):
+    """期間を聞かれた答えには、極大の夜が期間に入るときだけ、極大の夜の 1 行(本人の決定 2026-12-17)。"""
+    TEXT = "12月14日(月)の夜は、ふたご座流星群の極大(12月14日(月) 23:00)の夜です。"
+
+    def digest(self, when):
+        base = base_hl(self)
+
+        def fn(d):
+            d["highlights"]["calendar"] = {f"2026-12-{n}": {"night_date": f"2026-12-{n}", "moon": {}, "showers": [row(n - 14, True)]} for n in range(11, 17)}
+            for x in d["highlights"]["showers"]:
+                x.update(peak_time="2026-12-14T23:00:00+09:00", night_date="2026-12-14")
+        edit_json(base / "shelf" / "hoshibiyori" / "stars.json", fn)
+        return build(self, "来週のおすすめを教えて", ALL, nature=None, base=base, when=when)
+
+    def test_digest_of_a_period_says_the_peak_night(self):
+        d = self.digest("2026-12-12..2026-12-16")
+        self.assertTrue(d.get("digest"))
+        self.assertEqual([x["text"] for x in d["lines"]["star_peak"]], [self.TEXT])
+        r = V.check(F.draft(d), d)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn(self.TEXT, r["final"])
+        self.assertIn("line_missing", [e["code"] for e in V.check(F.draft(d).replace(self.TEXT, ""), d)["errors"]])
+
+    def test_not_when_the_peak_is_outside_or_one_day(self):
+        for when in ("2026-12-15..2026-12-16", "2026-12-11..2026-12-13", "2026-12-14"):
+            d = self.digest(when)
+            self.assertNotIn("star_peak", d["lines"], when)
+
+    def test_other_answers_need_the_calendar_line(self):
+        d = make(self, "2026-12-12..2026-12-16", {"2026-12-14": row(0, True, peak_time="2026-12-14T23:00:00+09:00")}, q="来週、星を見たい")
+        self.assertNotIn("star_peak", d["lines"])
+        (line,) = cal(d)
+        text = F.draft(d)
+        self.assertTrue(V.check(text, d)["ok"])
+        self.assertIn("line_missing", [e["code"] for e in V.check(text.replace(line, ""), d)["errors"]])
 
 
 class Claims(unittest.TestCase):

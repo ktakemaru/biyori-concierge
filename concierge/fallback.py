@@ -386,6 +386,7 @@ def _star_notes(brief, shown):
 def _star_skips(brief):
     L = brief["lines"]
     cal = [] if brief.get("digest") else [_ln(x) for x in L.get("star_calendar") or []]      # 星の地点が無い夜の流星群と月(2026-12-16)
+    cal += [_ln(x) for x in L.get("star_peak") or []]                                         # 期間の答えの、極大の夜の 1 行(2026-12-17)
     if not L["star_skips"]:
         return cal
     out = [_ln(x) for x in L["star_skips"]][:MAX_SKIP_DAYS] + cal

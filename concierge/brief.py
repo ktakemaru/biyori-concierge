@@ -1196,6 +1196,12 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         for x in wlines:
             n += 1
             lines_out["winter"].append({"id": f"L{n}", "text": x["text"], "key": x["key"], "facts": x["facts"]})
+    peaks = ST.peak_lines(star_doc, lines_out, digest is not None) if star_doc and len(target) > 1 else []
+    if peaks:                                     # 期間を聞かれた答え: 流星群の極大の夜が期間に入るときだけ、その 1 行(本人の決定 2026-12-17)。番号はいちばんあと
+        lines_out["star_peak"] = []
+        for x in peaks:
+            n += 1
+            lines_out["star_peak"].append({"id": f"L{n}"} | x)
     doc = {"schema": SCHEMA, "id": None, "question": question, "now": iso(now),
            "when": {"spec": W["spec"], "rule": W["rule"], "days": W["days"], "today": W["today"]} | ({"cutoff": W["cutoff"], "tonight": W["tonight"]} if W.get("tonight") else {}),
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
@@ -1395,7 +1401,7 @@ def render_md(b):
     if b.get("stars"):
         for x in ST.all_lines(b):
             note = {f["id"]: f["name"] for f in b["stars"]["facts"]}.get(x.get("fact"))
-            kind = "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要"
+            kind = "流星群の極大の夜。必ず写す" if x in (L.get("star_peak") or []) else "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要" if "リフト要" in x["text"] or not note else "地点の注意。書いたら必ず写す"
             out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note or kind.startswith("流星群") else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
     tail_note = {"data_runs": "モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く",
                  "when_notice": "答えの最初の文。書かなくても verify が答えのいちばん最初に置く"}
