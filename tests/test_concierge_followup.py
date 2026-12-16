@@ -149,6 +149,26 @@ class WordsAndNames(unittest.TestCase):
         got = NT.flower_names(ev, NV["states"], NV["flower_list_labels"], date(2026, 11, 28), NV["not_flower_names"])
         self.assertEqual([x["name"] for x in got], ["サクラ"])
 
+    def test_sentence_state_is_shortened(self):
+        """状態が 1 つの文のとき(くりはま花の国の「花の国一番の大きさを誇る立寒椿が見頃です」)。前回の「1月3日のおすすめ」で、
+        「見頃ですでした」と崩れ、「一番」が比べ方の検査に当たった(2026-12-17)。"""
+        from datetime import date
+        from concierge import fallback as F
+        from concierge import nature as NT
+        from concierge.common import verify_rules
+        NV = verify_rules()["nature"]
+
+        def got(text):
+            ev = [{"kind": "current", "observed": "2026-12-11", "source_fact": "F034", "source": "くりはま花の国", "part": "県木の広場",
+                   "content": f"くりはま花の国(県木の広場): タチカンツバキ: {text}(12/11時点、くりはま花の国)"}]
+            return NT.flower_names(ev, NV["states"], NV["flower_list_labels"], date(2027, 1, 3), NV["not_flower_names"], NV["not_now_words"])
+        (x,) = got("県木の広場では花の国一番の大きさを誇る立寒椿が見頃です")
+        self.assertEqual((x["name"], x["state"]), ("タチカンツバキ", "見頃"))
+        s = F._nature_sentence({"id": "E005", "name": "くりはま花の国", "distance_say": None, "subject": "flowers", "flower_names": [x]})
+        self.assertEqual(s, "くりはま花の国では、12月11日時点で、県木の広場のタチカンツバキが見頃でした。[E005]")
+        self.assertEqual(got("開花中")[0]["state"], "開花中")                            # 語だけの状態は今までどおり
+        self.assertEqual(got("もうすぐ立寒椿が見頃です")[0]["state"], "もうすぐ立寒椿が見頃")      # まだ先の文は縮めない(「です」だけ外す)
+
     def test_aoba_is_not_a_state(self):
         from concierge.common import verify_rules
         self.assertNotIn("青葉", verify_rules()["nature"]["states"])

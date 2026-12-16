@@ -335,7 +335,16 @@ def map_pool(nd):
 FLOWER_NAME = r"[一-龥ァ-ヴー]{1,12}"
 
 
-def flower_names(ev, states, labels, first, stop=()):
+def short_state(state, st_re, not_now=()):
+    """状態が 1 つの文(「…を誇る立寒椿が見頃です」)のとき、状態の語だけにする(→「見頃」)。文のまま使うと、元の文の比べる言葉
+    (「花の国一番」)まで答えに入り、「見頃ですでした」と崩れる(2026-12-17)。not_now の語がある文(まだ先・過ぎたの意味)と、ほかの形の文は、文末の「です」だけを外す。"""
+    m = re.search(rf"(?:が|は)({st_re})です$", state)
+    if m and not any(w in state for w in not_now):
+        return m.group(1)
+    return re.sub(r"です$", "", state) or state
+
+
+def flower_names(ev, states, labels, first, stop=(), not_now=()):
     """3-3: 花の名所の事実の文から、花の名前と状態(と時点)。→ [{name, state, date, fact, source}](新しい順・同じ名前は 1 回)。
     形は 3 つだけ(推測で広げない): 「サザンカ: 開花中(11/27時点…)」・「見ごろの植物: サザンカ・秋バラ」(labels の見出し)・
     「皇帝ダリアは満開」「曙が開花」。状態は states の語を含むものだけ。日付は事実の観察の日(候補の「状態不明」の日付は使わない)。"""
@@ -355,7 +364,7 @@ def flower_names(ev, states, labels, first, stop=()):
         if not found:
             m = re.match(rf"({FLOWER_NAME})[:：]\s*([^()（）。:：]*?(?:{st_re})[^()（）。:：]*)。?$", body)
             if m:
-                found.append((m.group(1), m.group(2).strip()))
+                found.append((m.group(1), short_state(m.group(2).strip(), st_re, not_now)))
         if not found:
             found += [(m.group(1), m.group(2)) for m in re.finditer(rf"({FLOWER_NAME})(?:は|が)({st_re})", body)]
         for n, st in found:
@@ -509,7 +518,7 @@ def select(nat, keys, target_days, org, c, B):
         else:
             stale = [e["stale_days"] for e in ev if e["kind"] == "current" and e.get("stale_days")]
         src = newer["source"] if newer else _current_source(cand, ev)
-        fl = flower_names(ev, NV["states"], NV.get("flower_list_labels") or [], first, NV.get("not_flower_names") or []) if sub == "flowers" else []
+        fl = flower_names(ev, NV["states"], NV.get("flower_list_labels") or [], first, NV.get("not_flower_names") or [], NV.get("not_now_words") or []) if sub == "flowers" else []
         say = [name, _base(name), SUBJECT_LABEL[sub]]
         if dsay:
             say += [dsay, dsay.replace("直線で", "")]
