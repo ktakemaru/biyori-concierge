@@ -205,6 +205,7 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
             p["ids"].append(fid)
         if fid in E and tier == 1 and NT.has_current(E[fid]):
             p["current"] = True                                       # 今年の現況のある生きものの名所(★ の判定。2026-12-16)
+            p["current_date"] = max(filter(None, (p.get("current_date"), NT.latest_current(E[fid]))), default=None)
         if fid:
             p["by_id"].setdefault(fid, []).append(slot)
         return True
@@ -519,8 +520,12 @@ def _picked_slots(slots, ps, kinds=None):
 
 def _starred(slots, ps):
     """ボタンに ★ を付ける時間帯の key: 山・星のおすすめがあるか、今年の現況のある生きものの名所をすすめた時間帯(本人の決定 2026-12-16)。
-    今年の現況の無い(例年の時期だけの)生きものの名所は日を選ばないので、それだけの日には付けない。"""
-    return [k for k, _ in slots if any(p["st"].get(k) == 1 and (p["kind"] in ("mountain", "stars") or p.get("current")) for p in ps)]
+    今年の現況の無い(例年の時期だけの)生きものの名所は日を選ばないので、それだけの日には付けない。現況が、その日から見て
+    nature.STAR_STALE_DAYS 日以上前のものだけの日にも付けない(本人の決定 2026-12-17)。"""
+    def fresh(p, k):
+        d = p.get("current_date")
+        return bool(p.get("current")) and (d is None or (date.fromisoformat(k[:10]) - date.fromisoformat(d)).days < NT.STAR_STALE_DAYS)
+    return [k for k, _ in slots if any(p["st"].get(k) == 1 and (p["kind"] in ("mountain", "stars") or fresh(p, k)) for p in ps)]
 
 
 def _no_mountain_reason(brief, ds):

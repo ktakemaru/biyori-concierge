@@ -24,6 +24,19 @@ class Star(unittest.TestCase):
         self.assertEqual(MH._starred(DAYS, [place("flowers", both), place("mountain", both[:1])]), both[:1])
         self.assertEqual(MH._starred(DAYS, [place("mountain", both, tier=3)]), [])
 
+    def test_old_current_gives_no_star(self):
+        """その日から見て 8 日以上前の現況だけの日には付けない(本人の決定 2026-12-17)。山・星のおすすめがある日は今までどおり。"""
+        both = [k for k, _ in DAYS]                                       # 12/19・12/20
+        old = place("flowers", both, current=True, current_date="2026-12-12")      # 19 日は 7 日前、20 日は 8 日前
+        self.assertEqual(MH._starred(DAYS, [old]), both[:1])
+        self.assertEqual(MH._starred(DAYS, [old, place("mountain", both[1:])]), both)
+        self.assertEqual(MH._starred(DAYS, [old, place("birds", both, current=True, current_date="2026-12-18")]), both)
+
+    def test_latest_current(self):
+        self.assertEqual(NT.latest_current({"current_state": "見頃", "current_date": "2026-12-10", "bird_records": [{"date": "2026-12-12"}],
+                                            "flower_names": [{"date": "2026-12-11"}]}), "2026-12-12")
+        self.assertIsNone(NT.latest_current({"current_state": "状態不明", "current_date": "2026-12-10"}))
+
     def test_has_current(self):
         self.assertTrue(NT.has_current({"current_state": "見頃", "current_date": "2026-12-10"}))
         self.assertTrue(NT.has_current({"bird_records": [{}]}))

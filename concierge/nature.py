@@ -281,6 +281,18 @@ def has_current(f):
     return bool((f.get("current_date") and f.get("current_state") and f["current_state"] not in UNKNOWN_STATES) or f.get("flower_names") or f.get("bird_records"))
 
 
+# 地図の ★ に数える現況の新しさ(日)。その日から見てこの日数以上前の現況だけの日には ★ を付けない(本人の決定 2026-12-17)
+STAR_STALE_DAYS = 8
+
+
+def latest_current(f):
+    """今年の現況(has_current と同じ 3 つ)のいちばん新しい日付(YYYY-MM-DD)。日付が無ければ None。"""
+    ds = [str(x["date"])[:10] for x in (f.get("flower_names") or []) + (f.get("bird_records") or []) if x.get("date")]
+    if f.get("current_date") and f.get("current_state") and f["current_state"] not in UNKNOWN_STATES:
+        ds.append(str(f["current_date"])[:10])
+    return max(ds, default=None)
+
+
 def map_line(f):
     """地図の小さいマークを押したときの 1 行: 今年の様子 → 見込み → 例年の時期 の順に、あるものを 1 つ。無ければ None。"""
     st = f.get("current_state")
