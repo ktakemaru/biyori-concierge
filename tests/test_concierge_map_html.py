@@ -143,6 +143,14 @@ class Slots(Base):
             self.assertTrue(line.startswith(("土曜", "日曜", "月曜", "火曜", "水曜", "木曜", "金曜")), line)
             self.assertIn("おすすめがありません", line)
 
+    def test_zero_night_line_has_dark_sky_candidates_and_no_light_pollution(self):
+        """0 地点の夜の 1 行(2026-12-16): 答えの決まった文と同じ数え方(暗い空の候補。光害は書かない)。"""
+        a = {"total": 897, "passed": 0, "failed": 897, "not_examined": 0, "cloud_examined": 897, "clear": 0,
+             "failed_reasons": {"cloud_filter": 897, "light_pollution_filter": 349, "direction_filter": 0},
+             "not_examined_reasons": {"no_window_at_site": 0}}
+        got = MH._empty_lines([("2026-12-19:night", "土曜の夜")], [], {"rn": {"2026-12-19": {"counts": {"all": a}}}})
+        self.assertEqual(got, {"2026-12-19:night": "土曜の夜は、星のおすすめがありません(暗い空の候補 548 地点のすべてが雲で条件を通りませんでした)。"})
+
 
 class Cloud(Base):
     def test_no_cloud_all_no_cloud(self):

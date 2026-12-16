@@ -125,7 +125,7 @@ class Brief(unittest.TestCase):
         self.assertEqual((f["site_id"][:8], f["label"], f["status"], f["regime"], f["rank"]), ("curated:", "11月28日(土)の夜", "passed", "ECMWF", None))
         self.assertIn("18:01〜20:31", f["say"])
         self.assertIn("28日(土)の夜", f["say"])
-        self.assertEqual(a["stars"]["counts"][0]["say"][2], "調べた 897 地点のうち条件を通った地点は 157 地点")
+        self.assertEqual(a["stars"]["counts"][0]["say"][2], "暗い空の候補 548 地点のうち条件を通った地点は 157 地点")
         self.assertTrue(all(x["id"] and x["label"] for x in a["stars"]["index"]))
 
     def test_rank_orders_the_sites_of_a_candidate_night(self):
@@ -150,7 +150,53 @@ class Brief(unittest.TestCase):
     def test_night_without_any_passed_site(self):
         d = make(self, "2026-12-04")
         self.assertEqual(d["stars"]["counts"][0]["state"], "none_passed")
-        self.assertIn("雲 628 地点", d["lines"]["star_skips"][0]["text"])
+        self.assertEqual(d["lines"]["star_skips"][0]["text"], d["stars"]["counts"][0]["line"])
+        self.assertIn("暗い空の候補 548 地点のすべてが雲で条件を通りませんでした", d["lines"]["star_skips"][0]["text"])
+        r = V.check(F.draft(d), d)
+        self.assertTrue(r["ok"], r["errors"])
+
+    def test_zero_night_reasons_are_weather_and_calendar_only(self):
+        """0 地点の夜の理由(2026-12-16): 雲だけ・月だけ・両方・光害だけで全滅。光害は夜の理由に書かず、調べた地点の数からも外す。"""
+        def a(cloud=0, moon=0, light=349, total=897, way=0, fetch=0):
+            ne = moon + fetch
+            return {"total": total, "passed": 0, "failed": total - ne, "not_examined": ne, "cloud_examined": total - ne, "clear": 0,
+                    "failed_reasons": {"cloud_filter": cloud, "light_pollution_filter": light, "direction_filter": way},
+                    "not_examined_reasons": {"no_window_at_site": moon, "cell_not_fetched": fetch, "fetch_failed": 0, "no_forecast": 0}}
+        for got, want in (
+                (a(cloud=897), "暗い空の候補 548 地点のすべてが雲で条件を通りませんでした"),
+                (a(moon=548), "暗い空の候補 548 地点のすべてが月明かりで条件を通りませんでした"),
+                (a(cloud=800, moon=28), "暗い空の候補 548 地点のうち、雲で 520 地点・月明かりで 28 地点が条件を通りませんでした"),
+                (a(cloud=100, moon=528), "暗い空の候補 548 地点のうち、月明かりで 528 地点・雲で 20 地点が条件を通りませんでした"),
+                (a(light=897), "暗い空の候補が、調べた範囲にありません"),
+                (a(cloud=897, way=548), "暗い空の候補 548 地点のすべてが雲で条件を通りませんでした"),
+                (a(cloud=300, way=500), "暗い空の候補 548 地点のうち、天の川の方角で 500 地点・雲で 48 地点が条件を通りませんでした"),
+                (a(cloud=890, fetch=8), "暗い空の候補 548 地点のうち、雲で 540 地点が条件を通りませんでした(調べていない地点は 8 地点)"),
+                (a(fetch=548), "暗い空の候補 548 地点の雲の予報を、今回は調べられていません")):
+            self.assertEqual(ST.zero_reason(got), want)
+            self.assertNotIn("光害", want)
+
+    def test_zero_night_lines_pass_the_check(self):
+        def night(fn):
+            def f(doc):
+                r = next(x for x in doc["requested_nights"] if x["night_date"] == "2026-12-04")
+                fn(r["counts"]["all"])
+            return stars_edit(f)
+
+        def moon(n):
+            def fn(a):
+                a.update(failed=897 - n, not_examined=n, cloud_examined=628 - n if n < 548 else 0)
+                a["failed_reasons"]["cloud_filter"] = a["cloud_examined"]
+                a["not_examined_reasons"]["no_window_at_site"] = n
+            return fn
+        for fn, want in ((moon(28), "雲で 520 地点・月明かりで 28 地点"), (moon(548), "548 地点のすべてが月明かりで"),
+                         (lambda a: a["failed_reasons"].update(light_pollution_filter=897), "暗い空の候補が、調べた範囲にありません")):
+            d = make(self, "2026-12-04", edit=night(fn))
+            t = d["stars"]["counts"][0]
+            self.assertEqual(t["state"], "none_passed")
+            self.assertIn(want, t["line"])
+            self.assertNotIn("光害", t["line"])
+            r = V.check(F.draft(d), d)
+            self.assertTrue(r["ok"], r["errors"])
 
     def test_night_out_of_the_shelf_is_not_examined(self):
         d = make(self, "2026-12-12")

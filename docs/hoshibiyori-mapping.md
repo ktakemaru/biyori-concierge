@@ -75,7 +75,7 @@
 | 項目 | コード | 実物の件数・夜 | ホシビヨリの言い方(画面の文・`AGENTS.md`・スキーマの説明) |
 |---|---|---|---|
 | `reasons` | `cloud_filter` | 出る | 「雲」(画面「通らなかった理由(重なりあり): 雲 …」) |
-| | `light_pollution_filter` | 出る | 「光害」(同) |
+| | `light_pollution_filter` | 出る | 「光害」(同)。コンシェルの答えの 0 地点の夜の理由には書かない(「暗い空の候補」の数 = `total` − この件数。2026-12-16) |
 | | `direction_filter` | 天の川モードだけ出る | 「方角」(同) |
 | `not_examined_reason` | `no_window_at_site`・`cell_not_fetched`・`fetch_failed`・`no_forecast` | 0 件 | 地点ごとの言い方は画面に無い(未確認)。件数は「調べていない N地点」 |
 | `not_selected_reason` | `no_moon_free_window` | 11/25・11/26 | 夜ごとの言い方は「暗い時間帯ぜんぶで調べた」「月が出ているのは N時間」 |

@@ -156,14 +156,49 @@ def site_key(f, km):
     return (f["group"] != "primary", f["rank"] is None, f["rank"] or 0, nr is None, nr or 0, km, f["site_id"])
 
 
+def dark_total(a):
+    """夜の件数(counts.all)→ 暗い空の候補の数(光害の条件を通る地点)。光害は地点ごとに決まった値で、どの夜も、雲を調べていない地点にも
+    判定が付く(ホシビヨリの evaluate_site)。だから全部の地点から引けば足りる(本人の決定 2026-12-15: 夜ごとの理由に光害を書かない)。"""
+    return a["total"] - (a["failed_reasons"].get("light_pollution_filter") or 0)
+
+
+def zero_split(a):
+    """条件を通った地点が 0 の夜の、暗い空の候補の内訳 → ([(理由の語, 地点の数)](多い順。0 は入れない), 調べていない地点の数)。
+    1 つの地点は 1 回だけ数える: 月明かり = その地点に月の無い時間帯が無く、雲を見ていない地点(no_window_at_site)なので、雲とは重ならない。
+    方角(天の川モードだけ)と雲は棚の件数では重なりが分からないので、雲を調べた地点の全部が雲で落ちた夜は雲だけ、それ以外は方角で落ちた地点を
+    方角に、残りを雲に数える。"""
+    moon = (a.get("not_examined_reasons") or {}).get("no_window_at_site") or 0
+    failed = dark_total(a) - a["passed"] - a["not_examined"]
+    way = 0 if a["failed_reasons"].get("cloud_filter") == a["cloud_examined"] else min(a["failed_reasons"].get("direction_filter") or 0, failed)
+    parts = [(w, k) for w, k in (("雲", failed - way), ("月明かり", moon), ("天の川の方角", way)) if k > 0]
+    return sorted(parts, key=lambda x: -x[1]), a["not_examined"] - moon
+
+
+def zero_reason(a):
+    """条件を通った地点が 0 の夜の理由(「〜は、」に続ける。文の終わりの「。」は付けない)。その夜の天気と暦で変わるものだけを書く。"""
+    n = dark_total(a)
+    if n <= 0:
+        return "暗い空の候補が、調べた範囲にありません"
+    parts, rest = zero_split(a)
+    if not parts:                               # 落ちた理由が 1 つも分からない(全部が調べ残し)。数を作らない
+        return f"暗い空の候補 {n} 地点の雲の予報を、今回は調べられていません"
+    if len(parts) == 1 and parts[0][1] == n:
+        return f"暗い空の候補 {n} 地点のすべてが{parts[0][0]}で条件を通りませんでした"
+    text = f"暗い空の候補 {n} 地点のうち、" + "・".join(f"{w}で {k} 地点" for w, k in parts) + "が条件を通りませんでした"
+    return text + (f"(調べていない地点は {rest} 地点)" if rest else "")
+
+
 def _night_fact(d, night, in_range, max_km, origin_name, min_hours, B):
     """夜ごとの状態と件数 [T…]。state: passed / moon(月の無い時間帯で調べていない)/ none_passed(調べたが 250km 以内に通った地点が無い)/ not_examined。"""
     out = {"id": None, "kind": "star_count", "date": d.isoformat(), "weekday": WEEKDAY_JA[d.weekday()], "label": night_label(d), "regime": None,
            "in_range": in_range, "passed": None, "total": None, "line": None}
     lab = night_label(d)
-    if night is None or night["window_kind"] == "none" or not night["counts"] or night["counts"]["all"]["cloud_examined"] == 0:
+    if night is None or night["window_kind"] == "none" or not night["counts"]:
         return dict(out, state="not_examined", say=[])
     a = night["counts"]["all"]
+    moon = (a.get("not_examined_reasons") or {}).get("no_window_at_site") or 0      # その地点に月の無い時間帯が無い(暦の理由。調べ残しではない)
+    if a["cloud_examined"] == 0 and not (moon and moon == dark_total(a)):
+        return dict(out, state="not_examined", say=[])
     out.update(regime=night["forecast_regime"], passed=a["passed"], total=a["total"])
     if night["window_kind"] != "moon_free":
         dark = (datetime.fromisoformat(night["dark_end"]) - datetime.fromisoformat(night["dark_start"])).total_seconds() / 3600
@@ -172,16 +207,15 @@ def _night_fact(d, night, in_range, max_km, origin_name, min_hours, B):
         out["line"] = f"{lab}は、暗い時間帯 {_hours_screen(dark)} 時間のうち月が出ているのが {up} 時間(基準地点の目安)で、{why}、星は今回は見送りとしています。"
         return dict(out, state="moon", in_range=None, say=[f"暗い時間帯 {_hours_screen(dark)} 時間", f"月が出ているのは {up} 時間"])
     say = [f"出発地({origin_name})から直線 {max_km}km 以内で条件を通った地点は {in_range} 地点", f"条件を通った地点は {in_range} 地点",
-           f"調べた {a['total']} 地点のうち条件を通った地点は {a['passed']} 地点"]
-    if a["not_examined"]:
-        say.append(f"調べていない地点は {a['not_examined']} 地点")
+           f"暗い空の候補 {dark_total(a)} 地点のうち条件を通った地点は {a['passed']} 地点"]
+    if a["not_examined"] - moon:
+        say.append(f"調べていない地点は {a['not_examined'] - moon} 地点")
     if in_range:
         return dict(out, state="passed", say=say)
     if a["passed"]:
         out["line"] = f"{lab}は、条件を通った地点が、出発地({origin_name})から直線 {max_km}km 以内にありません。"
     else:
-        rs = "・".join(f"{REASON_JA[k]} {a['failed_reasons'][k]} 地点" for k in REASON_JA if a["failed_reasons"].get(k))
-        out["line"] = f"{lab}は、調べた {a['total']} 地点の中に条件を通った地点がありません(通らなかった理由は、重なりありで {rs})。"
+        out["line"] = f"{lab}は、{zero_reason(a)}。"
     return dict(out, state="none_passed", say=say)
 
 
