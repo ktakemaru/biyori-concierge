@@ -1395,7 +1395,7 @@ def render_md(b):
     if b.get("stars"):
         for x in ST.all_lines(b):
             note = {f["id"]: f["name"] for f in b["stars"]["facts"]}.get(x.get("fact"))
-            kind = "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要"
+            kind = "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要" if "リフト要" in x["text"] or not note else "地点の注意。書いたら必ず写す"
             out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note or kind.startswith("流星群") else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
     tail_note = {"data_runs": "モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く",
                  "when_notice": "答えの最初の文。書かなくても verify が答えのいちばん最初に置く"}

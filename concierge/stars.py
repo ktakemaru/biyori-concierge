@@ -597,6 +597,9 @@ def build(sh, target, origin, now, c, B, interests=(), winter=None, climbing=Fal
                 wn = SA.winter_note(s, d)                          # 冬山の注意(2026-12-17)。決まった文(star_lifts)に続けて出す
                 if wn:
                     f["winter_note"] = wn
+            sn = s.get("site_note") or sites[s["site_id"]].get("site_note")      # 地点の注意の文(棚にあるときだけ。2026-12-17)
+            if sn:
+                f["site_note"] = sn.rstrip("。")
             if f["distance_km"] <= max_km:
                 cands.append(f)
         cands.sort(key=lambda f: site_key(f, f["distance_km"]))
@@ -753,6 +756,8 @@ def finish(stars, plans, start_line, B, c):
           for f in facts if f["requires_lift_access"]]
     L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{SA.NOTE}。" + (f"{f['winter_note']}。" if f.get("winter_note") else ""), "fact": f["id"]}      # リフトの文と同じ扱い(書いたら必ず写す)
           for f in facts if f.get("access") == SA.MOUNTAINEERING]
+    L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{f['site_note']}。", "fact": f["id"]}      # 地点の注意(冬期の通行止めなど)。書いたら必ず写す
+          for f in facts if f.get("site_note")]
     L += [{"key": "star_skips", "text": t["line"], "fact": t["id"], "date": t["date"]} for t in stars["counts"] if t["line"]]
     L += [{"key": "star_showers", "text": f["line_text"], "fact": f["id"]} for f in (hl or {}).get("showers") or []]
     L += [{"key": "star_calendar", "text": x["text"], "fact": x["fact"]["id"], "dates": x["dates"]} for x in calendar_lines(stars["counts"], (hl or {}).get("showers") or [])]

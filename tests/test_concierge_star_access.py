@@ -110,6 +110,27 @@ class WinterNote(unittest.TestCase):
         self.assertFalse(bad["ok"])
 
 
+class SiteNote(unittest.TestCase):
+    def test_site_note_is_said_and_required(self):
+        """棚に地点の注意の文(site_note)があれば、その地点をすすめるときに必ず出す(本人の決定 2026-12-17)。"""
+        note = "冬期は富士スバルラインが通行止めになります"
+        plain = make(self, interest=STARS, q=Q_PLAIN)
+        sid = next(f for f in plain["stars"]["facts"] if f["date"] == "2026-11-28")["site_id"]
+
+        def mark(d):
+            for x in d["site_index"]:
+                x["site_note"] = note if x["site_id"] == sid else None
+        b = make(self, interest=STARS, q=Q_PLAIN, edit=stars_edit(mark))
+        f = next(f for f in b["stars"]["facts"] if f["site_id"] == sid)
+        (line,) = [x for x in b["lines"]["star_lifts"] if note in x["text"] and x["fact"] == f["id"]]
+        text = F.draft(b)
+        self.assertIn(line["text"], text)
+        r = V.check(text, b)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn("line_missing", [e["code"] for e in V.check(text.replace(line["text"], ""), b)["errors"]])
+        self.assertNotIn(note, json.dumps(plain["lines"], ensure_ascii=False))
+
+
 class InBrief(unittest.TestCase):
     def test_plain_question_hides_and_climbing_question_marks(self):
         plain = make(self, interest=STARS, q=Q_PLAIN)
