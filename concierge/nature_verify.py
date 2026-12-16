@@ -104,6 +104,20 @@ def _target_words(X, NV):
     return list(NV["target_words"]) + [f"{d.month}月{d.day}日" for d in days] + [f"{d.month}/{d.day}" for d in days]
 
 
+def _only_publisher(n, s, es, N):
+    """名前 n が、その文の事実の発信元としてだけ(「国営昭和記念公園の発表では」)出ているか。発信元と同じ名前の名所が資料の候補にあると、
+    書いていない名所を書いたと数えていた(2026-12-17)。発信元の形のほかにも n が出ていれば、今までどおり名所として見る。"""
+    norm, text = N.norm, N.norm(s["clean"])
+    for k in N.known:                              # n を含む長い名所の名前(「国営昭和記念公園 かたらいのイチョウ並木」)は、その名所として見ている
+        if n in k and k != n:
+            text = text.replace(k, "")
+    pubs = {norm(x) for f in es for x in [*(f.get("sources") or []), f.get("current_source"), *(e.get("source") for e in f.get("evidence") or [])] if x}
+    pubs = [p for p in pubs if n in p]
+    for p in sorted(pubs, key=len, reverse=True):
+        text = text.replace(p + "の発表", "")
+    return bool(pubs) and n not in text
+
+
 def sentence_errors(X, s, t, found, ids, err):
     """1 文の検査。t は名所の名前を置き換えた文。"""
     N = X.nat
@@ -112,6 +126,8 @@ def sentence_errors(X, s, t, found, ids, err):
     es = [X.ids[i][1] for i in ids if X.ids[i][0] == "E"]
     states = _has(t, NV["states"])
     for n in found:
+        if _only_publisher(n, s, es, N):
+            continue
         fid = N.selected.get(n)
         if fid is None:
             err("nature_place_not_in_brief", f"資料で使っていない名所「{n}」", "資料の生きものの事実 [E…] にある名所だけを書く")
