@@ -439,6 +439,19 @@ def calendar_lines(counts, showers):
     return sorted(out, key=lambda x: x["dates"][0])
 
 
+def peak_lines(star_doc, lines, digest):
+    """期間(2 日以上)を聞かれた答えに必ず入れる、流星群の極大の夜の 1 行 → [{text, fact, dates}]。極大の夜が期間に入らなければ空(本人の決定 2026-12-17)。
+    ダイジェストでは極大の夜ごと。ほかの答えでは、同じ夜の流星群と月の文(star_calendar)が無いときだけ(あるときはその文を必須にする。stars_verify)。"""
+    have = set() if digest else {x["fact"] for x in lines.get("star_calendar") or []}
+    out = []
+    for f in (star_doc.get("highlights") or {}).get("showers") or []:
+        if f.get("phase_kind", "peak") != "peak" or not f.get("peak_time") or f["id"] in have:
+            continue
+        p = datetime.fromisoformat(f["peak_time"]).astimezone(JST)
+        out.append({"text": f"{f['label']}は、{f['name']}の極大({md_label(p.date())} {clock(f['peak_time'], p.date())})の夜です。", "fact": f["id"], "dates": [f["date"]]})
+    return out
+
+
 def _inside(t, span):
     return datetime.fromisoformat(span[0]) <= datetime.fromisoformat(t) <= datetime.fromisoformat(span[1])
 
@@ -789,7 +802,8 @@ def all_lines(brief):
     """資料の星の決まった文の全部(星の無い資料なら空)。"""
     L = brief["lines"]
     return ([L[k] for k in LINE_KEYS + NEW_LINE_KEYS if L.get(k)] + list(L.get("star_lifts") or []) + list(L.get("star_skips") or [])
-            + list(L.get("star_showers") or []) + list(L.get("star_calendar") or []) + list(L.get("star_window_ends") or []) + ([L["star_lead_time"]] if L.get("star_lead_time") else []))
+            + list(L.get("star_showers") or []) + list(L.get("star_calendar") or []) + list(L.get("star_window_ends") or []) + ([L["star_lead_time"]] if L.get("star_lead_time") else [])
+            + list(L.get("star_peak") or []))
 
 
 RULES = [
@@ -822,7 +836,7 @@ HL_RULES = [
 
 
 CALENDAR_RULE = ("星の地点が無い夜でも、流星群と月の決まった文 [L…](star_calendar)は写してよい(聞かれた日が 2 日以内のとき・流星群を聞かれたときは必ず写す。"
-                 "ダイジェストには書かない)。流星群が「活動している」「よく見える」と書けるのは、活動期間中の事実 [M…] のある夜だけ。「極大の夜」と書けるのは極大の夜だけ。")
+                 "ダイジェストには書かない)。期間を聞かれた答えでは、極大の夜の 1 行 [L…](star_peak)があれば必ず写す(ダイジェストでも、段のあとに写す)。流星群が「活動している」「よく見える」と書けるのは、活動期間中の事実 [M…] のある夜だけ。「極大の夜」と書けるのは極大の夜だけ。")
 ODBL_RULE = ("星の帰属の文は 2 つある。OSM 由来の地点(資料に「OSM 由来の地点」とある地点)を 1 つでも書いた・すすめた答えは、ODbL のある文 [L…](star_attribution)を写す。"
              "OSM 由来の地点を書かない答えだけ、ODbL の無い文 [L…](star_attribution_plain)を写してよい。")
 

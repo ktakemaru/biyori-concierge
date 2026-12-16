@@ -146,6 +146,7 @@
 | `star_attribution` | 星の帰属(ホシビヨリの README「データ出典と利用上の注意」) |
 | `star_attribution_plain` | 地点の出どころ(`origin`)がある出力のときだけ。`star_attribution` から「地点は © OpenStreetMap contributors(ODbL)、」を除いた文。OSM 由来の地点を使わない答え用(`config.yaml` `concierge.stars.odbl_by_origin` が true のときだけ。既定は false = いつも ODbL のある文。仮置き) |
 | `star_basis` | 見どころの事実があるときだけ。「見られる星や惑星と時刻は、{`highlights.basis.text`}です。」(基準の地点・平らな地平線の目安。地形・雲は見ていない) |
+| `star_peak` | 期間(2 日以上)を聞かれた資料で、流星群の極大の夜が期間に入るときだけ。「{夜}は、{名前}の極大({日時})の夜です。」。必ず写す(ダイジェストでも)。ダイジェストでない資料で同じ夜の `star_calendar` があれば作らず、そちらを必須にする(2026-12-17) |
 | `star_showers` | 流星群の事実ごと。「{名前}の出現数は、{`zhr_note`}です。{`caveat`}。」 |
 | `star_window_ends` | 2026-11-29。星の事実ごと(理由が分かるときだけ)。晴れ間の時間帯が終わる理由。月の出なら「{夜}の{地点}は、{時刻} ごろに月(輝面{N}%)が出るので、宵のうちが狙い目です。」(22:00 より後なら「それまでが狙い目です」)、雲なら「{時刻} ごろから雲が広がる見込みです。」。月の出は、晴れ間の終わりが地点の月の無い時間帯の終わりと同じで、その夜の `window_end` が `moon.up_intervals` の始まり(暗い時間帯の終わりでない)のとき。輝面は `requested_nights[].moon.illuminated_fraction`(無ければ文を作らない)。星の事実の `window_end`(`cause`・`at`・`illuminated_pct`)にも入る |
 

@@ -255,6 +255,14 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
         for x in L.get("star_calendar") or []:   # 星の地点が無い夜の流星群と月(2026-12-16)
             if x["id"] not in present:
                 mk(None, "line_missing", f"流星群と月の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
+    elif not X.b.get("digest"):                  # 期間の答え: 極大の夜の文だけは必ず(2026-12-17)
+        peak = {f["id"] for f in (I.doc.get("highlights") or {}).get("showers") or [] if f.get("phase_kind", "peak") == "peak"}
+        for x in L.get("star_calendar") or []:
+            if x["fact"] in peak and x["id"] not in present:
+                mk(None, "line_missing", f"流星群の極大の夜の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
+    for x in L.get("star_peak") or []:
+        if x["id"] not in present:
+            mk(None, "line_missing", f"流星群の極大の夜の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
     if any(f["kind"] != "star_shower" and f["date"] not in {p["date"] for p in X.b["plans"] for fr in p["frames"] if fr["kind"] == "stars" and fr["fact"]} for f in hl_used):
         mk(None, "highlight_without_site", "星の地点が付かない夜の見どころを書いている", "星の地点が付く夜の見どころだけを書く")
     ec = [x for i, x in list(I.facts.items()) + list(I.counts.items()) if i in used | set(picks) and x["regime"] == "ECMWF"]
