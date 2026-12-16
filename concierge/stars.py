@@ -319,8 +319,20 @@ def highlight_facts(hl, d, window=None):
     return facts, shower_facts(hl, d), unver
 
 
+# 「活動期間中」と書くのは、極大の夜の前後この夜数まで(本人の決定 2026-12-17。ホシビヨリの METEOR_TEXT_NIGHTS と同じ)
+SHOWER_ACTIVE_NIGHTS = 3
+
+
+def _says_active(x):
+    """その夜に「活動期間中」と書いてよいか: 出典のある活動の期間の中で、極大の夜の前後 SHOWER_ACTIVE_NIGHTS 夜まで。
+    期間だけで決めていたころの棚(active_text が期間の全部の夜にある)でも同じに判断する。"""
+    n = x.get("nights_from_peak")
+    return bool(x.get("active")) and n is not None and abs(n) <= SHOWER_ACTIVE_NIGHTS
+
+
 def _calendar_rows(hl, ds):
-    """その夜の流星群 → [(流星群の値, 段階)]。段階: peak(極大の夜)/ active(活動の期間の中。出典のある期間だけ)/ near(極大の前後の夜で、期間が分からない)。
+    """その夜の流星群 → [(流星群の値, 段階)]。段階: peak(極大の夜)/ active(活動の期間の中で、極大の前後 3 夜まで。出典のある期間だけ)/
+    near(極大の前後の夜で、期間が分からない)。
     暦(highlights.calendar。ホシビヨリ 2026-12-16 の新しい欄)があれば暦から、無ければ今までどおり showers の極大の夜だけ。"""
     base = {x["id"]: x for x in hl.get("showers") or []}
     rows = ((hl.get("calendar") or {}).get(ds) or {}).get("showers") or []
@@ -331,8 +343,8 @@ def _calendar_rows(hl, ds):
     for x in rows:
         if x["id"] in have:
             continue
-        kind = "peak" if x.get("nights_from_peak") == 0 else "active" if x.get("active") else "near" if x.get("active") is None else None
-        if kind is None:                                          # 期間の外の夜(active が偽)は書かない
+        kind = "peak" if x.get("nights_from_peak") == 0 else "active" if _says_active(x) else "near" if x.get("active") is None else None
+        if kind is None:                                          # 期間の外の夜(active が偽)と、極大から 4 夜以上離れた夜は書かない
             continue
         out.append((dict({k: base.get(x["id"], {}).get(k) for k in ("zhr_note", "radiant_min_alt_deg")}, **x), kind))
     return out

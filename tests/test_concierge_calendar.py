@@ -63,6 +63,16 @@ class ZeroNight(unittest.TestCase):
         r = V.check(F.draft(d), d)
         self.assertTrue(r["ok"], r["errors"])
 
+    def test_active_only_within_three_nights_of_the_peak(self):
+        """期間の中でも、極大の夜から 4 夜以上離れた夜は「活動期間中」と書かない(本人の決定 2026-12-17。棚の active_text があっても)。"""
+        for n in (-10, -4, 4):
+            d = make(self, ZERO, {ZERO: row(n, True)})
+            self.assertEqual((cal(d), d["stars"]["highlights"]["showers"]), ([], []), n)
+            r = V.check(F.draft(d) + "\n\n4日(金)の夜は、ふたご座流星群の活動期間中です。", d)
+            self.assertIn("shower_claim", [e["code"] for e in r["errors"]], n)
+        for n in (-3, 3):
+            self.assertEqual(cal(make(self, ZERO, {ZERO: row(n, True)})), ["12月4日(金)の夜は、ふたご座流星群の活動期間中(極大は12月14日)です。"], n)
+
     def test_outside_the_period_is_not_a_fact(self):
         d = make(self, ZERO, {ZERO: row(-10, False)})
         self.assertEqual((cal(d), d["stars"]["highlights"]["showers"]), ([], []))

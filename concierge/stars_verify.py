@@ -193,7 +193,7 @@ def sentence_errors(X, s, t, sites, ids, mk):
     claim = re.search(R["shower_claim_re"], t)
     ms = [x for x in hs if x["kind"] == "star_shower"]
     if claim and not exempt and (ms or "流星" in t) and not any(x.get("active") for x in ms):
-        mk("shower_claim", f"活動の期間の事実が無いのに、流星群を「{claim.group(0)}」と書いている", "「極大の夜です」など、印の流星群の事実 [M…] の「書いてよい表記」だけを書く")
+        mk("shower_claim", f"活動期間中と言える夜(極大の夜の前後 {ST.SHOWER_ACTIVE_NIGHTS} 夜まで)の事実が無いのに、流星群を「{claim.group(0)}」と書いている", "「極大の夜です」など、印の流星群の事実 [M…] の「書いてよい表記」だけを書く")
     if ms and "極大の夜" in t and not any("極大の夜" in x["say"] for x in ms):
         mk("shower_claim", "極大の夜ではない夜を、極大の夜と書いている", f"「{ms[0].get('phase')}」と書く")
     if hs:
