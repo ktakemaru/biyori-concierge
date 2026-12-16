@@ -224,6 +224,12 @@ concierge:
     # 既定は false(いつも付ける)。curated の地点の市町村名も OSM(Nominatim)由来かもしれず、確かめるまで「やらない側」にした
     # (docs/stage3-highlights-report.md「決めてほしいこと 5」)。true にすると、OSM 由来の地点を使わない答えは ODbL の無い帰属の文でもよくなる。
     odbl_by_origin: false
+    # 登山が必要な地点(2026-12-16 利用者の決定。concierge/star_access.py)。登山を前提にした質問のときだけ候補にする。
+    access:
+      # 登山を前提にした質問とみなす言葉(ホシビヨリの AGENTS.md の「山小屋に泊まって」「テント泊で」「登山して山の上で」と同じ)
+      climbing_words: [山小屋, テント泊, テントを張, 登山して, 登山で, 登って泊, 縦走, 山の上で, 山頂で星, 山頂から星]
+      # 棚の写しにまだ区分の欄(site_index[].access)が無いあいだだけの代わり。欄が載ったら使われないので、消してよい
+      fallback_names: [剱沢キャンプ場, 燕山荘, 涸沢]
   nature:
     # 生きもの(段階 4。イキモノビヨリの資料。docs/ikimonobiyori-mapping.md)。どれも仮の値(2026-11-30。出典はない)。
     # ask brief の子プロセスの時間の上限(秒)。イキモノビヨリの読み直しの上限 25 秒(data/ask/guide_mode.yaml の auto_refresh)に、

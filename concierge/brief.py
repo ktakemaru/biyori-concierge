@@ -24,6 +24,7 @@ from collect.yamabiyori import GO_THRESHOLD, HAZARD_HARD, RELIABLE_UP_TO_DAYS
 
 from . import dates as D
 from . import shelf as S
+from . import star_access as SA
 from . import stars as ST
 from . import nature as NT
 from . import livepoint as LP
@@ -880,7 +881,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     ssh = S.load_stars(base) if star_keys and point is None else None          # 登録外の場所の夜空は、今回は取り直さない
     wcards = CL.load() if point is None else []                               # 冬の通行止めのカード(2026-12-07 夜 第1部。出典の欠けたカードは止める)
     wclosed = []                                                              # 外した地点(closed)
-    star = (ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys, winter=(wcards, wclosed))
+    star = (ST.build(ssh, star_target, org, now, c, sys.modules[__name__], star_keys, winter=(wcards, wclosed), climbing=SA.climbing(question, c))
             if ssh and ssh["ok"] else None)
     all_by_day, coords = {}, {}                                               # 日ごとの、その日の山の事実の全部(星の近くの山を探す)
     gaps, lines, facts = [], {}, []
@@ -1393,7 +1394,7 @@ def render_md(b):
     if b.get("stars"):
         for x in ST.all_lines(b):
             note = {f["id"]: f["name"] for f in b["stars"]["facts"]}.get(x.get("fact"))
-            kind = "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else "リフト要"
+            kind = "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要"
             out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
     tail_note = {"data_runs": "モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く",
                  "when_notice": "答えの最初の文。書かなくても verify が答えのいちばん最初に置く"}

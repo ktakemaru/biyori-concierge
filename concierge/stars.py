@@ -13,6 +13,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from collect.hoshibiyori import ranks
 
 from . import shelf as S
+from . import star_access as SA
 from .common import JST, WEEKDAY_JA, md_label
 from .texts import data_time_label, runs_text, time_with_age
 
@@ -151,9 +152,10 @@ def window_end_line(f):
 def site_key(f, km):
     """地点の並び: 主軸の地点を先 → ホシビヨリの候補の夜の順位 rank(無ければあと)→ その夜の中の順位 night_rank(rank が無い地点だけ効く。
     無ければあと)→ 直線距離の近い順 → site_id。night_rank の無い出力(1.2.0)では、今までの並びと同じ(docs/hoshibiyori-mapping.md 2.1)。
+    登山が必要な地点は、登山を前提にした質問のときだけ候補に入るので、そのときは先に出す(2026-12-16)。
     候補の夜で rank がある地点は rank を先に使う(ホシビヨリの画面と同じ並び。MSM の夜の 2 つの並びの食い違いは rank が勝つ。仮置き)。"""
     nr = f.get("night_rank")
-    return (f["group"] != "primary", f["rank"] is None, f["rank"] or 0, nr is None, nr or 0, km, f["site_id"])
+    return (f.get("access") != SA.MOUNTAINEERING, f["group"] != "primary", f["rank"] is None, f["rank"] or 0, nr is None, nr or 0, km, f["site_id"])
 
 
 def dark_total(a):
@@ -433,15 +435,15 @@ def _highlights(n, target, pool, nights=None, facts=()):
     return out
 
 
-def build(sh, target, origin, now, c, B, interests=(), winter=None):
+def build(sh, target, origin, now, c, B, interests=(), winter=None, climbing=False):
     """星の部分 → dict(id はまだ無い)。sh は shelf.load_stars の結果(ok)。地点の候補は night_pool に全部、資料に入れるのは facts。
     winter: (冬の通行止めのカード, 外した地点を足すリスト)。closed の地点は候補にしない(2026-12-07 夜 第1部)。"""
     from . import closures as CL
-    wcards, wclosed = winter if winter else ([], [])
+    wcards, wclosed = winter if winter else ([], [])      # climbing: 登山を前提にした質問か(star_access。2026-12-16)
     sc = c["concierge"]["stars"]
     max_km = c["origin"]["max_straight_line_km"]
     mode, why = choose_mode(sh["natives"])
-    n = sh["natives"][mode]
+    n, access = SA.apply(sh["natives"][mode], climbing, c)
     sites = {x["site_id"]: x for x in n["site_index"] if x["site_id"] is not None}
     rk = ranks(n)
     nights = {r["night_date"]: r for r in n.get("requested_nights") or []}
@@ -463,6 +465,9 @@ def build(sh, target, origin, now, c, B, interests=(), winter=None):
             if s["status"] != "passed" or s["site_id"] not in sites or night["window_kind"] != "moon_free":      # site_id の無い地点は使わない
                 continue
             f = _site_fact(s, night, sites[s["site_id"]], d, (rk.get((ds, s["site_id"])) or (None,))[0], origin, B, c)
+            if access.get(s["site_id"]) == SA.MOUNTAINEERING:
+                f["access"] = SA.MOUNTAINEERING
+                f["say"].append(SA.NOTE)
             if f["distance_km"] <= max_km:
                 cands.append(f)
         cands.sort(key=lambda f: site_key(f, f["distance_km"]))
@@ -617,6 +622,8 @@ def finish(stars, plans, start_line, B, c):
     L = [{"key": k, "text": stars["lines"][k]} for k in LINE_KEYS + NEW_LINE_KEYS if k in stars["lines"]]
     L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}はリフト要の地点で、運行は確かめていません。", "fact": f["id"]}
           for f in facts if f["requires_lift_access"]]
+    L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{SA.NOTE}。", "fact": f["id"]}      # リフトの文と同じ扱い(書いたら必ず写す)
+          for f in facts if f.get("access") == SA.MOUNTAINEERING]
     L += [{"key": "star_skips", "text": t["line"], "fact": t["id"], "date": t["date"]} for t in stars["counts"] if t["line"]]
     L += [{"key": "star_showers", "text": f["line_text"], "fact": f["id"]} for f in (hl or {}).get("showers") or []]
     L += [{"key": "star_window_ends", "text": window_end_line(f), "fact": f["id"]} for f in facts if f.get("window_end")]      # 2026-11-29(番号は前からある文のあと)
@@ -707,6 +714,7 @@ def render_md(b):
             out.append(f"- **[{f['id']}] {f['name']}**({'主軸' if f['group'] == 'primary' else '参考'}の地点・{f['distance_say']})"
                        + (f"・順位 {f['rank']}(書かない)" if f["rank"] else "")
                        + (f"・その夜の中の順位 {f['night_rank']}(書かない)" if f.get("night_rank") else "") + ("・リフト要" if f["requires_lift_access"] else "")
+                       + (f"・{SA.NOTE}" if f.get("access") else "")
                        + ("・OSM 由来の地点(帰属は ODbL のある文)" if "origin" in f and is_osm(f) else ""))
             for v in f["values"]:
                 out.append(f"  - {v['name']}: {v['say'][0]}")

@@ -252,7 +252,7 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
         mk(None, "line_missing", f"{far[0]['label']}の星を書いているのに、何日先の予報かの文([{sl['id']}])がない", f"[{sl['id']}] の文をそのまま、案のあとに空行を入れて写す")
     for x in L["star_lifts"]:
         if x["fact"] in used | set(picks) and x["id"] not in present:
-            mk(None, "line_missing", f"リフト要の地点を書いているのに、運行の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
+            mk(None, "line_missing", f"{'登山が必要な' if '登山が必要' in x['text'] else 'リフト要の'}地点を書いているのに、{'その注意' if '登山が必要' in x['text'] else '運行'}の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
     for x in L.get("star_window_ends") or []:     # 晴れ間が終わる理由(2026-11-29): すすめた地点には必ず
         if x["fact"] in picks and x["id"] not in present:
             mk(None, "line_missing", f"すすめた星の地点の、晴れ間が終わる理由の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま、その地点の夜の文のあとに写す")

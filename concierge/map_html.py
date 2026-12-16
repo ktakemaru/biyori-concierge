@@ -17,6 +17,7 @@ from pathlib import Path
 from . import closures as CL
 from . import map as M
 from . import nature as NT
+from . import star_access as SA
 from . import stars as ST
 from .common import config
 
@@ -260,6 +261,7 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
                 f.get("line") or "今年の様子は資料にありません")
     # 段階 4: 星の主な地点(棚の requested_nights[].sites の主な地点で、条件を通ったもの)
     stars, index = _shelf_stars(sd)
+    stars = SA.apply(stars, SA.climbing(brief.get("question"), c), c)[0]      # 登山が必要な地点は、登山を前提にした質問のときだけ(2026-12-16)
     rn = {r["night_date"]: r for r in (stars or {}).get("requested_nights") or []}
     for d in days:
         r = rn.get(d)
