@@ -190,6 +190,11 @@ def sentence_errors(X, s, t, sites, ids, mk):
             mk("star_object", f"資料にない星・天体の名前「{m.group(0)}」", fix)
         elif "天の川" in to and not (I.doc["mode"] == "milkyway" and (ss or ts)):
             mk("star_object", "天の川のことを書いている(今回の星の結果は天の川モードではない、または星の印がない)", "天の川のことは書かない")
+    near = re.search(R["sky_claim_re"], to)
+    if near and not exempt and (hs or re.search(R["object_re"], t)):
+        have = [x for x in X.b["lines"].get("star_sky") or [] if "近づきます" in x["text"]]
+        mk("sky_claim", f"星や惑星の接近「{near.group(0)}」を、決まった文ではない文で書いている" + ("" if have else "(この資料に接近の事実が無い)"),
+           f"決まった文 {'・'.join('[' + x['id'] + ']' for x in have)} をそのまま写す" if have else "接近のことは書かない")
     claim = re.search(R["shower_claim_re"], t)
     ms = [x for x in hs if x["kind"] == "star_shower"]
     if claim and not exempt and (ms or "流星" in t) and not any(x.get("active") for x in ms):
@@ -263,6 +268,10 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
     for x in L.get("star_peak") or []:
         if x["id"] not in present:
             mk(None, "line_missing", f"流星群の極大の夜の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
+    if len(X.b["when"]["days"]) <= X.R["stars"]["skip_required_days"]:
+        for x in L.get("star_sky") or []:        # 月と惑星の接近・見える惑星(2026-12-17)
+            if x["id"] not in present:
+                mk(None, "line_missing", f"月と惑星の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
     if any(f["kind"] != "star_shower" and f["date"] not in {p["date"] for p in X.b["plans"] for fr in p["frames"] if fr["kind"] == "stars" and fr["fact"]} for f in hl_used):
         mk(None, "highlight_without_site", "星の地点が付かない夜の見どころを書いている", "星の地点が付く夜の見どころだけを書く")
     ec = [x for i, x in list(I.facts.items()) + list(I.counts.items()) if i in used | set(picks) and x["regime"] == "ECMWF"]

@@ -452,6 +452,50 @@ def peak_lines(star_doc, lines, digest):
     return out
 
 
+def sky_facts(hl, counts, facts):
+    """月と惑星の事実(棚の highlights.calendar の moon_conjunctions・planets。ホシビヨリ 2026-12-17 の新しい欄。無い棚では空)→
+    [{date, label, state, near: [{name, time, separation_deg, alt_deg}], planets: [{name, start, end}]}](どちらかがある夜だけ)。
+    - 星の地点がある夜: 月との接近と、見える惑星(時刻は、その夜の地点の晴れ間を合わせた幅の中だけ。見どころと同じ決まり)。
+    - 雲の予報を調べていない夜: 月との接近だけ。条件を通った地点が無い夜・月で見送りの夜は書かない。
+    座標を照らしていない対象(coordinates_unverified)は事実にしない。"""
+    out = []
+    for t in counts:
+        g = (hl.get("calendar") or {}).get(t["date"]) or {}
+        if t["state"] not in ("passed", "not_examined") or "moon_conjunctions" not in g:
+            continue
+        near = [{"name": x["name"], "time": x["closest_time"], "separation_deg": x["separation_deg"], "alt_deg": x["alt_deg"]}
+                for x in g["moon_conjunctions"] if not x["coordinates_unverified"]]
+        span = clear_span(facts, t["date"]) if t["state"] == "passed" else None
+        planets = [{"name": p["name"], "start": cut[0], "end": cut[1]} for p in g.get("planets") or []
+                   for cut in [clip(p["start"], p["end"], span) if span else None] if cut]
+        if near or planets:
+            out.append({"date": t["date"], "label": t["label"], "state": t["state"], "near": near, "planets": sorted(planets, key=lambda p: datetime.fromisoformat(p["start"]))})
+    return out
+
+
+def sky_lines(star_doc, days, digest):
+    """月との接近・見える惑星の決まった文(夜ごとに 1 行)→ [{text, dates}]。ダイジェストには書かない(星や惑星の詳しい話を書かない決まり)。
+    見える惑星は、聞かれた日が days 日以内のときだけ(長い期間では、月との接近のある夜だけ)。"""
+    sky = [] if digest else (star_doc.get("highlights") or {}).get("sky") or []
+    short = len(star_doc["counts"]) <= days
+    out = []
+    for f in sky:
+        d, parts = date.fromisoformat(f["date"]), []
+        for x in f["near"]:
+            deg = Decimal(str(x["separation_deg"])).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+            parts.append(f"{clock(x['time'], d)} ごろに{x['name']}(高さ{int(x['alt_deg'])}度)へ約{deg}度")
+        text = ""
+        if parts:
+            text = f"{f['label']}は、月が、{'、'.join(parts)}まで近づきます。"
+        if f["planets"] and short:
+            ps = "・".join(f"{p['name']}({clock(p['start'], d)}〜{clock(p['end'], d)})" for p in f["planets"])
+            text += f"高さ20度以上に見える惑星は、{ps}です。" if text else f"{f['label']}に高さ20度以上に見える惑星は、{ps}です。"
+        if text:
+            why = "雲の予報はまだ調べていません。" if f["state"] == "not_examined" else "近づく時刻の雲は見ていません。" if parts else ""
+            out.append({"text": text + why, "dates": [f["date"]]})
+    return out
+
+
 def _inside(t, span):
     return datetime.fromisoformat(span[0]) <= datetime.fromisoformat(t) <= datetime.fromisoformat(span[1])
 
@@ -637,7 +681,7 @@ def build(sh, target, origin, now, c, B, interests=(), winter=None, climbing=Fal
     if sc.get("odbl_by_origin") and any("origin" in x for x in n["site_index"]):      # 地点の出どころがある出力: ODbL の無い帰属の文も用意する
         lines["star_attribution_plain"] = lines["star_attribution"].replace(ATTR_OSM, "")             # (OSM 由来の地点を使わない答え用)
     _basis_line(lines, hl)
-    extra = {"hl": hl, "hl_src": (n, target, pool, nights)} if hl is not None else {}
+    extra = {"hl": hl, "hl_src": (n, target, pool, nights), "hl_native": n["highlights"]} if hl is not None else {}
     return extra | {"mode": mode, "mode_reason": why, "data_time": e.get("data_time"), "age_hours": age, "stale": stale, "version": e.get("version"),
             "model_runs": e.get("model_runs"),
             "status": e.get("status"), "facts": facts, "counts": counts, "lines": lines, "pool": pool,
@@ -784,6 +828,9 @@ def finish(stars, plans, start_line, B, c):
         doc["highlights"] = {"basis": hl["basis"], "facts": hl["facts"], "showers": [{k: v for k, v in f.items() if k not in ("line_text", "moon_text")} for f in hl["showers"]],
                              "objects": hl["objects"], "unverified": hl["unverified"], "unverified_count": hl["unverified_count"],
                              "null_nights": hl["null_nights"]}
+        sky = sky_facts(stars["hl_native"], stars["counts"], facts)
+        if sky:                                            # 棚に新しい欄があるときだけ(無い資料の形は変えない)
+            doc["highlights"]["sky"] = sky
     return doc, L, out
 
 
@@ -803,7 +850,7 @@ def all_lines(brief):
     L = brief["lines"]
     return ([L[k] for k in LINE_KEYS + NEW_LINE_KEYS if L.get(k)] + list(L.get("star_lifts") or []) + list(L.get("star_skips") or [])
             + list(L.get("star_showers") or []) + list(L.get("star_calendar") or []) + list(L.get("star_window_ends") or []) + ([L["star_lead_time"]] if L.get("star_lead_time") else [])
-            + list(L.get("star_peak") or []))
+            + list(L.get("star_peak") or []) + list(L.get("star_sky") or []))
 
 
 RULES = [
@@ -837,6 +884,8 @@ HL_RULES = [
 
 CALENDAR_RULE = ("星の地点が無い夜でも、流星群と月の決まった文 [L…](star_calendar)は写してよい(聞かれた日が 2 日以内のとき・流星群を聞かれたときは必ず写す。"
                  "ダイジェストには書かない)。極大の夜の 1 行 [L…](star_peak)があれば必ず写す(ダイジェストでも、段のあとに写す)。流星群が「活動している」「よく見える」と書けるのは、活動期間中の事実 [M…] のある夜だけ。「極大の夜」と書けるのは極大の夜だけ。")
+SKY_RULE = ("月と惑星・すばるが近づく話と、見える惑星の時間帯は、決まった文 [L…](star_sky)だけで書く(聞かれた日が 2 日以内の星の答えでは必ず写す。長い期間の答えでは写してよい)。"
+            "自分の文で「接近」「近づく」「並ぶ」と書かない。この文が無い夜には、月と惑星の接近のことを書かない。")
 ODBL_RULE = ("星の帰属の文は 2 つある。OSM 由来の地点(資料に「OSM 由来の地点」とある地点)を 1 つでも書いた・すすめた答えは、ODbL のある文 [L…](star_attribution)を写す。"
              "OSM 由来の地点を書かない答えだけ、ODbL の無い文 [L…](star_attribution_plain)を写してよい。")
 
@@ -849,6 +898,8 @@ def rules(b_stars, plain=False):
         out = [OBJECT_RULE if r == OBJECT_RULE_OLD else r for r in RULES] + HL_RULES
     if h and h["showers"]:
         out.append(CALENDAR_RULE)
+    if h and h.get("sky"):
+        out.append(SKY_RULE)
     return out + ([ODBL_RULE] if plain else [])
 
 

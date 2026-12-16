@@ -29,7 +29,7 @@ from . import stars as ST
 from . import nature as NT
 from . import livepoint as LP
 from . import closures as CL
-from .common import DATA, JST, WEEKDAY_JA, brief_schema_errors, config, dump_json, iso, md_label, parse_iso, read_json, write_text
+from .common import DATA, JST, WEEKDAY_JA, brief_schema_errors, config, dump_json, iso, md_label, parse_iso, read_json, write_text, verify_rules
 from .texts import age_say, coverage_counts, data_time_label, runs_line, runs_text, time_with_age
 
 SCHEMA = "biyori-brief/1"
@@ -1202,6 +1202,12 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         for x in peaks:
             n += 1
             lines_out["star_peak"].append({"id": f"L{n}"} | x)
+    sky = ST.sky_lines(star_doc, verify_rules()["stars"]["skip_required_days"], digest is not None) if star_doc else []
+    if sky:                                       # 月と惑星の接近・見える惑星(2026-12-17。棚に新しい欄があるときだけ)。番号はいちばんあと
+        lines_out["star_sky"] = []
+        for x in sky:
+            n += 1
+            lines_out["star_sky"].append({"id": f"L{n}"} | x)
     doc = {"schema": SCHEMA, "id": None, "question": question, "now": iso(now),
            "when": {"spec": W["spec"], "rule": W["rule"], "days": W["days"], "today": W["today"]} | ({"cutoff": W["cutoff"], "tonight": W["tonight"]} if W.get("tonight") else {}),
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
@@ -1401,8 +1407,8 @@ def render_md(b):
     if b.get("stars"):
         for x in ST.all_lines(b):
             note = {f["id"]: f["name"] for f in b["stars"]["facts"]}.get(x.get("fact"))
-            kind = "流星群の極大の夜。必ず写す" if x in (L.get("star_peak") or []) else "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要" if "リフト要" in x["text"] or not note else "地点の注意。書いたら必ず写す"
-            out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note or kind.startswith("流星群") else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
+            kind = "月と惑星" if x in (L.get("star_sky") or []) else "流星群の極大の夜。必ず写す" if x in (L.get("star_peak") or []) else "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要" if "リフト要" in x["text"] or not note else "地点の注意。書いたら必ず写す"
+            out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note or kind.startswith("流星群") else f"(星の見送り・{x['fact']})" if x.get("fact") else f"({kind})" if kind == "月と惑星" else "(星)") + f" {x['text']}")
     tail_note = {"data_runs": "モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く",
                  "when_notice": "答えの最初の文。書かなくても verify が答えのいちばん最初に置く"}
     for key in TAIL_KEYS:

@@ -134,6 +134,63 @@ class PeakInPeriod(unittest.TestCase):
         self.assertIn("line_missing", [e["code"] for e in V.check(text.replace(line, ""), d)["errors"]])
 
 
+class MoonAndPlanets(unittest.TestCase):
+    """月と惑星の接近・見える惑星(ホシビヨリの highlights.calendar の moon_conjunctions・planets。2026-12-17 の C5)。"""
+    DAY, MOON = "2026-11-28", {"illuminated_fraction": 0.8, "up_intervals": []}
+
+    def night(self, when=None, near=True, extra=None, q="11月28日の星空のおすすめ"):
+        base = base_hl(self)
+        row = lambda name, t, sep, alt, unv=False: {"id": name, "name": name, "kind": "惑星", "start": t, "end": t, "closest_time": t, "separation_deg": sep,      # noqa: E731
+                                                    "az_deg": 100.0, "alt_deg": alt, "moon_alt_deg": alt, "coordinates_unverified": unv}
+
+        def fn(d):
+            g = {"night_date": self.DAY, "moon": self.MOON, "showers": [],
+                 "planets": [{"id": "saturn", "name": "土星", "start": "2026-11-28T17:15:00+09:00", "end": "2026-11-28T23:45:00+09:00", "peak_time": "2026-11-28T19:00:00+09:00", "peak_az": 180.0, "peak_alt": 50.0}],
+                 "moon_conjunctions": [row("木星", "2026-11-29T00:00:00+09:00", 1.46, 41.9), row("レグルス", "2026-11-29T03:00:00+09:00", 2.0, 60.0, True)] if near else []}
+            d["highlights"]["calendar"] = {self.DAY: g, **(extra or {})}
+        edit_json(base / "shelf" / "hoshibiyori" / "stars.json", fn)
+        return build(self, q, ["星空"], nature=None, base=base, when=when or self.DAY)
+
+    def test_one_line_and_it_is_required(self):
+        d = self.night()
+        (x,) = d["lines"]["star_sky"]
+        self.assertTrue(x["text"].startswith("11月28日(土)の夜は、月が、翌0:00 ごろに木星(高さ41度)へ約1.5度まで近づきます。高さ20度以上に見える惑星は、土星("), x["text"])
+        self.assertNotIn("レグルス", x["text"])                 # 座標を照らしていない対象は書かない
+        self.assertTrue(x["text"].endswith("近づく時刻の雲は見ていません。"))
+        r = V.check(F.draft(d), d)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn(x["text"], r["final"])
+        self.assertIn("line_missing", [e["code"] for e in V.check(F.draft(d).replace(x["text"], ""), d)["errors"]])
+
+    def test_planet_times_stay_in_the_clear_window(self):
+        d = self.night(near=False)
+        (f,) = d["stars"]["highlights"]["sky"]
+        wins = [v["value"] for s in d["stars"]["facts"] for v in s["values"] if v["key"] == "clear_window"]
+        self.assertTrue(min(a for a, _ in wins) <= f["planets"][0]["start"] < f["planets"][0]["end"] <= max(b for _, b in wins))
+        self.assertNotIn("近づ", d["lines"]["star_sky"][0]["text"])
+
+    def test_claim_without_the_fact_is_stopped(self):
+        for d in (self.night(near=False), make(self, self.DAY, None)):      # 接近の無い夜・欄の無い棚
+            r = V.check(F.draft(d) + "\n\n28日(土)の夜は、月と木星が接近します。", d)
+            self.assertIn("sky_claim", [e["code"] for e in r["errors"]])
+
+    def test_old_shelf_is_unchanged(self):
+        d = make(self, self.DAY, {self.DAY: row(-20, False)})
+        self.assertNotIn("star_sky", d["lines"])
+        self.assertNotIn("sky", d["stars"]["highlights"])
+
+    def test_night_not_examined_says_only_the_conjunction(self):
+        far = "2026-12-14"
+        near = {"id": "venus", "name": "金星", "kind": "惑星", "start": None, "end": None, "closest_time": "2026-12-14T17:30:00+09:00", "separation_deg": 3.0,
+                "az_deg": 200.0, "alt_deg": 20.0, "moon_alt_deg": 20.0, "coordinates_unverified": False}
+        g = {"night_date": far, "moon": self.MOON, "showers": [], "planets": [{"id": "saturn", "name": "土星", "start": "2026-12-14T17:15:00+09:00", "end": "2026-12-14T22:00:00+09:00"}],
+             "moon_conjunctions": [near]}
+        d = self.night(when=far, extra={far: g}, q="12月14日、星を見たい")
+        self.assertEqual([x["text"] for x in d["lines"]["star_sky"]], ["12月14日(月)の夜は、月が、17:30 ごろに金星(高さ20度)へ約3.0度まで近づきます。雲の予報はまだ調べていません。"])
+        r = V.check(F.draft(d), d)
+        self.assertTrue(r["ok"], r["errors"])
+
+
 class Claims(unittest.TestCase):
     """「活動している」「よく見える」は、活動の期間の事実がある夜だけ。"""
 
