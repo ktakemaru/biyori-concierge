@@ -1077,7 +1077,7 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         star["facts"] += add_s
         ST.cut_highlights(star)                                               # 見どころは、案に入る地点の晴れ間を合わせた幅で(2026-11-29)
         hl, at = star.get("hl"), len(gaps)                                    # 見どころの事実が無いとき(古い版の出力・その夜が null)だけ
-        if not hl or not (hl["facts"] or hl["showers"]):
+        if not hl or not hl["facts"]:
             gap("no_star_objects", "どの星や惑星が見えるかは、この予報に含まれていません。")
         elif hl["null_nights"]:
             gap("no_star_objects", f"{'・'.join(hl['null_nights'])}は、どの星や惑星が見えるかが、この予報に含まれていません。", hl["null_nights"])
@@ -1395,8 +1395,8 @@ def render_md(b):
     if b.get("stars"):
         for x in ST.all_lines(b):
             note = {f["id"]: f["name"] for f in b["stars"]["facts"]}.get(x.get("fact"))
-            kind = "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要"
-            out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
+            kind = "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要"
+            out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note or kind.startswith("流星群") else f"(星の見送り・{x['fact']})" if x.get("fact") else "(星)") + f" {x['text']}")
     tail_note = {"data_runs": "モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く",
                  "when_notice": "答えの最初の文。書かなくても verify が答えのいちばん最初に置く"}
     for key in TAIL_KEYS:

@@ -1,0 +1,104 @@
+"""星の地点が無い夜の流星群と月・夜空の暦(highlights.calendar)・流星群の言い切りの検査(本人の決定 2026-12-16)。通信しない。
+見本は shelf_hl(ホシビヨリ 1.2.0 の実物から減らしたもの)に、暦の欄を作り物で足したもの。"""
+import json
+import unittest
+
+from test_concierge_nature import base_hl, build
+from test_concierge_stars import edit_json
+
+from concierge import fallback as F
+from concierge import verify as V
+
+ZERO = "2026-12-04"          # 見本で、条件を通った地点が 0 の夜
+Q = "ふたご座流星群のころ、星を見たい"
+
+
+def row(days, active, **kw):
+    """暦の流星群 1 つ(作り物。活動の期間は試験の値)。"""
+    return {"id": "geminids", "name": "ふたご座流星群", "peak_time": "2026-12-14T23:00:00+09:00", "peak_night_date": "2026-12-14", "nights_from_peak": days,
+            "zhr": 150, "caveat": "理想の条件での目安で、実際に見える数はこれより少ない", "source": "試験", "radiant_start": None, "radiant_end": None,
+            "active": active, "active_start": "2026-12-04" if active else None, "active_end": "2026-12-20" if active else None,
+            "active_text": "ふたご座流星群の活動期間中(極大は12月14日)" if active else None, "active_source": "試験", **kw}
+
+
+def make(test, when, rows, q=Q):
+    base = base_hl(test)
+
+    def fn(d):
+        moon = {"illuminated_fraction": 0.15, "up_intervals": [{"start": "2026-12-05T04:00:00+09:00", "end": "2026-12-05T05:00:00+09:00"}]}
+        if rows is not None:
+            d["highlights"]["calendar"] = {ds: {"night_date": ds, "moon": moon, "showers": [r]} for ds, r in rows.items()}
+    edit_json(base / "shelf" / "hoshibiyori" / "stars.json", fn)
+    return build(test, q, ["星空"], nature=None, base=base, when=when)
+
+
+def cal(doc):
+    return [x["text"] for x in doc["lines"].get("star_calendar") or []]
+
+
+class ZeroNight(unittest.TestCase):
+    def test_peak_night_without_sites_is_said_with_the_moon(self):
+        d = make(self, ZERO, {ZERO: row(0, True, peak_time="2026-12-05T12:00:00+09:00")})
+        self.assertEqual(len(cal(d)), 1)
+        self.assertTrue(cal(d)[0].startswith("12月4日(金)の夜は、"), cal(d))
+        self.assertIn("すすめられる場所がありませんが、ふたご座流星群の極大(12月5日(土) 12:00)の夜です。", cal(d)[0])
+        self.assertIn("月が出ているのは翌4:00〜翌5:00(輝面15%)", cal(d)[0])
+        r = V.check(F.draft(d), d)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn(cal(d)[0], r["final"])
+        bad = V.check(F.draft(d).replace(cal(d)[0], ""), d)
+        self.assertIn("line_missing", [e["code"] for e in bad["errors"]])
+
+    def test_night_beyond_the_forecast_uses_the_peak_night(self):
+        """予報の範囲の外の夜でも、ホシビヨリの showers の極大の夜(今の棚にもある値)で書ける。"""
+        d = make(self, "2026-12-14", None)
+        self.assertIn("雲の予報をまだ調べていませんが、ふたご座流星群の極大", cal(d)[0])
+        r = V.check(F.draft(d), d)
+        self.assertTrue(r["ok"], r["errors"])
+
+    def test_active_nights_in_a_row_are_one_line(self):
+        ds = ["2026-12-11", "2026-12-12", "2026-12-13"]
+        d = make(self, f"{ds[0]}..{ds[-1]}", {x: row(int(x[-2:]) - 14, True) for x in ds})
+        self.assertEqual(cal(d), ["12月11日〜12月13日の夜は、ふたご座流星群の活動期間中(極大は12月14日)です。"])
+        r = V.check(F.draft(d), d)
+        self.assertTrue(r["ok"], r["errors"])
+
+    def test_outside_the_period_is_not_a_fact(self):
+        d = make(self, ZERO, {ZERO: row(-10, False)})
+        self.assertEqual((cal(d), d["stars"]["highlights"]["showers"]), ([], []))
+
+    def test_unknown_period_never_says_active(self):
+        d = make(self, ZERO, {ZERO: row(-3, None)})
+        self.assertEqual(cal(d), ["12月4日(金)の夜は、ふたご座流星群の極大(12月14日)の3日前の夜です。"])
+        self.assertNotIn("活動", json.dumps(d["stars"]["highlights"]["showers"], ensure_ascii=False))
+
+
+class Claims(unittest.TestCase):
+    """「活動している」「よく見える」は、活動の期間の事実がある夜だけ。"""
+
+    def codes(self, active, text):
+        d = make(self, ZERO, {ZERO: row(-3, active)})
+        m = d["stars"]["highlights"]["showers"][0]["id"]
+        return [e["code"] for e in V.check(F.draft(d) + f"\n\n{text}[{m}]", d)["errors"]]
+
+    def test_active_fact_is_needed(self):
+        for t in ("4日(金)の夜は、ふたご座流星群が活動しています。", "4日(金)の夜は、ふたご座流星群がよく見えます。"):
+            self.assertIn("shower_claim", self.codes(None, t), t)
+            self.assertNotIn("shower_claim", self.codes(True, t), t)
+
+    def test_peak_night_in_both_showers_and_calendar_is_active(self):
+        """極大の夜は showers と暦の両方にある。活動の期間の事実は暦から入り、「活動しています」と書ける。"""
+        ds = "2026-12-14"
+        for active in (True, None):
+            d = make(self, ds, {ds: row(0, active)})
+            (f,) = d["stars"]["highlights"]["showers"]
+            self.assertEqual((f["phase_kind"], f["active"], f["active_source"]), ("peak", bool(active), "試験"))
+            r = V.check(F.draft(d) + f"\n\n14日(月)の夜は、ふたご座流星群が活動しています。[{f['id']}]", d)
+            self.assertEqual("shower_claim" in [e["code"] for e in r["errors"]], not active)
+
+    def test_peak_word_only_on_the_peak_night(self):
+        self.assertIn("shower_claim", self.codes(True, "4日(金)の夜は、ふたご座流星群の極大の夜です。"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -27,6 +27,7 @@ NEW_LINE_KEYS = ("star_attribution_plain", "star_basis")      # 新しい出力�
 # OSM 由来の地点の出どころ(ホシビヨリのスキーマ site_index[].origin の説明: viewpoint は OpenStreetMap の展望データ(ODbL)由来、
 # curated+viewpoint は OSM の地点と統合した主軸の地点)。origin の無い地点は OSM 由来とみなす(安全側)
 OSM_ORIGINS = ("viewpoint", "curated+viewpoint")
+ZHR_NOTE = "例年の目安(理想の条件での1時間あたりの出現数。その年の予報ではない)"      # ホシビヨリの highlights.showers[].zhr_note と同じ文
 ATTR_OSM = "地点は © OpenStreetMap contributors(ODbL)、"
 SLOTS = (("evening", "宵"), ("midnight", "夜半"), ("dawn", "明け方"))      # ホシビヨリの highlights の時間帯(スキーマの enum)
 EVENING_END = (22, 0)      # 宵の終わり(ホシビヨリの highlights の「宵」の枠の終わり 22:00。晴れ間が終わる理由の文の言い方だけに使う)
@@ -262,6 +263,8 @@ def objects_index(hl):
             (unver if x["coordinates_unverified"] else ok).add(x["name"])
     for sh in hl.get("showers") or []:
         names.add(sh["name"])
+    for day in (hl.get("calendar") or {}).values():
+        names |= {sh["name"] for sh in (day or {}).get("showers") or []}
     return sorted(names, key=lambda n: (-len(n), n)), sorted(unver - ok)
 
 
@@ -313,10 +316,58 @@ def highlight_facts(hl, d, window=None):
         facts.append(dict(base, kind="star_hidden", object_id=(x.get("ids") or [None])[0], name=x["name"], object_kind=None, slots=[]))
     for f in facts:
         f["say"] = _fact_say(f, d)
-    showers = []
-    for sh in hl.get("showers") or []:
-        if sh.get("night_date") != ds:
+    return facts, shower_facts(hl, d), unver
+
+
+def _calendar_rows(hl, ds):
+    """その夜の流星群 → [(流星群の値, 段階)]。段階: peak(極大の夜)/ active(活動の期間の中。出典のある期間だけ)/ near(極大の前後の夜で、期間が分からない)。
+    暦(highlights.calendar。ホシビヨリ 2026-12-16 の新しい欄)があれば暦から、無ければ今までどおり showers の極大の夜だけ。"""
+    base = {x["id"]: x for x in hl.get("showers") or []}
+    rows = ((hl.get("calendar") or {}).get(ds) or {}).get("showers") or []
+    cal = {x["id"]: x for x in rows}                              # 極大の夜にも、活動の期間の事実(active)を暦から足す
+    out = [(dict(x, **{k: v for k, v in cal.get(x["id"], {}).items() if k.startswith("active")}), "peak")
+           for x in base.values() if x.get("night_date") == ds]
+    have = {x["id"] for x, _ in out}
+    for x in rows:
+        if x["id"] in have:
             continue
+        kind = "peak" if x.get("nights_from_peak") == 0 else "active" if x.get("active") else "near" if x.get("active") is None else None
+        if kind is None:                                          # 期間の外の夜(active が偽)は書かない
+            continue
+        out.append((dict({k: base.get(x["id"], {}).get(k) for k in ("zhr_note", "radiant_min_alt_deg")}, **x), kind))
+    return out
+
+
+def _phase(sh, kind):
+    """流星群の段階の言い方(コードが作る)。"""
+    if kind == "peak":
+        return "極大の夜"
+    if kind == "active":
+        return sh["active_text"][len(sh["name"]) + 1:] if (sh.get("active_text") or "").startswith(sh["name"] + "の") else "活動期間中"
+    n, p = sh["nights_from_peak"], datetime.fromisoformat(sh["peak_time"]).astimezone(JST)
+    return f"極大({p.month}月{p.day}日)の{abs(n)}日{'前' if n < 0 else 'あと'}の夜"
+
+
+def _moon_say(hl, ds, sh, d):
+    """その夜の月の事実(基準地点の目安)→ 「月が出ているのは翌4:00〜翌5:22(輝面15%)」。値が無ければ空。"""
+    m = ((hl.get("calendar") or {}).get(ds) or {}).get("moon") or {}
+    up, frac = m.get("up_intervals"), m.get("illuminated_fraction")
+    if up is None and sh.get("night_date") == ds:
+        up, frac = sh.get("moon_up_intervals"), sh.get("moon_illuminated_fraction")
+    if up is None or not isinstance(frac, (int, float)):
+        return ""
+    if not up:
+        return "暗い時間帯に月は出ていません"
+    pct = int(Decimal(str(frac * 100)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    return f"月が出ているのは{'・'.join(clock(x['start'], d) + '〜' + clock(x['end'], d) for x in up)}(輝面{pct}%)"
+
+
+def shower_facts(hl, d):
+    """その夜の流星群の事実 [M…]。星の地点・雲によらない暦の事実なので、地点の無い夜にも作る(2026-12-16 本人の決定)。"""
+    ds = d.isoformat()
+    base = {"id": None, "date": ds, "weekday": WEEKDAY_JA[d.weekday()], "label": night_label(d)}
+    showers = []
+    for sh, kind in _calendar_rows(hl, ds):
         say = [sh["name"], *night_says(d), night_label(d)]
         if sh.get("peak_time"):
             pt = datetime.fromisoformat(sh["peak_time"]).astimezone(JST)
@@ -327,10 +378,53 @@ def highlight_facts(hl, d, window=None):
             say.append(f"高度{B_num(sh['radiant_min_alt_deg'])}度")
         if sh.get("zhr") is not None:
             say += [f"1時間あたり{B_num(sh['zhr'])}", B_num(sh["zhr"])]
+        phase = _phase(sh, kind)
+        note = sh.get("zhr_note") or ZHR_NOTE
         showers.append(dict(base, kind="star_shower", object_id=sh["id"], name=sh["name"], zhr=sh.get("zhr"), peak_time=sh.get("peak_time"),
-                            radiant_start=sh.get("radiant_start"), radiant_end=sh.get("radiant_end"),
-                            line_text=f"{sh['name']}の出現数は、{sh['zhr_note']}です。{sh['caveat'].rstrip('。')}。", say=list(dict.fromkeys(say))))
-    return facts, showers, unver
+                            radiant_start=sh.get("radiant_start"), radiant_end=sh.get("radiant_end"), **_phase_fields(sh, kind, phase, hl),
+                            moon_text=_moon_say(hl, ds, sh, d),
+                            line_text=f"{sh['name']}の出現数は、{note}です。{sh['caveat'].rstrip('。')}。", say=list(dict.fromkeys(say + [phase]))))
+    return showers
+
+
+def _phase_fields(sh, kind, phase, hl):
+    """暦のある出力だけに足す項目(無い出力の資料の形は変えない)。active = 活動の期間の事実があり、その夜が期間の中か。"""
+    if "calendar" not in hl:
+        return {}
+    return {"phase": phase, "phase_kind": kind, "active": bool(sh.get("active")), "active_source": sh.get("active_source")}
+
+
+def calendar_lines(counts, showers):
+    """星の地点が無い夜の、流星群と月の決まった文(star_calendar)→ [{text, fact(M の事実そのもの), dates}]。
+    極大の夜は 1 夜に 1 つ。活動の期間の中の夜が続くときは、流星群ごとに 1 つにまとめる。"""
+    st = {t["date"]: t for t in counts}
+    out, runs = [], {}
+    for f in showers:
+        t = st.get(f["date"])
+        if t is None or t["state"] == "passed":
+            continue
+        if f.get("phase_kind", "peak") == "peak":
+            d = date.fromisoformat(f["date"])
+            p = datetime.fromisoformat(f["peak_time"]).astimezone(JST)
+            why = {"not_examined": "雲の予報をまだ調べていませんが", "moon": "月明かりで星は見送りの夜ですが"}.get(
+                t["state"], "雲ですすめられる場所がありませんが" if "すべてが雲で" in (t["line"] or "") else "すすめられる場所がありませんが")
+            more = [f"放射点が高く出ているのは{clock(f['radiant_start'], d)}〜{clock(f['radiant_end'], d)}"] if f["radiant_start"] and f["radiant_end"] else []
+            more += [f["moon_text"]] if f["moon_text"] else []
+            text = f"{f['label']}は、{why}、{f['name']}の極大({md_label(p.date())} {clock(f['peak_time'], p.date())})の夜です。"
+            out.append({"text": text + (f"{'、'.join(more)}{'' if more[-1].endswith('ません') else 'です'}(基準地点の目安)。" if more else ""),
+                        "fact": f, "dates": [f["date"]]})
+            continue
+        rs = runs.setdefault((f["object_id"], f["phase_kind"] if f["phase_kind"] == "active" else f["date"]), [])
+        if rs and (date.fromisoformat(f["date"]) - date.fromisoformat(rs[-1][-1]["date"])).days == 1:
+            rs[-1].append(f)
+        else:
+            rs.append([f])
+    for rs in runs.values():
+        for fs in rs:
+            a, b = (date.fromisoformat(x["date"]) for x in (fs[0], fs[-1]))
+            lab = fs[0]["label"] if len(fs) == 1 else f"{a.month}月{a.day}日〜{b.month}月{b.day}日の夜"
+            out.append({"text": f"{lab}は、{fs[0]['name']}の{fs[0]['phase']}です。", "fact": fs[0], "dates": [x["date"] for x in fs]})
+    return sorted(out, key=lambda x: x["dates"][0])
 
 
 def _inside(t, span):
@@ -440,7 +534,8 @@ def _highlights(n, target, pool, nights=None, facts=()):
     out = {"basis": (hl.get("basis") or {}).get("text"), "facts": [], "showers": [], "objects": names, "unverified": unver,
            "unverified_count": 0, "null_nights": []}
     for d in target:
-        if not pool.get(d.isoformat()):                  # 星の地点が付かない夜には、見どころを作らない(仮置き)
+        if not pool.get(d.isoformat()):                  # 星の地点が付かない夜には、見どころを作らない(仮置き)。流星群(暦の事実)だけは作る(2026-12-16)
+            out["showers"] += shower_facts(hl, d)
             continue
         nt = (nights or {}).get(d.isoformat()) or {}
         win = (nt["window_start"], nt["window_end"]) if nt.get("window_kind") == "moon_free" and nt.get("window_start") and nt.get("window_end") else None
@@ -645,6 +740,7 @@ def finish(stars, plans, start_line, B, c):
           for f in facts if f.get("access") == SA.MOUNTAINEERING]
     L += [{"key": "star_skips", "text": t["line"], "fact": t["id"], "date": t["date"]} for t in stars["counts"] if t["line"]]
     L += [{"key": "star_showers", "text": f["line_text"], "fact": f["id"]} for f in (hl or {}).get("showers") or []]
+    L += [{"key": "star_calendar", "text": x["text"], "fact": x["fact"]["id"], "dates": x["dates"]} for x in calendar_lines(stars["counts"], (hl or {}).get("showers") or [])]
     L += [{"key": "star_window_ends", "text": window_end_line(f), "fact": f["id"]} for f in facts if f.get("window_end")]      # 2026-11-29(番号は前からある文のあと)
     for i, x in enumerate(L, start_line):
         x["id"] = f"L{i}"
@@ -652,7 +748,7 @@ def finish(stars, plans, start_line, B, c):
            "stale": stars["stale"], "status": stars["status"], "version": stars["version"], "facts": facts, "counts": stars["counts"],
            "index": stars["index"]}
     if hl is not None:
-        doc["highlights"] = {"basis": hl["basis"], "facts": hl["facts"], "showers": [{k: v for k, v in f.items() if k != "line_text"} for f in hl["showers"]],
+        doc["highlights"] = {"basis": hl["basis"], "facts": hl["facts"], "showers": [{k: v for k, v in f.items() if k not in ("line_text", "moon_text")} for f in hl["showers"]],
                              "objects": hl["objects"], "unverified": hl["unverified"], "unverified_count": hl["unverified_count"],
                              "null_nights": hl["null_nights"]}
     return doc, L, out
@@ -661,8 +757,8 @@ def finish(stars, plans, start_line, B, c):
 def lines_out(L):
     out = {k: None for k in LINE_KEYS} | {"star_lifts": [], "star_skips": [], "star_window_ends": []}
     for x in L:
-        item = {"id": x["id"], "text": x["text"]} | ({"fact": x["fact"]} if x.get("fact") else {})
-        if x["key"] in ("star_lifts", "star_skips", "star_showers", "star_window_ends"):
+        item = {"id": x["id"], "text": x["text"]} | ({"fact": x["fact"]} if x.get("fact") else {}) | ({"dates": x["dates"]} if x.get("dates") else {})
+        if x["key"] in ("star_lifts", "star_skips", "star_showers", "star_calendar", "star_window_ends"):
             out.setdefault(x["key"], []).append(item)
         else:
             out[x["key"]] = item
@@ -673,7 +769,7 @@ def all_lines(brief):
     """資料の星の決まった文の全部(星の無い資料なら空)。"""
     L = brief["lines"]
     return ([L[k] for k in LINE_KEYS + NEW_LINE_KEYS if L.get(k)] + list(L.get("star_lifts") or []) + list(L.get("star_skips") or [])
-            + list(L.get("star_showers") or []) + list(L.get("star_window_ends") or []) + ([L["star_lead_time"]] if L.get("star_lead_time") else []))
+            + list(L.get("star_showers") or []) + list(L.get("star_calendar") or []) + list(L.get("star_window_ends") or []) + ([L["star_lead_time"]] if L.get("star_lead_time") else []))
 
 
 RULES = [
@@ -705,6 +801,8 @@ HL_RULES = [
 ]
 
 
+CALENDAR_RULE = ("星の地点が無い夜でも、流星群と月の決まった文 [L…](star_calendar)は写してよい(聞かれた日が 2 日以内のとき・流星群を聞かれたときは必ず写す。"
+                 "ダイジェストには書かない)。流星群が「活動している」「よく見える」と書けるのは、活動期間中の事実 [M…] のある夜だけ。「極大の夜」と書けるのは極大の夜だけ。")
 ODBL_RULE = ("星の帰属の文は 2 つある。OSM 由来の地点(資料に「OSM 由来の地点」とある地点)を 1 つでも書いた・すすめた答えは、ODbL のある文 [L…](star_attribution)を写す。"
              "OSM 由来の地点を書かない答えだけ、ODbL の無い文 [L…](star_attribution_plain)を写してよい。")
 
@@ -715,6 +813,8 @@ def rules(b_stars, plain=False):
     out = list(RULES)
     if h and (h["facts"] or h["showers"]):
         out = [OBJECT_RULE if r == OBJECT_RULE_OLD else r for r in RULES] + HL_RULES
+    if h and h["showers"]:
+        out.append(CALENDAR_RULE)
     return out + ([ODBL_RULE] if plain else [])
 
 

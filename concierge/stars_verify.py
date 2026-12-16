@@ -190,6 +190,12 @@ def sentence_errors(X, s, t, sites, ids, mk):
             mk("star_object", f"資料にない星・天体の名前「{m.group(0)}」", fix)
         elif "天の川" in to and not (I.doc["mode"] == "milkyway" and (ss or ts)):
             mk("star_object", "天の川のことを書いている(今回の星の結果は天の川モードではない、または星の印がない)", "天の川のことは書かない")
+    claim = re.search(R["shower_claim_re"], t)
+    ms = [x for x in hs if x["kind"] == "star_shower"]
+    if claim and not exempt and (ms or "流星" in t) and not any(x.get("active") for x in ms):
+        mk("shower_claim", f"活動の期間の事実が無いのに、流星群を「{claim.group(0)}」と書いている", "「極大の夜です」など、印の流星群の事実 [M…] の「書いてよい表記」だけを書く")
+    if ms and "極大の夜" in t and not any("極大の夜" in x["say"] for x in ms):
+        mk("shower_claim", "極大の夜ではない夜を、極大の夜と書いている", f"「{ms[0].get('phase')}」と書く")
     if hs:
         mixed = _has(to, R["highlight_mixed"])
         if mixed:
@@ -243,9 +249,13 @@ def whole_errors(X, body, sents, present, picks, mre, mk, assert_words):
     if hl_used and L.get("star_basis") and L["star_basis"]["id"] not in present:
         mk(None, "line_missing", f"見どころを書いているのに、基準の文([{L['star_basis']['id']}])がない", f"[{L['star_basis']['id']}] の文をそのまま写す")
     for x in L.get("star_showers") or []:
-        if x["fact"] in used and x["id"] not in present:
+        if x["fact"] in used and not any(y["id"] in present for y in L["star_showers"] if y["text"] == x["text"]):      # 同じ流星群の文は 1 回でよい
             mk(None, "line_missing", f"流星群を書いているのに、出現数の目安と注意の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
-    if any(f["date"] not in {p["date"] for p in X.b["plans"] for fr in p["frames"] if fr["kind"] == "stars" and fr["fact"]} for f in hl_used):
+    if not X.b.get("digest") and (len(X.b["when"]["days"]) <= X.R["stars"]["skip_required_days"] or "流星" in X.question):
+        for x in L.get("star_calendar") or []:   # 星の地点が無い夜の流星群と月(2026-12-16)
+            if x["id"] not in present:
+                mk(None, "line_missing", f"流星群と月の文([{x['id']}])がない", f"[{x['id']}] の文をそのまま写す")
+    if any(f["kind"] != "star_shower" and f["date"] not in {p["date"] for p in X.b["plans"] for fr in p["frames"] if fr["kind"] == "stars" and fr["fact"]} for f in hl_used):
         mk(None, "highlight_without_site", "星の地点が付かない夜の見どころを書いている", "星の地点が付く夜の見どころだけを書く")
     ec = [x for i, x in list(I.facts.items()) + list(I.counts.items()) if i in used | set(picks) and x["regime"] == "ECMWF"]
     if ec and L["star_regime"] and L["star_regime"]["id"] not in present:
