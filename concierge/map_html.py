@@ -203,6 +203,8 @@ def collect(brief, ids, shelf_dir=None, c=None, cards=None):
             p["notes"].append(note)
         if fid and fid not in p["ids"]:
             p["ids"].append(fid)
+        if fid in E and tier == 1 and NT.has_current(E[fid]):
+            p["current"] = True                                       # 今年の現況のある生きものの名所(★ の判定。2026-12-16)
         if fid:
             p["by_id"].setdefault(fid, []).append(slot)
         return True
@@ -508,15 +510,21 @@ def _mark_g(p):
             f'transform="translate({_f(p["x"])},{_f(p["y"])})">{hit}{body}</g>')
 
 
+def _picked_slots(slots, ps, kinds=None):
+    """おすすめ(段階 1)がある時間帯の key。kinds(マークの種類)を渡すと、その種類だけを見る。"""
+    return [k for k, _ in slots if any(p["st"].get(k) == 1 and (kinds is None or p["kind"] in kinds) for p in ps)]
+
+
 def _starred(slots, ps):
-    """おすすめ(段階 1)がある時間帯の key。ボタンに ★ を付ける。"""
-    return [k for k, _ in slots if any(p["st"].get(k) == 1 for p in ps)]
+    """ボタンに ★ を付ける時間帯の key: 山・星のおすすめがあるか、今年の現況のある生きものの名所をすすめた時間帯(本人の決定 2026-12-16)。
+    今年の現況の無い(例年の時期だけの)生きものの名所は日を選ばないので、それだけの日には付けない。"""
+    return [k for k, _ in slots if any(p["st"].get(k) == 1 and (p["kind"] in ("mountain", "stars") or p.get("current")) for p in ps)]
 
 
 def _empty_lines(slots, ps, extra, kinds=("mountain",)):
     """時間帯ごとに、おすすめ(段階 1)が無いときの 1 行(文は本人の決定 2026-12-15)。夜は棚の counts の理由を添える。"""
     out = {}
-    star = _starred(slots, ps)
+    star = _picked_slots(slots, ps)
     for key, _ in slots:
         if key in star:
             continue

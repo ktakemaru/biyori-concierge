@@ -276,6 +276,11 @@ def lowered(f):
     return off_season(f) == "out_of_season" and not f.get("flower_names") and not f.get("bird_records")
 
 
+def has_current(f):
+    """今年の現況のある名所か(日付のある今年の様子・花の名前と状態・鳥の観察の記録のどれか)。"""
+    return bool((f.get("current_date") and f.get("current_state") and f["current_state"] not in UNKNOWN_STATES) or f.get("flower_names") or f.get("bird_records"))
+
+
 def map_line(f):
     """地図の小さいマークを押したときの 1 行: 今年の様子 → 見込み → 例年の時期 の順に、あるものを 1 つ。無ければ None。"""
     st = f.get("current_state")
