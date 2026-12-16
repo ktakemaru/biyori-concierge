@@ -7,6 +7,17 @@
   棚に区分が載ったら fallback_names は使われなくなる(消してよい)。"""
 MOUNTAINEERING, EXCLUDED = "mountaineering", "excluded"
 NOTE = "登山が必要(一般向けではありません)"
+# 登山の地点を出すときの冬山の注意(本人の決定 2026-12-17)。文と月はホシビヨリの site_access.py(WINTER_NOTE・WINTER_MONTHS)と同じ。
+# 棚に winter_note の欄があればその値を使い、欄の無い古い棚のときだけここで決める。月は仮置き(ホシビヨリと同じ 11〜5 月)
+WINTER_NOTE = "冬山です。雪山の装備と経験が無い場合は行かないでください"
+WINTER_MONTHS = (11, 12, 1, 2, 3, 4, 5)
+
+
+def winter_note(s, d):
+    """登山の地点 s(夜ごとの値)の、夜 d の冬山の注意(末尾の「。」なし)。要らなければ None。"""
+    if "winter_note" in s:
+        return (s["winter_note"] or "").rstrip("。") or None
+    return WINTER_NOTE if d.month in WINTER_MONTHS else None
 
 
 def climbing(question, c):
