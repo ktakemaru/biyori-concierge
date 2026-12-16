@@ -28,5 +28,34 @@ class Star(unittest.TestCase):
         self.assertFalse(NT.has_current({"current_state": None, "season": "1月〜2月"}))
 
 
+class NoMountainReason(unittest.TestCase):
+    """おすすめの山が無い日の理由(資料にある値から 1 つ)。"""
+
+    def brief(self, **kw):
+        return {"when": {"days": [{"date": "2026-12-19", "label": "12月19日(土)"}, {"date": "2026-12-20", "label": "12月20日(日)"}]},
+                "facts": [], "gaps": [], "hazard_counts": [], **kw}
+
+    def fact(self, ds="2026-12-19", ok=False, ng=("hazard_hard",), hz=(("強風", "警戒"),)):
+        return {"date": ds, "main_ok": ok, "main_ng": [] if ok else list(ng), "hazards": [{"label": a, "level": b} for a, b in hz]}
+
+    def test_hazard(self):
+        b = self.brief(facts=[self.fact(), self.fact(hz=(("雷", "注意"), ("強風", "危険")))],
+                       hazard_counts=[{"date": "2026-12-19", "above": 12, "all": {"total": 12}}])
+        self.assertEqual(MH._no_mountain_reason(b, "2026-12-19"), "70点以上の山はありますが、危険信号(強風など)があるためすすめていません。")
+
+    def test_other_reasons_and_unknown(self):
+        b = self.brief(gaps=[{"kind": "no_mountain_above", "say": ["12月19日(土)", "70点"]}, {"kind": "day_not_in_forecast", "say": ["12月20日(日)"]}])
+        self.assertEqual(MH._no_mountain_reason(b, "2026-12-19"), "70点以上の山がありません。")
+        self.assertEqual(MH._no_mountain_reason(b, "2026-12-20"), "山の予報が、この日にはまだありません。")
+        self.assertEqual(MH._no_mountain_reason(self.brief(), "2026-12-19"), "")
+        self.assertEqual(MH._no_mountain_reason(self.brief(facts=[self.fact(ok=True)]), "2026-12-19"), "")
+
+    def test_day_with_only_creatures_also_gets_the_reason(self):
+        b = self.brief(gaps=[{"kind": "no_mountain_above", "say": ["12月19日(土)"]}])
+        got = MH._empty_lines(DAYS[:1], [place("flowers", ["2026-12-19:day"])], {"rn": {}}, {"mountain", "nature"}, b)
+        self.assertEqual(got, {"2026-12-19:day": "この日はすすめられる山がありません。70点以上の山がありません。"})
+        self.assertEqual(MH._empty_lines(DAYS[:1], [place("flowers", ["2026-12-19:day"])], {"rn": {}}, {"nature"}, b), {})
+
+
 if __name__ == "__main__":
     unittest.main()

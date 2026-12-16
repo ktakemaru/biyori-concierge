@@ -445,7 +445,7 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     svg.append("</g>")
     svg.append(f'<rect x="{FX0}" y="{FY0}" width="{FX1 - FX0}" height="{_f(FY1 - FY0)}" rx="8" fill="none" stroke="{M.INK}" stroke-width="1"/>')
     svg.append("</svg>")
-    none_lines = _empty_lines(slots, ps, extra, kinds_in(brief, ids))
+    none_lines = _empty_lines(slots, ps, extra, kinds_in(brief, ids), brief)
     html = _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps, first_slot(slots, ps, ids))
     info = {"counts": counts, "slots": [k for k, _ in slots], "names": [n for _, n in slots], "first": first_slot(slots, ps, ids),
             "starred": _starred(slots, ps), "empty": none_lines, "cloud": cloud_any, "expanded": fr.expanded,
@@ -521,15 +521,43 @@ def _starred(slots, ps):
     return [k for k, _ in slots if any(p["st"].get(k) == 1 and (p["kind"] in ("mountain", "stars") or p.get("current")) for p in ps)]
 
 
-def _empty_lines(slots, ps, extra, kinds=("mountain",)):
+def _no_mountain_reason(brief, ds):
+    """その日にすすめられる山が無い理由の 1 文(資料にある値から 1 つだけ選ぶ。本人の決定 2026-12-16)。主役にできる山がある日・分からないときは空。"""
+    from .brief import GO_THRESHOLD, num
+    go = num(GO_THRESHOLD)
+    lab = next((d.get("label") for d in (brief.get("when") or {}).get("days") or [] if d["date"] == ds), None)
+    facts = [f for f in brief.get("facts") or [] if f["date"] == ds]
+    if any(f["main_ok"] for f in facts):
+        return ""
+    for g in brief.get("gaps") or []:
+        if lab and lab in (g.get("say") or []):
+            if g["kind"] == "day_not_in_forecast":
+                return "山の予報が、この日にはまだありません。"
+            if g["kind"] == "no_mountain_above":
+                return f"{go}点以上の山がありません。"
+    n = next((x for x in brief.get("hazard_counts") or [] if x["date"] == ds), None)
+    if not n or not n["above"]:
+        return ""
+    if n["all"]["total"]:
+        names = [h["label"] for f in facts if "hazard_hard" in f["main_ng"] for h in f["hazards"] if h["level"] in ("警戒", "危険")]
+        top = sorted(set(names), key=lambda x: (-names.count(x), x))[:1]
+        return f"{go}点以上の山はありますが、危険信号{f'({top[0]}など)' if top else ''}があるためすすめていません。"
+    return f"{go}点以上の山はありますが、点数のほかのくわしい値が無いためすすめていません。"
+
+
+def _empty_lines(slots, ps, extra, kinds=("mountain",), brief=None):
     """時間帯ごとに、おすすめ(段階 1)が無いときの 1 行(文は本人の決定 2026-12-15)。夜は棚の counts の理由を添える。"""
     out = {}
     star = _picked_slots(slots, ps)
+    mt = _picked_slots(slots, ps, ("mountain",))
     for key, _ in slots:
-        if key in star:
-            continue
         night = key.endswith(":night")
-        line = "この夜はすすめられる場所がありません。" if night else f"この日はすすめられる{'場所' if 'nature' in kinds else '山'}がありません。"
+        why = _no_mountain_reason(brief, key.split(":")[0]) if brief and not night and "mountain" in kinds and key not in mt else ""
+        if key in star:
+            if why:                                            # 生きものの名所だけをすすめた日: 山が無い理由を出す(小さい山のマークと並ぶため)
+                out[key] = f"この日はすすめられる山がありません。{why}"
+            continue
+        line = "この夜はすすめられる場所がありません。" if night else f"この日はすすめられる{'場所' if 'nature' in kinds else '山'}がありません。{why}"
         if key.endswith(":night"):
             r = extra["rn"].get(key.split(":")[0])
             a = ((r or {}).get("counts") or {}).get("all") or {}
