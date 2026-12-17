@@ -296,6 +296,23 @@ def more_line(more):
             + (f"、ほか {more['rest']} か所" if more["rest"] else "") + "もあります。")
 
 
+def unrecorded(ib, pool):
+    """名指しの場所のうち、今年の記録が無いもの → 名前の一覧(イキモノビヨリの資料の asked_place の this_year: false。2026-12-17)。質問の文は読み直さない。
+    こちらの候補に今年の日付つきの記録(観察の記録・花の名前と状態・状態の語)があるものは数えない。"""
+    out = []
+    for p in ib.get("asked_place") or []:
+        names = {p.get("name"), *(x.get("name") for x in p.get("candidates") or [])}
+        seen = any(f["name"] in names and (f["bird_records"] or f["flower_names"] or f["certainty"] in ("official_current", "current")) for f in pool)
+        if p.get("name") and p.get("this_year") is False and not seen and p["name"] not in out:
+            out.append(p["name"])
+    return out
+
+
+def unrecorded_line(names):
+    """名指しの場所に今年の記録が無いことの決まった文(lines.nature_no_record)。"""
+    return "・".join(names) + "の今年の記録を確認できていません。"
+
+
 def lowered(f):
     """2026-12-16(仮置き): 並びを下げる種の名所か。例年の時期の外で、今年の様子(現況の日付・花の名前と状態・鳥の観察の記録)も無いもの。
     外さない(「例年は○月ごろ」と時期を添えて言えるように残す)。時期の文が読めない名所は下げない(推測しない)。"""
@@ -595,13 +612,14 @@ def select(nat, keys, target_days, org, c, B):
             f["say"] += [x for x in [f["species_season"], f"例年は{f['species_season']}"] if x not in f["say"]]
     order = {s: i for i, s in enumerate(want)}
     pool.sort(key=lambda f: (order[f["subject"]], lowered(f), f["rank"] is None, f["rank"] or 0, f["distance_km"] is None, f["distance_km"] or 0, f["name"]))
+    none_yet = unrecorded(ib, pool)
     return {"available": True, "problem": None, "generator": ib.get("generator"), "source_brief": ib.get("id"), "now": ib.get("now"),
             **({"origin_call": dict(nat["origin_call"], ikimono_origin=ib.get("origin"), ikimono_origin_source=ib.get("origin_source"))}
                if nat.get("origin_call") else {}),
             "origin": ib.get("origin"), "periods": (ib.get("dates") or {}).get("periods"), "subjects": want,
             "refresh": {k: (ib.get("auto_refresh") or {}).get(k) for k in ("requests", "refused", "elapsed_s")} if ib.get("auto_refresh") else None,
             "missing": list(ib.get("missing") or []), "excluded": excluded, "pool": pool, "known_names": sorted(set(known), key=lambda n: (-len(n), n)),      # 長い順 → 名前の順(実行ごとに並びが変わらない。2026-12-01 返事 8 イ)
-            "facts": [], "cards": [], "flowers": [], "days": [d.isoformat() for d in days], **({"asked_species": asked} if asked else {}), "_cards": ib.get("cards") or [],
+            "facts": [], "cards": [], "flowers": [], "days": [d.isoformat() for d in days], **({"asked_species": asked} if asked else {}), **({"no_record": none_yet} if none_yet else {}), "_cards": ib.get("cards") or [],
             "_nc": nc}, gaps
 
 
@@ -743,11 +761,13 @@ NO_MOUNTAIN_RULE = ("答えに山を 1 つも書かない(山の事実の印 [Y�
 
 MORE_RULE = ("候補が多くて載せられなかった名所は、決まった文「ほかに、…もあります。」(nature_more)をそのまま 1 行写して添える(名所を書き終えたあと、出典の段の前)。"
              "自分の言葉で名所や時期を足さない。載せた名所だけを数えて「ほかの 2 か所は」のように、候補がそれで全部に読める書き方をしない。")
+NO_RECORD_RULE = ("聞かれた場所に今年の記録が無いときは、決まった文「…の今年の記録を確認できていません。」(nature_no_record)を、名所の文より先にそのまま写す。"
+                  "別の場所を足すなら、そのあとに、聞かれた場所とは別の場所だと分かるように分けて書く。")
 
 
 def rules_for(nd):
     """生きものの資料の書くときの決まり(野鳥のときは野鳥の 1 行を足す。A 2026-11-30 夜)。"""
-    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + ([SEASON_RULE] if any(_off(f) for f in nd["facts"]) else []) + ([MORE_RULE] if nd.get("more") else []) + [NO_MOUNTAIN_RULE]
+    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + ([SEASON_RULE] if any(_off(f) for f in nd["facts"]) else []) + ([MORE_RULE] if nd.get("more") else []) + ([NO_RECORD_RULE] if nd.get("no_record") else []) + [NO_MOUNTAIN_RULE]
 
 
 DROPPED_SAY = {"newer": "見込みなし(前の現況からの見込みのため外した)",

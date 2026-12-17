@@ -825,6 +825,9 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
     nd["facts"] = sorted(used, key=lambda f: nd["pool"].index(f))
     for i, f in enumerate(nd["facts"], 1):
         f["id"] = f"E{i:03d}"
+    if nd.get("no_record"):                                # 今年の記録が無い名指しの場所から、直線 combo.near_km 以内の名所(「近くでは」と書けるもの。2026-12-17)
+        home = [f for f in nd["pool"] if f["name"] in nd["no_record"]]
+        nd["no_record_near"] = [f["id"] for f in nd["facts"] if f not in home and any(NT._near(f, h["lat"], h["lon"], sys.modules[__name__], c["combo"]["near_km"]) is not None for h in home)]
     nd["flowers"] = NT.flowers_for(nd, nat, facts, c)
     for i, w in enumerate(nd["flowers"], 1):
         w["id"] = f"W{i:03d}"
@@ -1214,6 +1217,9 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
     if (nature_doc or {}).get("more"):            # 上限で載せられなかった名所の 1 行(2026-12-17。種類を名指しした質問だけ)。番号はいちばんあと
         n += 1
         lines_out["nature_more"] = {"id": f"L{n}", "text": NT.more_line(nature_doc["more"])}
+    if (nature_doc or {}).get("no_record"):       # 名指しの場所に今年の記録が無いことの 1 行(2026-12-17。本人の決定 D13)。番号はいちばんあと
+        n += 1
+        lines_out["nature_no_record"] = {"id": f"L{n}", "text": NT.unrecorded_line(nature_doc["no_record"])}
     doc = {"schema": SCHEMA, "id": None, "question": question, "now": iso(now),
            "when": {"spec": W["spec"], "rule": W["rule"], "days": W["days"], "today": W["today"]} | ({"cutoff": W["cutoff"], "tonight": W["tonight"]} if W.get("tonight") else {}),
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
@@ -1424,7 +1430,8 @@ def render_md(b):
             out.append(f"- [{L[key]['id']}]({tail_note[key]}) {L[key]['text']}")
     if L.get("nature_attribution"):
         out.append(f"- [{L['nature_attribution']['id']}](生きものの出典。生きものの印を使ったら、出典の段に写す。送る文では verify が、答えで使った名所の発信元だけに直す) {L['nature_attribution']['text']}")
-    for key, note in (("nature_more", "載せられなかった名所。名所を書き終えたあと、出典の段の前に 1 行で写す"),
+    for key, note in (("nature_no_record", "聞かれた場所に今年の記録が無い。名所の文より先に写す"),
+                      ("nature_more", "載せられなかった名所。名所を書き終えたあと、出典の段の前に 1 行で写す"),
                       ("digest_more", "ダイジェストの最後の 1 行。段を書き終えたあと、末尾の段落の前に写す"),
                       ("digest_no_combo", "「合わせるなら」の見出しの次の行に写す(山と星がそろう案が無い)")):
         if L.get(key):
