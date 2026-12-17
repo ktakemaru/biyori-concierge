@@ -350,8 +350,10 @@ def _mark_svg(kind, r, rims=None):
     return f'<g transform="scale({s:.3f})">{inner}{rim_svg}</g>'
 
 
-def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, cards=None):
-    """→ (HTML の文字列, 情報 {counts, slots, cloud, marks})。同じ資料・同じ棚なら同じ出力。"""
+def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, cards=None, photos=None):
+    """→ (HTML の文字列, 情報 {counts, slots, cloud, marks})。同じ資料・同じ棚なら同じ出力。
+    photos(place_photos.fetch の戻り値 {場所の ID か名前: [写真]}。2026-12-17): すすめた場所の写真が 1 枚でもあるときだけ、地図の下にカードを出す。
+    1 枚も無ければ、今までと同じ出力。"""
     c = c or config()
     hc = _hc(c)
     land = M.load_land() if land is None else land
@@ -382,7 +384,10 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
             k1 += 1
     ps = [p for p in ps if FX0 <= p["x"] <= FX1 and FY0 <= p["y"] <= FY1]
     counts = {t: sum(1 for p in ps if p["tier"] <= t) for t in (1, 2, 3, 4)}
-    svg = [f'<svg id="bm" viewBox="0 0 {W} {H_MAP}" width="100%" role="img" style="touch-action:manipulation;display:block" font-family="sans-serif">',
+    shots = [(p, photos[p["key"][1]]) for p in ps if p["tier"] == 1 and p["key"][0] == "E" and (photos or {}).get(p["key"][1])]
+    for p in ps if shots else []:
+        p["card"] = next((i for i, (q, _) in enumerate(shots) if q is p), -1)
+    svg = [f'<svg id="bm" viewBox="0 0 {W} {H_MAP}" width="100%" role="{"group" if shots else "img"}" style="touch-action:manipulation;display:block" font-family="sans-serif">',
            f'<title>{M.NAME}</title>',
            f'<defs><clipPath id="fc"><rect x="{FX0}" y="{FY0}" width="{FX1 - FX0}" height="{_f(FY1 - FY0)}" rx="8"/></clipPath>'
            f'<pattern id="hx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
@@ -449,11 +454,11 @@ def render_html(brief, ids, shelf_dir=None, c=None, land=None, cities=None, card
     svg.append(f'<rect x="{FX0}" y="{FY0}" width="{FX1 - FX0}" height="{_f(FY1 - FY0)}" rx="8" fill="none" stroke="{M.INK}" stroke-width="1"/>')
     svg.append("</svg>")
     none_lines = _empty_lines(slots, ps, extra, kinds_in(brief, ids), brief)
-    html = _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps, first_slot(slots, ps, ids))
+    html = _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps, first_slot(slots, ps, ids), shots)
     info = {"counts": counts, "slots": [k for k, _ in slots], "names": [n for _, n in slots], "first": first_slot(slots, ps, ids),
             "starred": _starred(slots, ps), "empty": none_lines, "cloud": cloud_any, "expanded": fr.expanded,
             "marks": [{"tier": p["tier"], "kind": p["kind"], "name": p["name"], "slots": sorted(p["slots"])} for p in ps],
-            "no_coord": extra["no_coord"]}
+            "no_coord": extra["no_coord"], **({"photos": [p["name"] for p, _ in shots]} if shots else {})}
     return html, info
 
 
@@ -509,6 +514,10 @@ def _mark_g(p):
         low = min(rest)
         body = f'<g class="big">{body}</g><g class="low"><circle r="{HIT_R}" fill="#FFFFFF" fill-opacity="0"/>{_mark_svg(p["kind"], R_TIER[low], rz)}</g>'
         more = f' data-pick="{" ".join(_picked(p))}" data-low="{low}"'
+    if "card" in p:                                                # 写真のカードがある地図だけ(2026-12-17): 押したときのカードの番号と一言(同じ文は 1 回)
+        more += f' data-card="{p["card"]}" data-w="{hesc("・".join(dict.fromkeys(p["slots"][s] for s in slots)) + ("。" + " ".join(p["notes"]) if p["notes"] else ""))}"'
+        if p["tier"] == 1:                                         # キーボードで押せるのは、すすめた場所のマーク
+            more += f' tabindex="0" role="button" aria-label="{hesc(p["name"])}"'
     return (f'<g class="mk" data-kind="{p["kind"]}" data-tier="{p["tier"]}"{more} data-slots="{" ".join(slots)}" data-n="{hesc(p["name"])}" data-i="{hesc(info)}" data-rim="{hesc(rims)}" '
             f'transform="translate({_f(p["x"])},{_f(p["y"])})">{hit}{body}</g>')
 
@@ -574,7 +583,30 @@ def _empty_lines(slots, ps, extra, kinds=("mountain",), brief=None):
     return out
 
 
-def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps, first):
+CARD_CSS = (".cards{border:1px solid #D8D5C8;border-radius:10px;padding:10px;margin:8px 0}.cards h2{font-size:15px;margin:0 0 2px}.cards p{margin:0 0 6px}"
+            ".shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}.shots figure{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:start}"
+            ".shots.many figure{flex-basis:88%}.shots img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#E7EBE8;border-radius:8px}"
+            ".shots figcaption{font-size:11px;color:#5F5E5A;overflow-wrap:anywhere;margin-top:3px}[hidden]{display:none!important}"
+            "#bm .mk:focus{outline:none}#bm .mk:focus-visible circle{stroke:#EF9F27;stroke-width:3px}")
+CARD_JS = ("function card(g){const n=g.dataset.card;document.getElementById('cn').textContent=g.dataset.n;document.getElementById('cw').textContent=g.dataset.w;"
+           "document.querySelectorAll('.shots').forEach(x=>{x.hidden=x.dataset.card!==n;x.scrollLeft=0;});document.getElementById('cx').hidden=n!=='-1';}"
+           "document.getElementById('bm').addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)card(g);});"
+           "document.getElementById('bm').addEventListener('keydown',e=>{const g=e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();card(g);}});")
+INFO_JS = "document.getElementById('bm').addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)document.getElementById('info').textContent=g.dataset.n+' — '+g.dataset.i;});"
+
+
+def _cards(shots):
+    """地図の下の写真のカード(2026-12-17)。押したマークの名前・一言・写真。写真は 1 枚なら横幅いっぱい、複数なら横に送る。"""
+    out = ['<div class="cards" aria-live="polite"><h2 id="cn">大きいマークを押すと、写真が出ます</h2><p id="cw" class="sub">小さいマークを押すと、名前と予報や時期が出ます。</p>',
+           '<p id="cx" class="sub" hidden>この地点の写真はまだありません。</p>']
+    for i, (p, xs) in enumerate(shots):
+        out.append(f'<div class="shots{" many" if len(xs) > 1 else ""}" data-card="{i}" hidden>' + "".join(
+            f'<figure><img src="{hesc(x["data_uri"])}" alt="{hesc(p["name"])}の写真"><figcaption>{hesc(x["mark"]) + "。" if x.get("mark") else ""}'
+            f'写真: {hesc(x["author"])}({hesc(x["license"])})<a href="{hesc(x["page"])}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' for x in xs) + "</div>")
+    return "".join(out) + "</div>"
+
+
+def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines, extra, ps, first, shots=()):
     org = brief["origin"]
     css = ("body{margin:0;padding:8px;font-family:sans-serif;color:#2C2C2A;max-width:420px}"
            ".lb{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;fill:#2C2C2A;font-size:11px}"
@@ -584,7 +616,7 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
            "#sl input{position:absolute;opacity:0;margin:0}"
            "#sl label{display:block;box-sizing:border-box;height:100%;padding:6px 8px;border:1px solid #8F8C7E;border-radius:8px;background:#fff;text-align:center;cursor:pointer}"
            "#sl.two label{padding:5px 1px;font-size:11px;white-space:normal}"
-           "#sl input:checked+label{background:#2C2C2A;color:#fff;border-color:#2C2C2A}#sl input:focus-visible+label{outline:2px solid #EF9F27;outline-offset:1px}")
+           "#sl input:checked+label{background:#2C2C2A;color:#fff;border-color:#2C2C2A}#sl input:focus-visible+label{outline:2px solid #EF9F27;outline-offset:1px}") + (CARD_CSS if shots else "")
     star = _starred(slots, ps)
     radios = "".join(f'<div><input type="radio" name="sl" id="sl{i}" value="{k}"{" checked" if k == first else ""}><label for="sl{i}">{hesc(n)}{" ★" if k in star else ""}</label></div>'
                      for i, (k, n) in enumerate(slots))
@@ -642,7 +674,7 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
           "document.getElementById('lvn').textContent=(D.counts[slot]||[])[tier]+' か所';document.getElementById('lvd').textContent=D.tiers[tier];}"
           "document.getElementById('lv').addEventListener('input',e=>{tier=+e.target.value;show();});"
           "document.querySelectorAll('input[name=\"sl\"]').forEach(x=>x.addEventListener('change',e=>{slot=e.target.value;show();}));"
-          "document.getElementById('bm').addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)document.getElementById('info').textContent=g.dataset.n+' — '+g.dataset.i;});"
+          + (CARD_JS if shots else INFO_JS) +
           "try{const H=new URLSearchParams(location.hash.slice(1));if(H.get('t')){tier=Math.min(4,Math.max(1,+H.get('t')||D.start));document.getElementById('lv').value=tier;}"
           "if(H.get('s')){const r=[...document.querySelectorAll('input[name=\"sl\"]')].find(x=>x.value===H.get('s'));if(r){r.checked=true;slot=r.value;}}}catch(e){}"
           "show();")
@@ -652,12 +684,13 @@ def _page(brief, svg, slots, counts, hc, max_km, cloud_any, regimes, none_lines,
              f"<title>{hesc(title)}</title><style>{css}</style></head><body>",
              '<p id="emp" style="min-height:1em;margin:0 0 4px"></p>',
              "\n".join(svg),
+             _cards(shots) if shots else "",
              f'<fieldset><legend class="sub">日と時間帯(★ はおすすめがある{"夜" if not any(k.endswith(":day") for k, _ in slots) else "日" if not both else "時間帯"})</legend><div id="sl"{grid}>{radios}</div></fieldset>',
              cloud_legend, no_cloud,
              f'<div style="display:flex;align-items:center;gap:10px;margin:8px 0 2px"><label for="lv" class="sub">表示する場所</label>'
              f'<input type="range" id="lv" min="1" max="4" step="1" value="{hc["start_tier"]}" style="flex:1"><span id="lvn"></span></div>',
              '<p id="lvd" class="sub" style="margin:0 0 6px"></p>',
-             '<p id="info" style="min-height:2.6em;margin:0 0 6px">マークを押すと、名前と予報や時期が出ます。</p>',
+             "" if shots else '<p id="info" style="min-height:2.6em;margin:0 0 6px">マークを押すと、名前と予報や時期が出ます。</p>',
              f'<div class="sub" style="display:flex;flex-wrap:wrap;gap:4px 10px">{legend_marks}{rims}</div>',
              f'<p class="sub" style="font-size:12px">◎ 出発地({hesc(org["name"])})。点線の輪は出発地から {"km・".join(str(k) for k in hc["rings_km"])}km。'
              + ('' if only_nature else '太い線は、同じ日に合わせる山と星。') + '大きいマーク(名前つき)は答えですすめた場所、小さいマークはほかの候補。'
