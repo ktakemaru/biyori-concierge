@@ -7,6 +7,8 @@ from concierge_helpers import base_with_shelf
 from helpers import FIX
 
 from concierge import brief as B
+from concierge import fallback as F
+from concierge import verify as V
 from concierge.common import brief_schema_errors, config, parse_now
 
 NOW = "2026-12-03T12:00:00+09:00"              # 今週末は 12/5(土)・12/6(日)
@@ -93,6 +95,55 @@ class Limit(Base):
     def test_value_is_in_config(self):
         c = config()["concierge"]["nature"]
         self.assertEqual((c["top_per_day"], c["top_species_question"]), (3, 6))
+
+
+class More(Base):
+    """上限で載せられなかった名所の 1 行(決まった文 nature_more)。"""
+
+    def doc(self, n_more=0):
+        extra = [spot(f"か{i}園(作り物)", 100 + i, "2月上旬〜2月下旬") for i in range(n_more)]
+        return self.build(ikimono([*SPOTS, PARK, *extra], FACTS))
+
+    def check(self, doc, row):
+        """見本の答えに、1 行を足して照らす。"""
+        e = doc["nature"]["facts"][1]
+        na = doc["lines"]["nature_attribution"]
+        text = "\n".join([f"{e['name']}は、例年は{e['season']}です。[{e['id']}]", "", row, "", f"{na['text']}[{na['id']}]", "", "[おすすめ] なし"])
+        return V.check(text, doc)
+
+    def test_line(self):
+        doc = self.doc()
+        self.assertEqual(doc["nature"]["more"], {"places": [{"name": "遠い園(作り物)", "season": "1月上旬〜3月下旬"}], "rest": 0})
+        L = doc["lines"]["nature_more"]
+        self.assertEqual(L["text"], "ほかに、遠い園(作り物)(例年1月上旬〜3月下旬)もあります。")
+        self.assertIn(f"[{L['id']}](載せられなかった名所", B.render_md(doc))
+        r = self.check(doc, f"{L['text']}[{L['id']}]")
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertIn(L["text"], r["final"].split("\n"))
+        self.assertTrue(V.check(F.draft(doc), doc)["ok"])                              # 写すかどうかは自由(控えの文には無い)
+
+    def test_same_place_is_not_another(self):
+        doc = self.build(ikimono([*SPOTS, PARK, spot("あ園", 120, "1月〜2月")], FACTS))
+        self.assertEqual([x["name"] for x in doc["nature"]["more"]["places"]], ["遠い園(作り物)"])
+
+    def test_three_names_and_the_rest(self):
+        self.assertEqual(self.doc(4)["lines"]["nature_more"]["text"],
+                         "ほかに、遠い園(作り物)(例年1月上旬〜3月下旬)・か0園(作り物)(例年2月上旬〜2月下旬)・か1園(作り物)(例年2月上旬〜2月下旬)、ほか 2 か所もあります。")
+
+    def test_only_what_the_brief_has(self):
+        doc = self.doc()
+        L = doc["lines"]["nature_more"]
+        for row, code in ((L["text"].replace("1月上旬", "12月上旬") + f"[{L['id']}]", "line_altered"),
+                          (L["text"].replace("1月上旬", "12月上旬"), "nature_more_altered"),
+                          ("ほかに、架空の庭(例年1月〜2月)もあります。", "nature_more_altered")):
+            with self.subTest(row):
+                self.assertIn(code, {e["code"] for e in self.check(doc, row)["errors"]})
+
+    def test_no_line_when_nothing_is_dropped(self):
+        for ib in (ikimono(SPOTS[:5], FACTS), ikimono([PARK], FACTS)):
+            doc = self.build(ib)
+            self.assertNotIn("nature_more", doc["lines"])
+            self.assertNotIn("more", doc["nature"])
 
 
 if __name__ == "__main__":

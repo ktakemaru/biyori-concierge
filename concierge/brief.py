@@ -817,6 +817,9 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
     if first:                                              # 2026-12-16(仮置き): 生きものだけの質問で、聞かれた種の名所は、案が作れなくても「例年は○月ごろ」と言えるように事実に残す
         for f in [f for f in nd["pool"] if (f.get("species_season") or f.get("basis") == "species" and f.get("season")) and f["selected_by"] is None][:max(0, top - len(used))]:
             use(f, "season")
+        more = NT.more_places(nd, top, c) if nd.get("asked_species") else None      # 上限で落ちた名所(「ほかに」の 1 行。2026-12-17)
+        if more:
+            nd["more"] = more
     allp = out + starts
     allp.sort(key=lambda p: (p["date"], (p["main"]["kind"] != "nature") if first else (p["main"]["kind"] == "nature")))
     nd["facts"] = sorted(used, key=lambda f: nd["pool"].index(f))
@@ -1208,6 +1211,9 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         for x in sky:
             n += 1
             lines_out["star_sky"].append({"id": f"L{n}"} | x)
+    if (nature_doc or {}).get("more"):            # 上限で載せられなかった名所の 1 行(2026-12-17。種類を名指しした質問だけ)。番号はいちばんあと
+        n += 1
+        lines_out["nature_more"] = {"id": f"L{n}", "text": NT.more_line(nature_doc["more"])}
     doc = {"schema": SCHEMA, "id": None, "question": question, "now": iso(now),
            "when": {"spec": W["spec"], "rule": W["rule"], "days": W["days"], "today": W["today"]} | ({"cutoff": W["cutoff"], "tonight": W["tonight"]} if W.get("tonight") else {}),
            "origin": {"name": org["name"], "lat": org["lat"], "lon": org["lon"], "source": org["source"]},
@@ -1418,7 +1424,8 @@ def render_md(b):
             out.append(f"- [{L[key]['id']}]({tail_note[key]}) {L[key]['text']}")
     if L.get("nature_attribution"):
         out.append(f"- [{L['nature_attribution']['id']}](生きものの出典。生きものの印を使ったら、出典の段に写す。送る文では verify が、答えで使った名所の発信元だけに直す) {L['nature_attribution']['text']}")
-    for key, note in (("digest_more", "ダイジェストの最後の 1 行。段を書き終えたあと、末尾の段落の前に写す"),
+    for key, note in (("nature_more", "載せられなかった名所。名所を書き終えたあと、出典の段の前に 1 行で写す"),
+                      ("digest_more", "ダイジェストの最後の 1 行。段を書き終えたあと、末尾の段落の前に写す"),
                       ("digest_no_combo", "「合わせるなら」の見出しの次の行に写す(山と星がそろう案が無い)")):
         if L.get(key):
             out.append(f"- [{L[key]['id']}]({note}) {L[key]['text']}")

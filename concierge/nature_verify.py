@@ -118,6 +118,9 @@ def _only_publisher(n, s, es, N):
     return bool(pubs) and n not in text
 
 
+MORE_RE = re.compile(r"ほかに.*例年.*(?:もあります|があります|も候補)")      # 「ほかに、○○(例年…)もあります」の形(決まった文 nature_more。2026-12-17)
+
+
 def sentence_errors(X, s, t, found, ids, err):
     """1 文の検査。t は名所の名前を置き換えた文。"""
     N = X.nat
@@ -134,6 +137,8 @@ def sentence_errors(X, s, t, found, ids, err):
         elif not fid & set(ids):
             err("nature_place_unmarked", f"名所「{n}」の事実の印がない", f"その名所の事実の印 [{sorted(fid)[0]}] を付ける")
     if not marks:
+        if MORE_RE.search(t):                          # 決まった文そのままの行は、ここに来る前に置き換えてある。資料に無い名前・時期を足した文を止める
+            err("nature_more_altered", "「ほかに、…もあります」の行が、資料の決まった文と違う", "決まった文(載せられなかった名所)を一字一句そのまま写す。無い資料では書かない")
         if states:                                     # 生きものの資料では、状態の語は名所の印つきでだけ書く(名所の名前の無い文も)
             err("nature_unmarked", f"印のない文に花・紅葉・野鳥の状態の語「{'・'.join(states[:3])}」", "状態は生きものの事実の印 [E…] を付けて書く")
         return

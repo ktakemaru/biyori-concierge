@@ -278,6 +278,24 @@ def asked_species(cand, ib):
     return cand["theme"].split("・")
 
 
+def more_places(nd, top, c):
+    """種類を名指しした質問で、名所の数の上限で載せられなかった名所 → {"places": [{name, season}], "rest": 残りの数} or None(2026-12-17)。
+    名前を出すのは、例年の時期の文がある名所だけ(並びのまま more_places_max か所まで)。時期の分からない名所は、残りの数にだけ数える。"""
+    if sum(f["selected_by"] is not None for f in nd["pool"]) < top:
+        return None
+    shown = {_base(f["name"]) for f in nd["pool"] if f["selected_by"]}        # 載せた名所と括弧の前が同じ名前(「手賀沼(…の周辺)」と「手賀沼」)は、ほかの名所に数えない
+    left = [f for f in nd["pool"] if f["selected_by"] is None and _base(f["name"]) not in shown and (f.get("basis") == "species" or f.get("species_season"))]
+    named = [(f["name"], _PEAK_RE.sub("", f.get("season") or f.get("species_season") or "").strip()) for f in left]
+    named = [{"name": n, "season": s} for n, s in named if s][:c["concierge"]["nature"]["more_places_max"]]
+    return {"places": named, "rest": len(left) - len(named)} if named else None
+
+
+def more_line(more):
+    """載せられなかった名所の決まった文(lines.nature_more)。"""
+    return ("ほかに、" + "・".join(f"{x['name']}(例年{x['season']})" for x in more["places"])
+            + (f"、ほか {more['rest']} か所" if more["rest"] else "") + "もあります。")
+
+
 def lowered(f):
     """2026-12-16(仮置き): 並びを下げる種の名所か。例年の時期の外で、今年の様子(現況の日付・花の名前と状態・鳥の観察の記録)も無いもの。
     外さない(「例年は○月ごろ」と時期を添えて言えるように残す)。時期の文が読めない名所は下げない(推測しない)。"""
@@ -723,9 +741,13 @@ NO_MOUNTAIN_RULE = ("答えに山を 1 つも書かない(山の事実の印 [Y�
                     "山を 1 つでも書いたら、今までどおり全部写す。")
 
 
+MORE_RULE = ("候補が多くて載せられなかった名所は、決まった文「ほかに、…もあります。」(nature_more)をそのまま 1 行写して添える(名所を書き終えたあと、出典の段の前)。"
+             "自分の言葉で名所や時期を足さない。載せた名所だけを数えて「ほかの 2 か所は」のように、候補がそれで全部に読める書き方をしない。")
+
+
 def rules_for(nd):
     """生きものの資料の書くときの決まり(野鳥のときは野鳥の 1 行を足す。A 2026-11-30 夜)。"""
-    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + ([SEASON_RULE] if any(_off(f) for f in nd["facts"]) else []) + [NO_MOUNTAIN_RULE]
+    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + ([SEASON_RULE] if any(_off(f) for f in nd["facts"]) else []) + ([MORE_RULE] if nd.get("more") else []) + [NO_MOUNTAIN_RULE]
 
 
 DROPPED_SAY = {"newer": "見込みなし(前の現況からの見込みのため外した)",

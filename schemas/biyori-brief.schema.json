@@ -117,7 +117,7 @@
         "refresh": {"$ref": "#/$defs/line_or_null", "description": "予報が古いとき(shelf.stale)だけ入る、新しくする方法の文。2026-11-25 に追加"},
         "when_notice": {"$ref": "#/$defs/line_or_null", "description": "日曜の境目すぎの「今週末」を次の週末で答えるとき(when.rule = next_weekend_after_cutoff)だけ入る、答えの最初の文。verify が最初に置く。2026-11-29 に追加"},
         "nature_attribution": {"$ref": "#/$defs/line_or_null", "description": "生きものの出典の決まった文(段階 4。2026-11-30 に追加)"},
-        "digest_more": {"$ref": "#/$defs/line_or_null", "description": "ダイジェスト(開いた質問)の最後の 1 行。資料に digest があるときだけ入る。2026-12-04 に追加"},
+        "nature_more": {"$ref": "#/$defs/line_or_null", "description": "種類を名指しした質問で、名所の数の上限で載せられなかった名所の 1 行(あるときだけ。無い資料にはキーも無い)。2026-12-17 に追加"}, "digest_more": {"$ref": "#/$defs/line_or_null", "description": "ダイジェスト(開いた質問)の最後の 1 行。資料に digest があるときだけ入る。2026-12-04 に追加"},
         "digest_no_combo": {"$ref": "#/$defs/line_or_null", "description": "ダイジェストで、山と星が同じ日にそろう案が無いときの 1 行。星の部分があって合わせる案が無いときだけ入る。2026-12-04 に追加"},
         "day_compare": {"$ref": "#/$defs/line_or_null", "description": "日どうしの比べの決まった文(対象の日が 2 日以上の資料だけ。無い資料にはキーも無い)。docs/brief-fields.md「日どうしの比べ」。2026-12-07 に追加"},
         "hazards": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/line"}, {"required": ["fact"]}]}},

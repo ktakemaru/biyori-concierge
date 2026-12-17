@@ -167,6 +167,7 @@
 | `nature.map_pool[]` | 地図(`map --html`)の小さいマークだけに使う生きものの候補(2026-12-16): `name`・`subject`・`place_id`・`lat`/`lon`・`line`(今年の様子・見込み・例年の時期のどれか 1 行。無ければ項目なし)。`nature.facts` に入った名所は入れない。**答えに書ける事実ではない**(資料の Markdown に出さない・照合の `say` に入れない)。種の名所は、今年の現況が無く、例年の時期の外か時期の文が読めないものを入れない。数えは `nature.counts.map_pool`(`shown`・`no_coords` = 座標が無くて飛ばした数・`out_of_season`・`season_unknown`。作業用で、利用者に見せない) |
 | `nature.facts[]` の `basis`・`season`・`in_season` | 種の名所(`basis: species`)から来た事実だけに付く(2026-12-16): 例年の時期の文と、対象の日が入るか(`true`・`false`・時期の文が読めなければ `null`)。`false`・`null` で今年の現況も無い事実は、すすめたときだけ地図に出る |
 | `nature.asked_species`・`limits.nature_top_species_question` | 種類を名指しした質問だけ(2026-12-17): 聞かれた種の名前と、その質問で載せる名所の数の上限(`concierge.nature.top_species_question`)。印はイキモノビヨリの資料の種の名所(`basis: species`)で、質問の文は読み直さない |
+| `nature.more`・`lines.nature_more` | 種類を名指しした質問で、上限で載せられなかった名所があるときだけ(2026-12-17): `places`(名前と例年の時期。`concierge.nature.more_places_max` = 3 か所まで)・`rest`(残りの数)と、その決まった文「ほかに、○○(例年…)・□□(例年…)もあります。」(残りがあれば「、ほか N か所もあります。」)。写すかどうかは自由 |
 | `nature.facts[]` の `species_season` | 種類を名指しした質問で、種の名所でない候補(今年の様子のある公園など)に、聞かれた種の例年の時期の事実があるときの、その時期の文(2026-12-17) |
 | `nature.facts[]` の `past_leaves` | イキモノビヨリが先の期間の質問で「時期を過ぎた紅葉」としてうしろへ下げた候補だけに `true`。並びのうしろに置く(外さない)。2026-12-17 |
 | `nature.not_start` | 生きものが起点の案にしなかった候補の数(`no_flower_name`: 花の名前が資料に無い花の候補・`no_bird_record`: 観察の記録が資料に無い野鳥の候補(例年の時期の事実だけの候補も含む。2026-11-30 夜))。山・星に添える候補には残る |
