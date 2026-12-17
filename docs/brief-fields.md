@@ -141,7 +141,7 @@
 | `star_data_time` | 「星の予報は … 時点のものです(… の回)。」24 時間以上前なら「○ 時間前の古い予報です」。山と別の文 |
 | `star_mode` | どちらのモードの結果か。語はホシビヨリの `AGENTS.md` 5 章(「星空・星座モード。銀河中心の高度・地形を条件にしない」)と画面(「対象: 天の川銀河中心」) |
 | `star_regime` | ECMWF の夜だけ。「…は、ECMWF の予報だけの夜で、雲量は目安です。」(出力の `notes`「forecast_regime が ECMWF の夜の雲量は目安です。」・`AGENTS.md`「ECMWFだけの予報(目安)」) |
-| `star_lifts` | `requires_lift_access` の地点ごとに「…はリフト要の地点で、運行は確かめていません。」。登山の地点ごとに「…は、登山が必要(一般向けではありません)。」と、11〜5 月は続けて冬山の注意(棚の `winter_note`。欄の無い棚では `concierge/star_access.py` が同じ条件で決める。2026-12-17)。棚に地点の注意(`site_note`)があれば「…は、{注意の文}。」(例: 冬期の通行止め。2026-12-17) |
+| `star_lifts` | `requires_lift_access` の地点ごとに「…はリフト要の地点で、運行は確かめていません。」。登山の地点ごとに「…は、登山が必要(一般向けではありません)。」と、12〜3 月は最後に山小屋の注意(`star_access.py` の `HUT_NOTE`)、11〜5 月は続けて冬山の注意(棚の `winter_note`。欄の無い棚では `concierge/star_access.py` が同じ条件で決める。2026-12-17)。棚に地点の注意(`site_note`)があれば「…は、{注意の文}。」(例: 冬期の通行止め。2026-12-17) |
 | `star_skips` | 月の夜・条件を通った地点の無い夜ごとに 1 文。理由は、その夜の天気と暦で変わるもの(「月が出ている」「雲」「月明かり」「天の川の方角」)だけ。光害は地点ごとに決まった値なので理由に書かず、光害の条件を通る地点を「暗い空の候補 N 地点」と数える(2026-12-16) |
 | `star_attribution` | 星の帰属(ホシビヨリの README「データ出典と利用上の注意」) |
 | `star_attribution_plain` | 地点の出どころ(`origin`)がある出力のときだけ。`star_attribution` から「地点は © OpenStreetMap contributors(ODbL)、」を除いた文。OSM 由来の地点を使わない答え用(`config.yaml` `concierge.stars.odbl_by_origin` が true のときだけ。既定は false = いつも ODbL のある文。仮置き) |
