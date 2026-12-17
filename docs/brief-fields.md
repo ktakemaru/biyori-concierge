@@ -270,11 +270,15 @@
 | `point.action` | `fetch`(取り直した・取り直そうとした)/ `cached`(24 時間以内の控えを使った)/ `no_elevation`(標高が無いので呼んでいない)/ `out_of_range`(直線 250km より遠いので呼んでいない)/ `stars_only`(夜空だけを聞かれたので呼んでいない) |
 | `point.fetched_at`・`reused`・`elapsed_s` | 取り直した時刻・控えを使ったか・取り直しにかかった秒(子プロセスの実時間) |
 | `point.problem` | 取り直せなかった理由(`timeout`・`exit_N`・`schema`・`no_days`・`not_found`・`no_elevation`・`under_test` など)。成功なら null |
+| `point.registered_id` | 棚に無いが、手元のヤマビヨリに登録済みの山の ID(`m077` など。そのときだけ入る。2026-12-17) |
 | `point.yamabiyori_version`・`generated` | ヤマビヨリの版(`.claude-plugin/plugin.json`)と、ヤマビヨリの出力の作った時刻 |
 
 - 決まった文は、今のキーのまま、登録外の場所の文になる(この資料だけ): `lines.data_time`(「◯◯の予報は、… にヤマビヨリの診断モードで取り直したもの(…)です。」)・
   `lines.coverage`(**座標の出典の文**「◯◯の緯度・経度は、(出典)で調べました。標高は…mで、(出典)です。」。今の検査で必ず要る文なので、答えに必ず出る)・
   `lines.attribution`(「…ヤマビヨリ (版) が指定の地点と標高に合わせて計算した値です。」)。モデルの回の文(`data_runs`)は無い(診断モードの出力にモデルの回が無いため)。
+- **棚に無いが、手元のヤマビヨリに登録済みの山(2026-12-17)**: ヤマビヨリの山の一覧(`collect.yamabiyori.load_mountains`。読むだけ)に名前があれば、`--mountain <山の ID>` で呼ぶ
+  (登録外の入口は、登録済みの名前を断るため)。座標・標高・地域は一覧の値(渡された値は使わない。`--point "山の名前"` だけでもよい)。`lines.coverage` は null(座標の出典の文を書かない)、
+  `lines.attribution` は棚の山と同じ「山頂の標高に合わせて計算した値です。」。資料の ID は `p001` のまま。棚にある山は、今までどおり取り直さない。
 - 足りないもの: `point_failed`(「◯◯の予報は、取り直せませんでした(理由)。」)・`point_out_of_range`・`point_no_stars`(「この場所の夜空の予報は、まだ取り直せません。」)。
   1 座だけの棚では意味の無い文(名指しの山の足りないもの・「基準の 70 点以上の山がありませんでした」)は入れない。答えには必ず写す(`verify` の `point_gap_missing`)。
 - 1 座だけの棚では、事実の順位(`rank`・`rank_ties`)は null にし、「1位」の書いてよい表記も外す。危険信号の件数の「警戒以上の山が多い日」(`many`)にもしない。

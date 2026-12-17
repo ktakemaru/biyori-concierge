@@ -4,6 +4,8 @@
   ヤマビヨリは変えない。Open-Meteo への通信はヤマビヨリのもの(コンシェルは通信しない)。呼び方はイキモノビヨリ(concierge/nature.py の fetch)と同じ形。
 - 座標・標高はコンシェルのコードで推測しない。質問・会話の値か、答える AI が公式のページなどで調べた値を出典つきで受け取る(--point・--point-source)。
   ヤマビヨリの CLI は標高を必ず求め、標高を調べる入口を持たないので、標高の無い場所は取り直さない(足りないものに理由を書く)。
+- 棚に無くても、手元のヤマビヨリに登録済みの山(棚ができたあとに足された山)は、登録外の入口では断られるので --mountain <山の ID> で呼ぶ(2026-12-17)。
+  登録済みかどうかは、手元のヤマビヨリの山の一覧を読むだけで確かめる(collect.yamabiyori.load_mountains。実行しない・通信しない)。座標・標高はその一覧の値。
 - 取り直した結果は、データ置き場の livepoints/ に控えとして残す(棚には入れない)。同じ場所を collect.stale_after_hours(24 時間)以内に
   もう一度聞かれたら控えを使い、予告は出さない。
 - 資料は「1 座だけの棚」(virtual_shelf)を作って、今の資料の作り方(名指しの山の答え方)に通す。山の ID は p001(登録外。76 座の m001〜と重ならない)。
@@ -16,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-from collect.yamabiyori import EVIDENCE_COLUMNS, HAZARD_HARD, HAZARD_LABEL, SCHEMA_IN
+from collect.yamabiyori import EVIDENCE_COLUMNS, HAZARD_HARD, HAZARD_LABEL, SCHEMA_IN, load_mountains
 
 from .common import JST, dump_json, iso, md_label, parse_iso, read_json, write_text
 from .texts import age_say
@@ -52,6 +54,41 @@ def parse_point(spec, source=None, elevation_source=None, c=None):
         elev = int(elev) if elev == int(elev) else elev
     return {"name": parts[0], "lat": lat, "lon": lon, "elevation_m": elev, "source": src,
             "elevation_source": ((elevation_source or "").strip() or src) if elev is not None else None}, None
+
+
+def registered(name, c):
+    """手元のヤマビヨリに登録済みの山か → 山の一覧の 1 件 or None。一覧が無い・読めないときは None(今までどおり登録外の場所として扱う)。"""
+    from .brief import find_mountain
+    try:
+        return find_mountain(name, load_mountains(yama_path(c)))
+    except (OSError, ValueError, SyntaxError):
+        return None
+
+
+def point_of(m, c):
+    """山の一覧の 1 件 → 場所の dict(parse_point と同じ形に registered を足したもの)。"""
+    src = lc(c)["source_registered"]
+    return {"name": m["name"], "lat": m["lat"], "lon": m["lon"], "elevation_m": m["elevation_m"], "source": src, "elevation_source": src,
+            "registered": {k: m.get(k) for k in ("id", "region", "access")}}
+
+
+def read_point(spec, source, elevation_source, mountains, c):
+    """入口の値 → (場所の dict, 読めない理由 or None)。棚の山は渡された値のまま(取り直さない)。棚に無い登録済みの山は、ヤマビヨリの一覧の値にする。
+    名前だけを渡されたときは、棚か手元のヤマビヨリの一覧にある山だけを受ける(座標は推測しない)。"""
+    from .brief import find_mountain
+    s = (spec or "").strip()
+    name_only = bool(s) and "," not in s and "、" not in s
+    pt, why = (None, None) if name_only else parse_point(spec, source, elevation_source, c)
+    if why:
+        return None, why
+    name = s if name_only else pt["name"]
+    m = find_mountain(name, mountains or [])
+    if m:
+        return (pt or point_of(m, c)), None
+    m = registered(name, c)
+    if m:
+        return point_of(m, c), None
+    return (pt, None) if pt else parse_point(spec, c=c)
 
 
 def key(point):
@@ -124,7 +161,7 @@ def notice(decision, point, c):
     if decision["action"] != "fetch":
         return None
     x = lc(c)
-    return x["notice"].format(name=point["name"], time=x["notice_time"])
+    return x["notice_registered" if point.get("registered") else "notice"].format(name=point["name"], time=x["notice_time"])
 
 
 # ---------------------------------------------------------------- 呼び出し(CLI の層だけ)
@@ -163,7 +200,10 @@ def yama_version(path):
 
 
 def argv_of(py, point, json_out):
-    """診断モードの登録外の山の入口(ヤマビヨリの CLI: --name・--lat・--lon・--elevation は 4 つ一緒。--json-out は --name と一緒に使える)。"""
+    """診断モードの登録外の山の入口(ヤマビヨリの CLI: --name・--lat・--lon・--elevation は 4 つ一緒。--json-out は --name と一緒に使える)。
+    登録済みの山は --mountain <山の ID>(上の 4 つとは一緒に使えない)。"""
+    if point.get("registered"):
+        return [py, "-X", "utf8", "mountain_weather_detail.py", "--mountain", point["registered"]["id"], "--json-out", str(json_out)]
     return [py, "-X", "utf8", "mountain_weather_detail.py", "--name", point["name"], "--lat", repr(point["lat"]), "--lon", repr(point["lon"]),
             "--elevation", str(point["elevation_m"]), "--json-out", str(json_out)]
 
@@ -240,7 +280,7 @@ def proposal_of(row):
 def mountain_of(point):
     """資料の事実に使う場所(76 座の形にそろえる。id は p001。地域・行き方はヤマビヨリの登録外の山と同じ「登録外」「指定」)。"""
     return {"id": POINT_ID, "name": point["name"], "elevation_m": point["elevation_m"], "lat": point["lat"], "lon": point["lon"],
-            "region": "登録外", "access": "指定"}
+            "region": "登録外", "access": "指定"} | {k: v for k, v in (point.get("registered") or {}).items() if k != "id" and v}
 
 
 def virtual_shelf(prep, now):
@@ -289,11 +329,14 @@ def adjust(prep, lines, gaps, star_keys, origin, now, c, gap):
     else:
         lines.pop("data_time", None)
         lines.pop("lead_time", None)
-    lines["coverage"] = source_line(p, c)
+    if p.get("registered"):                                # 登録済みの山: 棚の山と同じに、座標・標高の出典の文は書かない
+        lines.pop("coverage", None)
+    else:
+        lines["coverage"] = source_line(p, c)
     lines.pop("data_runs", None)
     lines.pop("refresh", None)
     if ok:
-        lines["attribution"] = x["attribution"].format(version=res.get("version") or "(版は不明)")
+        lines["attribution"] = x["attribution_registered" if p.get("registered") else "attribution"].format(version=res.get("version") or "(版は不明)")
     else:
         lines.pop("attribution", None)
     drop = set(NAMED_GAPS) | {"no_mountain_above"} | ({"day_not_in_forecast"} if not ok else set())      # 基準に届かない日は、その場所の事実の文で言う
@@ -323,4 +366,5 @@ def section(prep):
     return {"id": POINT_ID, "name": p["name"], "lat": p["lat"], "lon": p["lon"], "elevation_m": p["elevation_m"],
             "source": p["source"], "elevation_source": p["elevation_source"], "distance_km": prep["km"], "action": prep["action"],
             "fetched_at": res.get("fetched_at"), "reused": bool(res.get("reused")), "elapsed_s": res.get("elapsed_s"),
-            "problem": res.get("problem"), "yamabiyori_version": res.get("version"), "generated": rep.get("generated")}
+            "problem": res.get("problem"), "yamabiyori_version": res.get("version"), "generated": rep.get("generated"),
+            **({"registered_id": p["registered"]["id"]} if p.get("registered") else {})}
