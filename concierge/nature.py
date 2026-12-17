@@ -270,6 +270,14 @@ def species_season(cand, ev, days):
     return "・".join(texts) or None, True if True in got else None if None in got or not got else False
 
 
+def asked_species(cand, ib):
+    """種類を名指しした質問の印(イキモノビヨリの資料の、聞かれた種の名所 basis: species)→ 種の名前の一覧。質問の文は読み直さない(2026-12-17)。
+    場所を名指しした質問で、その場所の記録から入った候補(例年の時期の項目 season が無い)は、種の質問の印に数えない。"""
+    if cand.get("basis") != "species" or not cand.get("theme") or ("season" not in cand and ib.get("route") != "species_dated"):
+        return []
+    return cand["theme"].split("・")
+
+
 def lowered(f):
     """2026-12-16(仮置き): 並びを下げる種の名所か。例年の時期の外で、今年の様子(現況の日付・花の名前と状態・鳥の観察の記録)も無いもの。
     外さない(「例年は○月ごろ」と時期を添えて言えるように残す)。時期の文が読めない名所は下げない(推測しない)。"""
@@ -469,7 +477,7 @@ def select(nat, keys, target_days, org, c, B):
     same_origin = (ib.get("origin") or "") == org["name"]
     max_km = c["origin"]["max_straight_line_km"]
     pool, excluded, seen = [], {}, set()
-    known = []
+    known, asked = [], []
     for cand in ib.get("candidates") or []:
         name = cand.get("name")
         if not name:
@@ -495,6 +503,7 @@ def select(nat, keys, target_days, org, c, B):
             excluded[why] = excluded.get(why, 0) + 1
             continue
         seen.add((sub, name))
+        asked += asked_species(cand, ib)
         ev = _evidence(ib, name)
         cand = dict(cand)
         old_date = None
@@ -560,6 +569,12 @@ def select(nat, keys, target_days, org, c, B):
                      "say_more": [e["content"] for e in ev if e.get("content")], "selected_by": None,
                      **({"basis": "species", "species": cand.get("theme"), "season": season, "in_season": inside} if cand.get("basis") == "species" else {}),
                      **({"past_leaves": True} if cand.get("out_of_season") and cand.get("basis") == "current" else {}), "dates": [d.isoformat() for d in days]})
+    asked = list(dict.fromkeys(asked))
+    for f in pool if asked else []:                        # 種の名所でない候補(今年の様子のある公園など)も、聞かれた種の例年の時期の事実があれば時期を持たせる
+        texts = [t for sp in asked for t in season_texts({"theme": sp}, f["evidence"])] if f.get("basis") != "species" else []
+        if texts:
+            f["species_season"] = "・".join(dict.fromkeys(texts))
+            f["say"] += [x for x in [f["species_season"], f"例年は{f['species_season']}"] if x not in f["say"]]
     order = {s: i for i, s in enumerate(want)}
     pool.sort(key=lambda f: (order[f["subject"]], lowered(f), f["rank"] is None, f["rank"] or 0, f["distance_km"] is None, f["distance_km"] or 0, f["name"]))
     return {"available": True, "problem": None, "generator": ib.get("generator"), "source_brief": ib.get("id"), "now": ib.get("now"),
@@ -568,7 +583,7 @@ def select(nat, keys, target_days, org, c, B):
             "origin": ib.get("origin"), "periods": (ib.get("dates") or {}).get("periods"), "subjects": want,
             "refresh": {k: (ib.get("auto_refresh") or {}).get(k) for k in ("requests", "refused", "elapsed_s")} if ib.get("auto_refresh") else None,
             "missing": list(ib.get("missing") or []), "excluded": excluded, "pool": pool, "known_names": sorted(set(known), key=lambda n: (-len(n), n)),      # 長い順 → 名前の順(実行ごとに並びが変わらない。2026-12-01 返事 8 イ)
-            "facts": [], "cards": [], "flowers": [], "days": [d.isoformat() for d in days], "_cards": ib.get("cards") or [],
+            "facts": [], "cards": [], "flowers": [], "days": [d.isoformat() for d in days], **({"asked_species": asked} if asked else {}), "_cards": ib.get("cards") or [],
             "_nc": nc}, gaps
 
 
@@ -753,6 +768,8 @@ def render_md(b):
         if f.get("season"):
             out.append(f"  - {f.get('species') or ''}の例年の時期: {f['season']}" + {False: "(対象の日は例年の時期の外。「例年は…」と時期を添えて書き、今見られるとは書かない)",
                                                                                 True: "(対象の日は例年の時期の中)"}.get(f.get("in_season"), ""))
+        if f.get("species_season"):
+            out.append(f"  - {'・'.join(nd['asked_species'])}の例年の時期: {f['species_season']}(上の今年の現況・見込みは、ほかの花・鳥のものかもしれない。事実の文に{'・'.join(nd['asked_species'])}の名前が無ければ、例年の時期だけを書く)")
         if f["subject"] == "birds":                        # A: 野鳥は観察の記録で書く
             if f.get("bird_records"):
                 out.append("  - 観察の記録(野鳥は、この記録の時点・発信元・種の数・鳥の名前で書く。「見頃」と書かない): "

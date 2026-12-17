@@ -792,7 +792,7 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
             p["frames"] = [dict(x, fact=f) if x["slot"] == "day_nature" else x for x in p["frames"]]
         out.append(p)
     first = not ints and not star_asked                    # 生きものの語だけの質問: 生きものが起点の案を先に
-    top = nd["_nc"]["top_per_day"]
+    top = nd["_nc"]["top_species_question" if nd.get("asked_species") else "top_per_day"]      # 花・鳥の種類を名指しした質問だけ上限を広げる(2026-12-17)
     starts = []
     by_sub = {}
     no_name = no_record = 0
@@ -815,7 +815,7 @@ def _nature_plans(nd, nat, plans, facts, star_doc, coords, ints, star_asked, c, 
             starts.append({"date": ds, "main": {"kind": "nature", "fact": f}, "adds": [],
                            "frames": [{"slot": s, "label": lab, "kind": k, "fact": f if s == "day_nature" else None} for s, lab, k in ST.FRAMES]})
     if first:                                              # 2026-12-16(仮置き): 生きものだけの質問で、聞かれた種の名所は、案が作れなくても「例年は○月ごろ」と言えるように事実に残す
-        for f in [f for f in nd["pool"] if f.get("basis") == "species" and f.get("season") and f["selected_by"] is None][:max(0, top - len(used))]:
+        for f in [f for f in nd["pool"] if (f.get("species_season") or f.get("basis") == "species" and f.get("season")) and f["selected_by"] is None][:max(0, top - len(used))]:
             use(f, "season")
     allp = out + starts
     allp.sort(key=lambda p: (p["date"], (p["main"]["kind"] != "nature") if first else (p["main"]["kind"] == "nature")))
@@ -1233,6 +1233,8 @@ def build(*, question, when, region=None, interest=None, origin=None, mountains=
         doc["nature"] = nature_doc
         doc["rules"] += (NT.rules_for(nature_doc) + ([RANK_NATURE_RULE] if any(x.get("nature") for x in rank_notes) else [])) if nature_doc["available"] else []
         doc["limits"] |= {"nature_top_per_day": c["concierge"]["nature"]["top_per_day"], "near_km": c["combo"]["near_km"]}
+        if nature_doc.get("asked_species"):
+            doc["limits"]["nature_top_species_question"] = c["concierge"]["nature"]["top_species_question"]
     if star:                                                                  # P1・P2(2026-12-01): 案は枠ごとに行を分ける・決まった文の行に続けない
         k = doc["rules"].index(OUTSIDE_PLANS_RULE) + 1                        # 星の資料は、案の外の文の決まりのすぐあと(星の決まりの前)
         doc["rules"][k:k] = PLAN_LAYOUT_RULES

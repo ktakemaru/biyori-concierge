@@ -160,6 +160,11 @@ def sentence_errors(X, s, t, found, ids, err):
                 f"見込みを書くときは「{f['phrase']}」も添える(古い記録からの見込みを言い切らない)")
     if not es or not states:
         return
+    for f in es:                                   # 2026-12-17: 種の名所でない名所の現況・見込み(秋の花など)を、聞かれた種の状態として書かない
+        sp = [x for x in X.b["nature"].get("asked_species") or [] if f.get("species_season") and x in s["clean"] and "例年" not in t]
+        if sp and not any(sp[0] in (e["content"] or "") and _has(e["content"] or "", states) for e in f["evidence"] if e["kind"] == "current"):
+            err("nature_species_state", f"{f['name']}の現況・見込みは{sp[0]}のものと確かめられないのに、{sp[0]}の状態として書いている",
+                f"{sp[0]}のことは例年の時期(例年は{f['species_season']})だけを書く")
     unnamed = [f for f in es if f.get("flower_names") and not _has(s["clean"], [x["name"] for x in f["flower_names"]])]
     if unnamed:                                    # 3-3: 花の名前が資料にある花の名所を、名前なしで「…の花は見頃」と書かない
         err("nature_flower_unnamed", f"{unnamed[0]['name']}の花を、花の名前なしで書いている",

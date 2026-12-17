@@ -166,6 +166,8 @@
 | `nature.facts[]` に 2026-11-30 夜に足した項目 | `outlook_dropped_why`(`outlook_dropped` の理由。`newer` = 新しい発表を使った・`birds` = 野鳥には「見頃」の見込みを使わない(利用者の決定 A)。`null` は外していない)・`bird_records`(野鳥の観察の記録 `[{date, source, fact, count, names, text}]`。今年の日付つきの現況の事実で、「状態不明」「記載なし」(`verify.yaml` の `nature.not_bird_record`。仮置き)でないもの。`count` は「39種」の数、`names` は種の数のあとの括弧の中の片仮名の名前(途中で切れた最後の名前は入れない)、`text` は事実の文から名所の見出しと時点の括弧を外したもの。新しい順。野鳥でない名所は `[]`)。野鳥の候補は `outlook` が `null`(書いてよい表記にも入らない) |
 | `nature.map_pool[]` | 地図(`map --html`)の小さいマークだけに使う生きものの候補(2026-12-16): `name`・`subject`・`place_id`・`lat`/`lon`・`line`(今年の様子・見込み・例年の時期のどれか 1 行。無ければ項目なし)。`nature.facts` に入った名所は入れない。**答えに書ける事実ではない**(資料の Markdown に出さない・照合の `say` に入れない)。種の名所は、今年の現況が無く、例年の時期の外か時期の文が読めないものを入れない。数えは `nature.counts.map_pool`(`shown`・`no_coords` = 座標が無くて飛ばした数・`out_of_season`・`season_unknown`。作業用で、利用者に見せない) |
 | `nature.facts[]` の `basis`・`season`・`in_season` | 種の名所(`basis: species`)から来た事実だけに付く(2026-12-16): 例年の時期の文と、対象の日が入るか(`true`・`false`・時期の文が読めなければ `null`)。`false`・`null` で今年の現況も無い事実は、すすめたときだけ地図に出る |
+| `nature.asked_species`・`limits.nature_top_species_question` | 種類を名指しした質問だけ(2026-12-17): 聞かれた種の名前と、その質問で載せる名所の数の上限(`concierge.nature.top_species_question`)。印はイキモノビヨリの資料の種の名所(`basis: species`)で、質問の文は読み直さない |
+| `nature.facts[]` の `species_season` | 種類を名指しした質問で、種の名所でない候補(今年の様子のある公園など)に、聞かれた種の例年の時期の事実があるときの、その時期の文(2026-12-17) |
 | `nature.facts[]` の `past_leaves` | イキモノビヨリが先の期間の質問で「時期を過ぎた紅葉」としてうしろへ下げた候補だけに `true`。並びのうしろに置く(外さない)。2026-12-17 |
 | `nature.not_start` | 生きものが起点の案にしなかった候補の数(`no_flower_name`: 花の名前が資料に無い花の候補・`no_bird_record`: 観察の記録が資料に無い野鳥の候補(例年の時期の事実だけの候補も含む。2026-11-30 夜))。山・星に添える候補には残る |
 | `rank_notes[].nature` | その山の名所(`mountain_site_ref` が同じ)の、対象の日の生きものの事実 `[E…]`(理由に書ける生きもの)。生きものの資料で、あるときだけ |
