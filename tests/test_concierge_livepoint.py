@@ -182,6 +182,64 @@ class OnShelf(unittest.TestCase):
         self.assertEqual(LP.decide(pt, self.e.base, parse_now(NOW), self.e.c, self.e.org, self.e.mlist, self.e.stars)["action"], "shelf_stars")
 
 
+class Registered(unittest.TestCase):
+    """棚に無いが、手元のヤマビヨリに登録済みの山は --mountain で呼ぶ(2026-12-17。武甲山)。一覧は作り物。"""
+    CORE = '''MOUNTAINS = [{"id": "m901", "name": "作り物の新しい山", "lat": 35.95, "lon": 139.09, "elevation_m": 1304, "access": "登山", "region": "関東甲信"}]
+'''
+
+    def setUp(self):
+        self.e = Env(self)
+        (LP.yama_path(self.e.c) / "mountain_weather_core.py").write_text(self.CORE, encoding="utf-8")
+
+    def read(self, spec):
+        return LP.read_point(spec, "https://example.invalid/x", None, self.e.mlist, self.e.c)
+
+    def test_called_with_mountain(self):
+        for spec in ("作り物の新しい山,35.9,139.0,1200", "作り物の新しい山,35.9,139.0", "作り物の新しい山"):
+            with self.subTest(spec):
+                pt, why = self.read(spec)
+                self.assertIsNone(why)
+                self.assertEqual((pt["lat"], pt["lon"], pt["elevation_m"]), (35.95, 139.09, 1304))       # 渡された値でなく、ヤマビヨリの一覧の値
+                argv = LP.argv_of("py", pt, "out.json")
+                self.assertEqual(argv[3:], ["mountain_weather_detail.py", "--mountain", "m901", "--json-out", "out.json"])
+
+    def test_notice_and_answer(self):
+        pt, _ = self.read("作り物の新しい山")
+        dec = LP.decide(pt, self.e.base, parse_now(NOW), self.e.c, self.e.org, self.e.mlist, self.e.stars)
+        self.assertEqual(dec["action"], "fetch")
+        self.assertEqual(LP.notice(dec, pt, self.e.c), "作り物の新しい山は手元の予報にまだ入っていない山なので、最新の予報を取り直します。"
+                                                       "取り直しに 10 秒ほど、答えるまで 1 分ほどかかります。")
+        run = FakeRun()
+        doc = self.e.build(self.e.prepare(pt, run=run), q="今週末、作り物の新しい山の天気は?")
+        self.assertIn("--mountain", run.calls[0][0])
+        self.assertEqual(doc["point"]["registered_id"], "m901")
+        self.assertIsNone(doc["lines"]["coverage"])
+        final = final_of(self, doc)
+        self.assertIn("作り物の新しい山の予報は、", final)
+        self.assertIn("山頂の標高に合わせて計算した値です。", final)
+        for w in ("登録", "緯度", "指定の地点"):
+            self.assertNotIn(w, final)
+
+    def test_failed_answer(self):
+        pt, _ = self.read("作り物の新しい山")
+        doc = self.e.build(self.e.prepare(pt, run=FakeRun(code=1)), q="今週末、作り物の新しい山の天気は?")
+        final = final_of(self, doc)
+        self.assertIn("作り物の新しい山の予報は、取り直せませんでした", final)
+        self.assertNotIn("緯度", final)
+
+    def test_other_places_are_as_before(self):
+        pt, _ = LP.read_point(SPEC, None, None, self.e.mlist, self.e.c)
+        self.assertEqual(pt, self.e.point())
+        self.assertIn("--name", LP.argv_of("py", pt, "out.json"))
+        self.assertIsNotNone(self.read("作り物のどこにも無い場所")[1])                  # 名前だけで、どの一覧にも無い: 座標を推測しない
+        on = self.e.mlist[0]["name"]
+        self.assertNotIn("registered", self.read(f"{on},35.6,139.2,500")[0])             # 棚の山は今までどおり(取り直さない)
+
+    def test_unreadable_list_falls_back(self):
+        (LP.yama_path(self.e.c) / "mountain_weather_core.py").write_text("MOUNTAINS = [", encoding="utf-8")
+        self.assertNotIn("registered", self.read("作り物の新しい山,35.9,139.0,1200")[0])
+
+
 class Failure(unittest.TestCase):
     """呼び出しの失敗・時間切れでは止めず、「取り直せませんでした」を 1 行で。"""
 
@@ -205,6 +263,27 @@ class Failure(unittest.TestCase):
 
     def test_exit_code(self):
         self.check(FakeRun(code=1), "ヤマビヨリの診断がうまくいかなかったため")
+
+    def test_reason_from_yamabiyori(self):
+        """終了コード 2 の理由を、ヤマビヨリの文(標準出力)から分ける。元の文は problem_detail にだけ残す(2026-12-17)。"""
+        start = "作り物キャンプ場の予報を取ります(約10秒)"
+        cases = (("registered", "「作り物キャンプ場」は登録済みの山です。--mountain 作り物キャンプ場 で指定してください(登録済みは地形データも使われます)。", "ヤマビヨリに登録済みの山だったため"),
+                 ("network", "取得に失敗しました: HTTPSConnectionPool(host='api.open-meteo.com', port=443): Read timed out.", "予報の取得の通信に失敗したため"),
+                 ("rate_limit", "取得に失敗しました: HTTP 429(利用上限、種類=daily、reason=Daily API request limit exceeded.)。提供元の1日の区切りは…", "予報の提供元の利用の上限に達したため"),
+                 ("unknown", "--lat 3.0 は範囲外です(24.0〜46.0)。", "理由は分かりません"))
+        for kind, said, why in cases:
+            with self.subTest(kind):
+                def run(argv, cwd, timeout, said=said):
+                    # 途中で 1 分の上限の待ちがあっても、理由は最後の「取得に失敗しました」で決める
+                    return subprocess.CompletedProcess(argv, 2, f"  (api.open-meteo.com が429(利用上限、種類=minutely)を返しました。)\n{said}\n", start)
+                doc = self.check(run, why)
+                self.assertEqual((doc["point"]["problem"], doc["point"]["problem_kind"]), ("exit_2", kind))
+                self.assertIn(said, doc["point"]["problem_detail"])
+                self.assertNotIn(said, B.render_md(doc))
+
+    def test_no_words_from_yamabiyori(self):
+        doc = self.check(FakeRun(code=2), "理由は分かりません")
+        self.assertNotIn("problem_detail", doc["point"])
 
     def test_timeout(self):
         doc = self.check(FakeRun(raise_=subprocess.TimeoutExpired("x", 1)), "時間内に終わらなかったため")

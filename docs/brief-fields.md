@@ -166,6 +166,9 @@
 | `nature.facts[]` に 2026-11-30 夜に足した項目 | `outlook_dropped_why`(`outlook_dropped` の理由。`newer` = 新しい発表を使った・`birds` = 野鳥には「見頃」の見込みを使わない(利用者の決定 A)。`null` は外していない)・`bird_records`(野鳥の観察の記録 `[{date, source, fact, count, names, text}]`。今年の日付つきの現況の事実で、「状態不明」「記載なし」(`verify.yaml` の `nature.not_bird_record`。仮置き)でないもの。`count` は「39種」の数、`names` は種の数のあとの括弧の中の片仮名の名前(途中で切れた最後の名前は入れない)、`text` は事実の文から名所の見出しと時点の括弧を外したもの。新しい順。野鳥でない名所は `[]`)。野鳥の候補は `outlook` が `null`(書いてよい表記にも入らない) |
 | `nature.map_pool[]` | 地図(`map --html`)の小さいマークだけに使う生きものの候補(2026-12-16): `name`・`subject`・`place_id`・`lat`/`lon`・`line`(今年の様子・見込み・例年の時期のどれか 1 行。無ければ項目なし)。`nature.facts` に入った名所は入れない。**答えに書ける事実ではない**(資料の Markdown に出さない・照合の `say` に入れない)。種の名所は、今年の現況が無く、例年の時期の外か時期の文が読めないものを入れない。数えは `nature.counts.map_pool`(`shown`・`no_coords` = 座標が無くて飛ばした数・`out_of_season`・`season_unknown`。作業用で、利用者に見せない) |
 | `nature.facts[]` の `basis`・`season`・`in_season` | 種の名所(`basis: species`)から来た事実だけに付く(2026-12-16): 例年の時期の文と、対象の日が入るか(`true`・`false`・時期の文が読めなければ `null`)。`false`・`null` で今年の現況も無い事実は、すすめたときだけ地図に出る |
+| `nature.asked_species`・`limits.nature_top_species_question` | 種類を名指しした質問だけ(2026-12-17): 聞かれた種の名前と、その質問で載せる名所の数の上限(`concierge.nature.top_species_question`)。印はイキモノビヨリの資料の種の名所(`basis: species`)で、質問の文は読み直さない |
+| `nature.more`・`lines.nature_more` | 種類を名指しした質問で、上限で載せられなかった名所があるときだけ(2026-12-17): `places`(名前と例年の時期。`concierge.nature.more_places_max` = 3 か所まで)・`rest`(残りの数)と、その決まった文「ほかに、○○(例年…)・□□(例年…)もあります。」(残りがあれば「、ほか N か所もあります。」)。写すかどうかは自由 |
+| `nature.facts[]` の `species_season` | 種類を名指しした質問で、種の名所でない候補(今年の様子のある公園など)に、聞かれた種の例年の時期の事実があるときの、その時期の文(2026-12-17) |
 | `nature.facts[]` の `past_leaves` | イキモノビヨリが先の期間の質問で「時期を過ぎた紅葉」としてうしろへ下げた候補だけに `true`。並びのうしろに置く(外さない)。2026-12-17 |
 | `nature.not_start` | 生きものが起点の案にしなかった候補の数(`no_flower_name`: 花の名前が資料に無い花の候補・`no_bird_record`: 観察の記録が資料に無い野鳥の候補(例年の時期の事実だけの候補も含む。2026-11-30 夜))。山・星に添える候補には残る |
 | `rank_notes[].nature` | その山の名所(`mountain_site_ref` が同じ)の、対象の日の生きものの事実 `[E…]`(理由に書ける生きもの)。生きものの資料で、あるときだけ |
@@ -270,11 +273,16 @@
 | `point.action` | `fetch`(取り直した・取り直そうとした)/ `cached`(24 時間以内の控えを使った)/ `no_elevation`(標高が無いので呼んでいない)/ `out_of_range`(直線 250km より遠いので呼んでいない)/ `stars_only`(夜空だけを聞かれたので呼んでいない) |
 | `point.fetched_at`・`reused`・`elapsed_s` | 取り直した時刻・控えを使ったか・取り直しにかかった秒(子プロセスの実時間) |
 | `point.problem` | 取り直せなかった理由(`timeout`・`exit_N`・`schema`・`no_days`・`not_found`・`no_elevation`・`under_test` など)。成功なら null |
+| `point.problem_kind`・`problem_detail` | 終了コードが 0 でなかったときだけ(2026-12-17): 理由の種類(`registered` 登録済みの名前だった・`network` 通信の失敗・`rate_limit` 利用の上限・`unknown` 終了コード 2 で種類が分からない)と、ヤマビヨリが出した文の最後の 1〜2 行。**`problem_detail` は作業用で、Markdown にも答えにも出さない**(答えの理由は `config.yaml` の `concierge.livepoint.problems` の言い方) |
+| `point.registered_id` | 棚に無いが、手元のヤマビヨリに登録済みの山の ID(`m077` など。そのときだけ入る。2026-12-17) |
 | `point.yamabiyori_version`・`generated` | ヤマビヨリの版(`.claude-plugin/plugin.json`)と、ヤマビヨリの出力の作った時刻 |
 
 - 決まった文は、今のキーのまま、登録外の場所の文になる(この資料だけ): `lines.data_time`(「◯◯の予報は、… にヤマビヨリの診断モードで取り直したもの(…)です。」)・
   `lines.coverage`(**座標の出典の文**「◯◯の緯度・経度は、(出典)で調べました。標高は…mで、(出典)です。」。今の検査で必ず要る文なので、答えに必ず出る)・
   `lines.attribution`(「…ヤマビヨリ (版) が指定の地点と標高に合わせて計算した値です。」)。モデルの回の文(`data_runs`)は無い(診断モードの出力にモデルの回が無いため)。
+- **棚に無いが、手元のヤマビヨリに登録済みの山(2026-12-17)**: ヤマビヨリの山の一覧(`collect.yamabiyori.load_mountains`。読むだけ)に名前があれば、`--mountain <山の ID>` で呼ぶ
+  (登録外の入口は、登録済みの名前を断るため)。座標・標高・地域は一覧の値(渡された値は使わない。`--point "山の名前"` だけでもよい)。`lines.coverage` は null(座標の出典の文を書かない)、
+  `lines.attribution` は棚の山と同じ「山頂の標高に合わせて計算した値です。」。資料の ID は `p001` のまま。棚にある山は、今までどおり取り直さない。
 - 足りないもの: `point_failed`(「◯◯の予報は、取り直せませんでした(理由)。」)・`point_out_of_range`・`point_no_stars`(「この場所の夜空の予報は、まだ取り直せません。」)。
   1 座だけの棚では意味の無い文(名指しの山の足りないもの・「基準の 70 点以上の山がありませんでした」)は入れない。答えには必ず写す(`verify` の `point_gap_missing`)。
 - 1 座だけの棚では、事実の順位(`rank`・`rank_ties`)は null にし、「1位」の書いてよい表記も外す。危険信号の件数の「警戒以上の山が多い日」(`many`)にもしない。

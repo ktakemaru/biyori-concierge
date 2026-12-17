@@ -23,7 +23,7 @@ def _nature_input(a, now):
 
 def _point_args(p):
     """登録外の場所(2026-12-04。docs/brief-fields.md「登録外の場所」)。座標は質問・会話の値か、答える AI が調べた値を出典つきで渡す(コードは推測しない)。"""
-    p.add_argument("--point", help="登録外の場所「名前,緯度,経度[,標高m]」")
+    p.add_argument("--point", help="登録外の場所「名前,緯度,経度[,標高m]」。ヤマビヨリに登録済みの山は名前だけでよい")
     p.add_argument("--point-source", help="緯度・経度の出典(URL など)。無ければ「会話で示された値」")
     p.add_argument("--point-elevation-source", help="標高の出典。無ければ緯度・経度の出典と同じ")
 
@@ -35,14 +35,14 @@ def _point_decision(a, base, now):
     from .common import config
     from .shelf import shelf_dir
     c = config()
-    pt, why = LP.parse_point(a.point, a.point_source, a.point_elevation_source, c)
-    if why:
-        return None, None, why
     org, _ = brief.resolve_origin(a.origin, c)
     m = json.loads((shelf_dir(base) / "yamabiyori" / "mountains.json").read_text(encoding="utf-8")) if (shelf_dir(base) / "yamabiyori" / "mountains.json").is_file() else {}
     ints, other, _ = brief.resolve_interests(a.interest, c)
     stars_only = not ints and any(k in brief.ST.INTERESTS for k in other)          # 夜空だけを聞かれた: 今回は取り直さない
     mlist = (m or {}).get("mountains") or []
+    pt, why = LP.read_point(a.point, a.point_source, a.point_elevation_source, mlist, c)
+    if why:
+        return None, None, why
     names = LP.star_site_names(base)
     return pt, {"c": c, "org": org, "mountains": mlist, "stars": names, "stars_only": stars_only,
                 "decision": LP.decide(pt, base, now, c, org, mlist, names, stars_only)}, None
