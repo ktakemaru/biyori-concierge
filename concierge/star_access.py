@@ -11,6 +11,9 @@ NOTE = "登山が必要(一般向けではありません)"
 # 棚に winter_note の欄があればその値を使い、欄の無い古い棚のときだけここで決める。月は仮置き(ホシビヨリと同じ 11〜5 月)
 WINTER_NOTE = "冬山です。雪山の装備と経験が無い場合は行かないでください"
 WINTER_MONTHS = (11, 12, 1, 2, 3, 4, 5)
+# 冬の山小屋の注意(本人の決定 2026-12-17。N4)。上の冬山の注意(装備と経験)に続ける。山小屋の営業そのものは答えない(材料が無い)。月は本人の指示(12〜3 月)
+HUT_NOTE = "冬は山小屋が閉まっている所が多いため、営業と道の状況は、出かける前に確かめてください"
+HUT_MONTHS = (12, 1, 2, 3)
 
 
 def winter_note(s, d):
@@ -18,6 +21,11 @@ def winter_note(s, d):
     if "winter_note" in s:
         return (s["winter_note"] or "").rstrip("。") or None
     return WINTER_NOTE if d.month in WINTER_MONTHS else None
+
+
+def hut_note(d):
+    """登山の地点の、夜 d の山小屋の注意(末尾の「。」なし)。要らない月は None。"""
+    return HUT_NOTE if d.month in HUT_MONTHS else None
 
 
 def climbing(question, c):

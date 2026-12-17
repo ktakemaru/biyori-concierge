@@ -3,6 +3,7 @@ import copy
 import json
 import unittest
 from datetime import date
+from unittest import mock
 
 from test_concierge_stars import DAY_FIX, STARS, make, stars_edit
 
@@ -85,6 +86,26 @@ class WinterNote(unittest.TestCase):
     def test_months_without_the_column(self):
         for m in range(1, 13):
             self.assertEqual(SA.winter_note({}, date(2026, m, 15)), SA.WINTER_NOTE if m >= 11 or m <= 5 else None, m)
+
+    def test_hut_note_is_from_december_to_march(self):
+        """N4(本人の決定 2026-12-17): 12〜3 月だけ、山小屋と道の注意を足す。冬山の注意と同じことは重ねない。"""
+        for m in range(1, 13):
+            self.assertEqual(SA.hut_note(date(2026, m, 15)), SA.HUT_NOTE if m in (12, 1, 2, 3) else None, m)
+        self.assertNotIn("雪山", SA.HUT_NOTE)
+
+    def test_hut_note_in_the_line(self):
+        """見本の夜は 11 月なので、月の表だけを替えて通す。"""
+        def mark(d):
+            for x in d["site_index"]:
+                x["access"] = "mountaineering"
+        with mock.patch.object(SA, "HUT_MONTHS", (11,)):
+            b = make(self, interest=STARS, q=Q_CLIMB, edit=stars_edit(mark))
+        line = b["lines"]["star_lifts"][0]
+        self.assertTrue(line["text"].endswith(f"{SA.NOTE}。{SA.WINTER_NOTE}。{SA.HUT_NOTE}。"), line)
+        text = F.draft(b)
+        self.assertIn(SA.HUT_NOTE, text)
+        r = V.check(text, b)
+        self.assertTrue(r["ok"], r["errors"])
 
     def test_the_column_wins(self):
         self.assertEqual(SA.winter_note({"winter_note": "棚の文。"}, date(2026, 7, 1)), "棚の文")

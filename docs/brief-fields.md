@@ -141,7 +141,7 @@
 | `star_data_time` | 「星の予報は … 時点のものです(… の回)。」24 時間以上前なら「○ 時間前の古い予報です」。山と別の文 |
 | `star_mode` | どちらのモードの結果か。語はホシビヨリの `AGENTS.md` 5 章(「星空・星座モード。銀河中心の高度・地形を条件にしない」)と画面(「対象: 天の川銀河中心」) |
 | `star_regime` | ECMWF の夜だけ。「…は、ECMWF の予報だけの夜で、雲量は目安です。」(出力の `notes`「forecast_regime が ECMWF の夜の雲量は目安です。」・`AGENTS.md`「ECMWFだけの予報(目安)」) |
-| `star_lifts` | `requires_lift_access` の地点ごとに「…はリフト要の地点で、運行は確かめていません。」。登山の地点ごとに「…は、登山が必要(一般向けではありません)。」と、11〜5 月は続けて冬山の注意(棚の `winter_note`。欄の無い棚では `concierge/star_access.py` が同じ条件で決める。2026-12-17)。棚に地点の注意(`site_note`)があれば「…は、{注意の文}。」(例: 冬期の通行止め。2026-12-17) |
+| `star_lifts` | `requires_lift_access` の地点ごとに「…はリフト要の地点で、運行は確かめていません。」。登山の地点ごとに「…は、登山が必要(一般向けではありません)。」と、12〜3 月は最後に山小屋の注意(`star_access.py` の `HUT_NOTE`)、11〜5 月は続けて冬山の注意(棚の `winter_note`。欄の無い棚では `concierge/star_access.py` が同じ条件で決める。2026-12-17)。棚に地点の注意(`site_note`)があれば「…は、{注意の文}。」(例: 冬期の通行止め。2026-12-17) |
 | `star_skips` | 月の夜・条件を通った地点の無い夜ごとに 1 文。理由は、その夜の天気と暦で変わるもの(「月が出ている」「雲」「月明かり」「天の川の方角」)だけ。光害は地点ごとに決まった値なので理由に書かず、光害の条件を通る地点を「暗い空の候補 N 地点」と数える(2026-12-16) |
 | `star_attribution` | 星の帰属(ホシビヨリの README「データ出典と利用上の注意」) |
 | `star_attribution_plain` | 地点の出どころ(`origin`)がある出力のときだけ。`star_attribution` から「地点は © OpenStreetMap contributors(ODbL)、」を除いた文。OSM 由来の地点を使わない答え用(`config.yaml` `concierge.stars.odbl_by_origin` が true のときだけ。既定は false = いつも ODbL のある文。仮置き) |
@@ -168,6 +168,7 @@
 | `nature.facts[]` の `basis`・`season`・`in_season` | 種の名所(`basis: species`)から来た事実だけに付く(2026-12-16): 例年の時期の文と、対象の日が入るか(`true`・`false`・時期の文が読めなければ `null`)。`false`・`null` で今年の現況も無い事実は、すすめたときだけ地図に出る |
 | `nature.asked_species`・`limits.nature_top_species_question` | 種類を名指しした質問だけ(2026-12-17): 聞かれた種の名前と、その質問で載せる名所の数の上限(`concierge.nature.top_species_question`)。印はイキモノビヨリの資料の種の名所(`basis: species`)で、質問の文は読み直さない |
 | `nature.more`・`lines.nature_more` | 種類を名指しした質問で、上限で載せられなかった名所があるときだけ(2026-12-17): `places`(名前と例年の時期。`concierge.nature.more_places_max` = 3 か所まで)・`rest`(残りの数)と、その決まった文「ほかに、○○(例年…)・□□(例年…)もあります。」(残りがあれば「、ほか N か所もあります。」)。写すかどうかは自由 |
+| `nature.no_record`・`nature.no_record_near`・`lines.nature_no_record` | 名指しの場所に今年の記録が無いときだけ(2026-12-17): その場所の名前(イキモノビヨリの `asked_place` の `this_year: false`)・そこから直線 `combo.near_km` 以内の名所の事実の番号・決まった文「…の今年の記録を確認できていません。」。名所の文より先に写す |
 | `nature.facts[]` の `species_season` | 種類を名指しした質問で、種の名所でない候補(今年の様子のある公園など)に、聞かれた種の例年の時期の事実があるときの、その時期の文(2026-12-17) |
 | `nature.facts[]` の `past_leaves` | イキモノビヨリが先の期間の質問で「時期を過ぎた紅葉」としてうしろへ下げた候補だけに `true`。並びのうしろに置く(外さない)。2026-12-17 |
 | `nature.not_start` | 生きものが起点の案にしなかった候補の数(`no_flower_name`: 花の名前が資料に無い花の候補・`no_bird_record`: 観察の記録が資料に無い野鳥の候補(例年の時期の事実だけの候補も含む。2026-11-30 夜))。山・星に添える候補には残る |

@@ -797,6 +797,44 @@ def _flower_sentence(w):
     return f"{w['mountain']}では、{w['month']}月に{names}などの花が例年見られます({w['area']}の花ごよみ)。[{w['id']}]"
 
 
+def _species_sentence(e, species):
+    """種類を名指しした質問(ロウバイ・白鳥)の名所の 1 文: その種の今年の記録があればそれ、無ければその種の例年の時期。どちらも無ければ None(2026-12-17。D13)。"""
+    has = lambda *xs: any(sp in (x or "") for sp in species for x in xs)      # noqa: E731
+    fl = [x for x in e.get("flower_names") or [] if has(x["name"])]
+    if fl:
+        return _nature_sentence({**e, "flower_names": fl})
+    br = [r for r in e.get("bird_records") or [] if has(r.get("text"), *(r.get("names") or []))]
+    if br:
+        return _nature_sentence({**e, "bird_records": br})
+    season = e.get("season") or e.get("species_season")
+    if not season:
+        return None
+    head = f"{e['name']}({e['distance_say']})" if e.get("distance_say") else e["name"]
+    return f"{head}の{e.get('species') or '・'.join(species)}は、例年は{season}です。[{e['id']}]"
+
+
+def _species_lines(brief):
+    """種類を名指しした、生きものだけの質問: その種の名所の行(資料にある分だけ。上限は資料を作るときの top_species_question)と、載せきれない名所の「ほかに」の行。"""
+    nd = brief["nature"]
+    if not (nd.get("asked_species") and nature_only(brief)):
+        return []
+    out = [x for x in (_species_sentence(e, nd["asked_species"]) for e in nd["facts"]) if x]
+    return out + ([_ln(brief["lines"]["nature_more"])] if out and brief["lines"].get("nature_more") else [])
+
+
+def _apart(brief, rows):
+    """名指しの場所に今年の記録が無いとき: その決まった文を先に書き、別の場所の行は「近くでは」(資料の座標で近いと言えない場所は「ほかの場所では」)と分ける。"""
+    nd, L = brief["nature"], brief["lines"]
+    out = [_ln(L["nature_no_record"])]
+    own = {e["id"] for e in nd["facts"] if any(e["name"] == n or e["name"].startswith(n) for n in nd["no_record"])}
+    mine = [r for r in rows if any(f"[{i}]" in r for i in own)]
+    rest = [r for r in rows if r not in mine]
+    near = [r for r in rest if any(f"[{i}]" in r for i in nd.get("no_record_near") or [])]
+    for label, xs in (("近くでは", near), ("ほかの場所では", [r for r in rest if r not in near])):
+        out += ["", f"{label}、次の名所があります。"] + xs if xs else []
+    return out[:1] + mine + out[1:]
+
+
 def nature_only(brief):
     """3-6: 生きものの興味の語だけの質問(山・星の語が無い。山の名指しも無い)。"""
     return bool((brief.get("nature") or {}).get("available") and not brief["filters"].get("interest_resolved")
@@ -861,8 +899,12 @@ def _with_nature(text, brief, compact, limit=None):
     L = brief["lines"]
     rows = text.rstrip(NL).split(NL)
     first = nature_only(brief)
-    block = ["", "花・紅葉・野鳥では、次の名所があります。"] + nature_lines(brief, limit or (2 if compact else 3), starts_first=first, text=text)
-    if len(block) == 2:
+    lines = _species_lines(brief) or nature_lines(brief, limit or (2 if compact else 3), starts_first=first, text=text)
+    if L.get("nature_no_record"):
+        block = [""] + _apart(brief, lines)
+    elif lines:
+        block = ["", "花・紅葉・野鳥では、次の名所があります。"] + lines
+    else:
         return text
     na = L.get("nature_attribution")
     tail = [f"{na['text']}[{na['id']}]"] if na else []

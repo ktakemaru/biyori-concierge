@@ -70,7 +70,7 @@ class Ctx:
                 self.ids[x["id"]] = ("T", x)
             for f in self.star.hl.values():          # 見どころ(新しい出力だけ)
                 self.ids[f["id"]] = ("M" if f["kind"] == "star_shower" else "H", f)
-        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution"), L.get("digest_more"), L.get("digest_no_combo"), L.get("day_compare"), L.get("nature_more")) if x] + list(L["hazards"]) + list(L.get("skips") or []) + list(L.get("winter") or [])
+        self.lines = [x for x in (L["data_time"], L["coverage"], L["lead_time"], L["attribution"], L.get("hazard_note"), L.get("refresh"), L.get("data_runs"), L.get("when_notice"), L.get("nature_attribution"), L.get("digest_more"), L.get("digest_no_combo"), L.get("day_compare"), L.get("nature_more"), L.get("nature_no_record")) if x] + list(L["hazards"]) + list(L.get("skips") or []) + list(L.get("winter") or [])
         self.nat = None                          # 生きものの部分の索引(段階 4。生きものの無い資料では None)
         if (brief.get("nature") or {}).get("available"):
             from .nature_verify import Index as NIndex
