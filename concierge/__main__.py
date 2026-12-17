@@ -80,6 +80,7 @@ def main(argv=None):
     p.add_argument("--ids", help="すすめた事実の id(「Y001,S003,E001」)。無ければ最後に verify を通った答えの id")
     p.add_argument("--out", help="書き出すファイル(無ければ標準出力)")
     p.add_argument("--html", action="store_true", help="動かせる地図(1 つで完結した HTML。段階・時間帯・夜の雲。2026-12-07 夜 第8部)")
+    p.add_argument("--include-candidate-photos", action="store_true", help="見本だけ: まだ承認していない場所の写真も「[仮] 未承認の写真」と付けて出す(--html のとき)")
     a = ap.parse_args(argv)
     try:
         base = data_dir()
@@ -175,7 +176,10 @@ def main(argv=None):
         if a.html:                                          # 動かせる地図(2026-12-07 夜 第8部。docs/answer-map.md「動かせる地図」)
             from . import map_html as MH
             from .shelf import shelf_dir
-            html, info = MH.render_html(b, ids, shelf_dir=shelf_dir(base))
+            from . import place_photos as PP
+            from .common import config
+            photos = PP.fetch(b, ids, config(), candidates=a.include_candidate_photos)      # 場所の写真(イキモノビヨリの承認済みの写真。無ければ今までと同じ地図)
+            html, info = MH.render_html(b, ids, shelf_dir=shelf_dir(base), photos=photos)
             if a.out:
                 Path(a.out).write_text(html, encoding="utf-8", newline="\n")
                 print(a.out)
