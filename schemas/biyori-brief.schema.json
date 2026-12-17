@@ -192,6 +192,8 @@
                              "distance_km": {"type": "number"}, "action": {"enum": ["fetch", "cached", "no_elevation", "out_of_range", "stars_only"]},
                              "fetched_at": {"type": ["string", "null"]}, "reused": {"type": "boolean"}, "elapsed_s": {"type": ["number", "null"]},
                              "problem": {"type": ["string", "null"]}, "yamabiyori_version": {"type": ["string", "null"]},
+                             "problem_kind": {"enum": ["registered", "network", "rate_limit", "unknown"], "description": "取り直せなかった理由の種類(ヤマビヨリが文を出して止まったときだけ。2026-12-17)"},
+                             "problem_detail": {"type": "string", "description": "ヤマビヨリが出した文の最後の 1〜2 行(作業用。答えに出さない。2026-12-17)"},
                              "registered_id": {"type": "string", "pattern": "^m\\d{3}$", "description": "棚に無いが、手元のヤマビヨリに登録済みの山の ID(そのときだけ。2026-12-17)"}, "generated": {"type": ["string", "null"]}}},
     "digest": {"type": "object", "description": "開いた質問(山の語・星の語・config の digest.open_nature_keys の生きものの語があり、名指しの山が無い)のダイジェストの答えに使う事実の id。その質問のときだけ入る。項目は docs/brief-fields.md「ダイジェスト」。2026-12-04 に追加",
       "required": ["best_max", "combo_max", "numbers_per_line", "pick_rule", "heads", "mountains", "stars", "combos", "nature"],

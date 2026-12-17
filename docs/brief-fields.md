@@ -270,6 +270,7 @@
 | `point.action` | `fetch`(取り直した・取り直そうとした)/ `cached`(24 時間以内の控えを使った)/ `no_elevation`(標高が無いので呼んでいない)/ `out_of_range`(直線 250km より遠いので呼んでいない)/ `stars_only`(夜空だけを聞かれたので呼んでいない) |
 | `point.fetched_at`・`reused`・`elapsed_s` | 取り直した時刻・控えを使ったか・取り直しにかかった秒(子プロセスの実時間) |
 | `point.problem` | 取り直せなかった理由(`timeout`・`exit_N`・`schema`・`no_days`・`not_found`・`no_elevation`・`under_test` など)。成功なら null |
+| `point.problem_kind`・`problem_detail` | 終了コードが 0 でなかったときだけ(2026-12-17): 理由の種類(`registered` 登録済みの名前だった・`network` 通信の失敗・`rate_limit` 利用の上限・`unknown` 終了コード 2 で種類が分からない)と、ヤマビヨリが出した文の最後の 1〜2 行。**`problem_detail` は作業用で、Markdown にも答えにも出さない**(答えの理由は `config.yaml` の `concierge.livepoint.problems` の言い方) |
 | `point.registered_id` | 棚に無いが、手元のヤマビヨリに登録済みの山の ID(`m077` など。そのときだけ入る。2026-12-17) |
 | `point.yamabiyori_version`・`generated` | ヤマビヨリの版(`.claude-plugin/plugin.json`)と、ヤマビヨリの出力の作った時刻 |
 

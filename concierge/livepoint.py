@@ -13,6 +13,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -208,6 +209,25 @@ def argv_of(py, point, json_out):
             "--elevation", str(point["elevation_m"]), "--json-out", str(json_out)]
 
 
+# ヤマビヨリが断った・止まった理由の種類(config の livepoint.problems の名前)と、その文の目印(2026-12-17)。上から順に見る。
+# 目印はヤマビヨリの mountain_weather_detail.py(custom_mountain_from_args・main_single_mountain)と mountain_weather_core.py(OpenMeteoRateLimitError)の文
+FAIL_KINDS = (("registered", re.compile(r"登録済みの山です")), ("rate_limit", re.compile(r"取得に失敗しました.*(?:429|利用上限)")),
+              ("network", re.compile(r"取得に失敗しました")))
+
+
+def failure(r):
+    """終了コードが 0 でなかった回 → (理由の種類 or None, ヤマビヨリが出した文の最後の 1〜2 行 or None)。
+    ヤマビヨリは理由を標準出力に書く(標準エラーは始まりの 1 行や、落ちたときの記録)ので、両方を終わりから見る。"""
+    outs = [[x.strip() for x in (t or "").splitlines() if x.strip()] for t in (r.stdout, r.stderr)]
+    for rows in outs:
+        for x in reversed(rows):
+            for kind, rx in FAIL_KINDS:
+                if rx.search(x):
+                    return kind, x
+    rows = (outs[1] if r.returncode != 2 and outs[1] else outs[0]) or outs[1]
+    return ("unknown" if r.returncode == 2 else None), " / ".join(rows[-2:]) or None
+
+
 def check_report(d):
     """ヤマビヨリの --json-out(yamabiyori-report-data/1。診断モード)として読めるか → 理由 or None。"""
     if not isinstance(d, dict) or d.get("schema") != SCHEMA_IN:
@@ -246,7 +266,8 @@ def fetch(point, base, now, c, run=None, clock=time.monotonic):
         return out | {"problem": f"run_failed: {type(e).__name__}", "elapsed_s": round(clock() - t0, 1)}
     el = round(clock() - t0, 1)
     if r.returncode != 0:
-        return out | {"problem": f"exit_{r.returncode}", "elapsed_s": el}
+        kind, said = failure(r)
+        return out | {"problem": f"exit_{r.returncode}", "problem_kind": kind, "problem_detail": said, "elapsed_s": el}
     d = read_json(tmp)
     why = check_report(d)
     if why:
@@ -310,10 +331,10 @@ def time_line(point, fetched_at, now, c):
     return lc(c)["time_line"].format(name=point["name"], when=f"{md_label(t.date())} {t.hour}:{t.minute:02d}", age=f"({a})" if a else "")
 
 
-def problem_text(point, problem, c):
-    """取り直せなかった理由の 1 行(資料の足りないものの形)。"""
+def problem_text(point, problem, c, kind=None):
+    """取り直せなかった理由の 1 行(資料の足りないものの形)。kind(failure の種類)があれば、その言い方。ヤマビヨリの文そのものは答えに出さない。"""
     probs = lc(c)["problems"]
-    why = probs.get(problem) or probs.get(problem.split(":")[0]) or probs["other"]
+    why = probs.get(kind) or probs.get(problem) or probs.get(problem.split(":")[0]) or probs["other"]
     return lc(c)["failed"].format(name=point["name"], why=why)
 
 
@@ -345,7 +366,7 @@ def adjust(prep, lines, gaps, star_keys, origin, now, c, gap):
         gap("point_out_of_range", x["out_of_range"].format(name=p["name"], origin=origin["name"], km=c["origin"]["max_straight_line_km"]),
             [p["name"], f"{c['origin']['max_straight_line_km']}km"])
     elif not ok and act != "stars_only":
-        gap("point_failed", problem_text(p, res.get("problem") or "other", c), [p["name"]])
+        gap("point_failed", problem_text(p, res.get("problem") or "other", c, res.get("problem_kind")), [p["name"]])
     if star_keys:
         gap("point_no_stars", x["no_stars"])
 
@@ -367,4 +388,5 @@ def section(prep):
             "source": p["source"], "elevation_source": p["elevation_source"], "distance_km": prep["km"], "action": prep["action"],
             "fetched_at": res.get("fetched_at"), "reused": bool(res.get("reused")), "elapsed_s": res.get("elapsed_s"),
             "problem": res.get("problem"), "yamabiyori_version": res.get("version"), "generated": rep.get("generated"),
-            **({"registered_id": p["registered"]["id"]} if p.get("registered") else {})}
+            **({"registered_id": p["registered"]["id"]} if p.get("registered") else {}),
+            **{k: res[k] for k in ("problem_kind", "problem_detail") if res.get(k)}}

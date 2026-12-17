@@ -264,6 +264,27 @@ class Failure(unittest.TestCase):
     def test_exit_code(self):
         self.check(FakeRun(code=1), "ヤマビヨリの診断がうまくいかなかったため")
 
+    def test_reason_from_yamabiyori(self):
+        """終了コード 2 の理由を、ヤマビヨリの文(標準出力)から分ける。元の文は problem_detail にだけ残す(2026-12-17)。"""
+        start = "作り物キャンプ場の予報を取ります(約10秒)"
+        cases = (("registered", "「作り物キャンプ場」は登録済みの山です。--mountain 作り物キャンプ場 で指定してください(登録済みは地形データも使われます)。", "ヤマビヨリに登録済みの山だったため"),
+                 ("network", "取得に失敗しました: HTTPSConnectionPool(host='api.open-meteo.com', port=443): Read timed out.", "予報の取得の通信に失敗したため"),
+                 ("rate_limit", "取得に失敗しました: HTTP 429(利用上限、種類=daily、reason=Daily API request limit exceeded.)。提供元の1日の区切りは…", "予報の提供元の利用の上限に達したため"),
+                 ("unknown", "--lat 3.0 は範囲外です(24.0〜46.0)。", "理由は分かりません"))
+        for kind, said, why in cases:
+            with self.subTest(kind):
+                def run(argv, cwd, timeout, said=said):
+                    # 途中で 1 分の上限の待ちがあっても、理由は最後の「取得に失敗しました」で決める
+                    return subprocess.CompletedProcess(argv, 2, f"  (api.open-meteo.com が429(利用上限、種類=minutely)を返しました。)\n{said}\n", start)
+                doc = self.check(run, why)
+                self.assertEqual((doc["point"]["problem"], doc["point"]["problem_kind"]), ("exit_2", kind))
+                self.assertIn(said, doc["point"]["problem_detail"])
+                self.assertNotIn(said, B.render_md(doc))
+
+    def test_no_words_from_yamabiyori(self):
+        doc = self.check(FakeRun(code=2), "理由は分かりません")
+        self.assertNotIn("problem_detail", doc["point"])
+
     def test_timeout(self):
         doc = self.check(FakeRun(raise_=subprocess.TimeoutExpired("x", 1)), "時間内に終わらなかったため")
         self.assertEqual(doc["point"]["problem"], "timeout")
