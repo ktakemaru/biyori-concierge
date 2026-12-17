@@ -19,6 +19,8 @@ from .common import DATA, JST
 DECISIONS = ("closed", "partial", "unknown", "none")
 SEVERITY = {"closed": 3, "partial": 2, "unknown": 1, "none": 0}
 TYPES = ("mountain", "site")
+# 星の地点の注意の文(ホシビヨリの site_note)が、道路のことを言っているかを見分ける語
+ROAD_WORDS = ("通行", "道路", "交通規制")
 
 
 class CardError(ValueError):
@@ -205,6 +207,8 @@ def winter_lines(facts, star_facts, closed, cards, target, c, vehicle_access):
         elif dec == "unknown":
             notes.setdefault(("unknown", w.get("unknown_text")), []).append(f["id"])
             f["winter"] = card_ref(k, pl)
+        elif ptype == "site" and any(x in (f.get("site_note") or "") for x in ROAD_WORDS):
+            return                                  # 道路の注意の文がその地点にあるとき、一般の冬の道路の文を重ねない(2026-12-17。仮置き)
         elif dec is None and in_season(d, c) and (ptype == "site" or vehicle_access(pid)) and not has_card(cards, ptype, pid):
             notes.setdefault(("generic", w.get("generic_text")), []).append(f["id"])
         elif dec == "none":

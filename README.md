@@ -60,7 +60,7 @@ python -m pip install -r requirements.txt
 python -X utf8 -m unittest discover -s tests
 ```
 
-テストはソケットを禁止して動き、実通信はしません。0.2.0 の時点で 850 件・約 8 分(465 秒)(手元の Windows PC で 1 回、2026-12-12)。
+テストはソケットを禁止して動き、実通信はしません。0.3.0 のあとの 2026-12-17 の時点で 923 件、GitHub の CI で Windows 約 5 分(309 秒)・Ubuntu 約 3 分(191 秒)(PR #45 の 1 回)。手元の Windows PC では、850 件のときに約 8 分(465 秒。2026-12-12)。
 
 ## 出典と利用条件
 

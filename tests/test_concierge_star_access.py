@@ -130,6 +130,24 @@ class SiteNote(unittest.TestCase):
         self.assertIn("line_missing", [e["code"] for e in V.check(text.replace(line["text"], ""), b)["errors"]])
         self.assertNotIn(note, json.dumps(plain["lines"], ensure_ascii=False))
 
+    def test_road_note_replaces_the_general_winter_line(self):
+        """道路の注意の文がある地点には、一般の冬の道路の文を重ねない。道路のことでない注意の文なら、今までどおり両方(2026-12-17 の C1)。"""
+        plain = make(self, interest=STARS, q=Q_PLAIN)
+        sid = next(f for f in plain["stars"]["facts"] if f["date"] == "2026-11-28")["site_id"]
+
+        def general(note):
+            def mark(d):
+                for x in d["site_index"]:
+                    x["site_note"] = note if x["site_id"] == sid else None
+            b = make(self, interest=STARS, q=Q_PLAIN, edit=stars_edit(mark))
+            mine = {f["id"] for f in b["stars"]["facts"] if f["site_id"] == sid}
+            return mine, {i for x in b["lines"].get("winter") or [] if x["key"] == "winter_generic" for i in x["facts"]}
+        mine, ids = general("冬季は交通規制があり、車で通行できない期間があります")
+        self.assertFalse(mine & ids)
+        self.assertTrue(ids)                        # ほかの地点には残る
+        mine, ids = general("柵の外に出ないでください")
+        self.assertTrue(mine <= ids)
+
 
 class InBrief(unittest.TestCase):
     def test_plain_question_hides_and_climbing_question_marks(self):

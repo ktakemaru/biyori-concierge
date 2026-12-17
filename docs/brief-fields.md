@@ -146,7 +146,8 @@
 | `star_attribution` | 星の帰属(ホシビヨリの README「データ出典と利用上の注意」) |
 | `star_attribution_plain` | 地点の出どころ(`origin`)がある出力のときだけ。`star_attribution` から「地点は © OpenStreetMap contributors(ODbL)、」を除いた文。OSM 由来の地点を使わない答え用(`config.yaml` `concierge.stars.odbl_by_origin` が true のときだけ。既定は false = いつも ODbL のある文。仮置き) |
 | `star_basis` | 見どころの事実があるときだけ。「見られる星や惑星と時刻は、{`highlights.basis.text`}です。」(基準の地点・平らな地平線の目安。地形・雲は見ていない) |
-| `star_peak` | 期間(2 日以上)を聞かれた資料で、流星群の極大の夜が期間に入るときだけ。「{夜}は、{名前}の極大({日時})の夜です。」。必ず写す(ダイジェストでも)。ダイジェストでない資料で同じ夜の `star_calendar` があれば作らず、そちらを必須にする(2026-12-17) |
+| `star_peak` | 聞かれた日(1 日だけでも。2026-12-17)に、流星群の極大の夜が入るときだけ。「{夜}は、{名前}の極大({日時})の夜です。」。必ず写す(ダイジェストでも)。ダイジェストでない資料で同じ夜の `star_calendar` があれば作らず、そちらを必須にする(2026-12-17) |
+| `star_sky` | 月と惑星・すばるの接近と、見える惑星(2026-12-17)。夜ごとに 1 行、事実のある夜だけ。元は `stars.highlights.sky`(棚の `highlights.calendar` の `moon_conjunctions`・`planets`。欄の無い棚では、どちらも作らない)。惑星の時刻は、その夜の地点の晴れ間の幅の中だけ。聞かれた日が 2 日以内の星の答えでは必ず写す。長い期間では接近の文だけ。ダイジェストには作らない |
 | `star_showers` | 流星群の事実ごと。「{名前}の出現数は、{`zhr_note`}です。{`caveat`}。」 |
 | `star_window_ends` | 2026-11-29。星の事実ごと(理由が分かるときだけ)。晴れ間の時間帯が終わる理由。月の出なら「{夜}の{地点}は、{時刻} ごろに月(輝面{N}%)が出るので、宵のうちが狙い目です。」(22:00 より後なら「それまでが狙い目です」)、雲なら「{時刻} ごろから雲が広がる見込みです。」。月の出は、晴れ間の終わりが地点の月の無い時間帯の終わりと同じで、その夜の `window_end` が `moon.up_intervals` の始まり(暗い時間帯の終わりでない)のとき。輝面は `requested_nights[].moon.illuminated_fraction`(無ければ文を作らない)。星の事実の `window_end`(`cause`・`at`・`illuminated_pct`)にも入る |
 
@@ -165,6 +166,7 @@
 | `nature.facts[]` に 2026-11-30 夜に足した項目 | `outlook_dropped_why`(`outlook_dropped` の理由。`newer` = 新しい発表を使った・`birds` = 野鳥には「見頃」の見込みを使わない(利用者の決定 A)。`null` は外していない)・`bird_records`(野鳥の観察の記録 `[{date, source, fact, count, names, text}]`。今年の日付つきの現況の事実で、「状態不明」「記載なし」(`verify.yaml` の `nature.not_bird_record`。仮置き)でないもの。`count` は「39種」の数、`names` は種の数のあとの括弧の中の片仮名の名前(途中で切れた最後の名前は入れない)、`text` は事実の文から名所の見出しと時点の括弧を外したもの。新しい順。野鳥でない名所は `[]`)。野鳥の候補は `outlook` が `null`(書いてよい表記にも入らない) |
 | `nature.map_pool[]` | 地図(`map --html`)の小さいマークだけに使う生きものの候補(2026-12-16): `name`・`subject`・`place_id`・`lat`/`lon`・`line`(今年の様子・見込み・例年の時期のどれか 1 行。無ければ項目なし)。`nature.facts` に入った名所は入れない。**答えに書ける事実ではない**(資料の Markdown に出さない・照合の `say` に入れない)。種の名所は、今年の現況が無く、例年の時期の外か時期の文が読めないものを入れない。数えは `nature.counts.map_pool`(`shown`・`no_coords` = 座標が無くて飛ばした数・`out_of_season`・`season_unknown`。作業用で、利用者に見せない) |
 | `nature.facts[]` の `basis`・`season`・`in_season` | 種の名所(`basis: species`)から来た事実だけに付く(2026-12-16): 例年の時期の文と、対象の日が入るか(`true`・`false`・時期の文が読めなければ `null`)。`false`・`null` で今年の現況も無い事実は、すすめたときだけ地図に出る |
+| `nature.facts[]` の `past_leaves` | イキモノビヨリが先の期間の質問で「時期を過ぎた紅葉」としてうしろへ下げた候補だけに `true`。並びのうしろに置く(外さない)。2026-12-17 |
 | `nature.not_start` | 生きものが起点の案にしなかった候補の数(`no_flower_name`: 花の名前が資料に無い花の候補・`no_bird_record`: 観察の記録が資料に無い野鳥の候補(例年の時期の事実だけの候補も含む。2026-11-30 夜))。山・星に添える候補には残る |
 | `rank_notes[].nature` | その山の名所(`mountain_site_ref` が同じ)の、対象の日の生きものの事実 `[E…]`(理由に書ける生きもの)。生きものの資料で、あるときだけ |
 | `nature.flowers[]`(印 `[W001]`〜) | 山の花: `mountain_id`・`mountain`・`fact`(山の事実 `[Y…]`)・`date`・`month`・`area`・`flowers`(名前・花期・確からしさ・保護)・`more`・`publishers`・`caveats`。花暦が `ok` のときだけ |

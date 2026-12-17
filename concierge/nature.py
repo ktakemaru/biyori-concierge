@@ -273,6 +273,11 @@ def species_season(cand, ev, days):
 def lowered(f):
     """2026-12-16(仮置き): 並びを下げる種の名所か。例年の時期の外で、今年の様子(現況の日付・花の名前と状態・鳥の観察の記録)も無いもの。
     外さない(「例年は○月ごろ」と時期を添えて言えるように残す)。時期の文が読めない名所は下げない(推測しない)。"""
+    return bool(f.get("past_leaves")) or _off(f)
+
+
+def _off(f):
+    """lowered のうち、例年の時期の外のもの(SEASON_RULE の相手)。past_leaves は、イキモノビヨリが先の期間の質問で下げた、時期を過ぎた紅葉。"""
     return off_season(f) == "out_of_season" and not f.get("flower_names") and not f.get("bird_records")
 
 
@@ -553,7 +558,8 @@ def select(nat, keys, target_days, org, c, B):
                      "old_current_date": old_date, "flower_names": fl,
                      "sources": sources, "evidence": ev, "say": list(dict.fromkeys(say)),
                      "say_more": [e["content"] for e in ev if e.get("content")], "selected_by": None,
-                     **({"basis": "species", "species": cand.get("theme"), "season": season, "in_season": inside} if cand.get("basis") == "species" else {}), "dates": [d.isoformat() for d in days]})
+                     **({"basis": "species", "species": cand.get("theme"), "season": season, "in_season": inside} if cand.get("basis") == "species" else {}),
+                     **({"past_leaves": True} if cand.get("out_of_season") and cand.get("basis") == "current" else {}), "dates": [d.isoformat() for d in days]})
     order = {s: i for i, s in enumerate(want)}
     pool.sort(key=lambda f: (order[f["subject"]], lowered(f), f["rank"] is None, f["rank"] or 0, f["distance_km"] is None, f["distance_km"] or 0, f["name"]))
     return {"available": True, "problem": None, "generator": ib.get("generator"), "source_brief": ib.get("id"), "now": ib.get("now"),
@@ -704,7 +710,7 @@ NO_MOUNTAIN_RULE = ("答えに山を 1 つも書かない(山の事実の印 [Y�
 
 def rules_for(nd):
     """生きものの資料の書くときの決まり(野鳥のときは野鳥の 1 行を足す。A 2026-11-30 夜)。"""
-    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + ([SEASON_RULE] if any(lowered(f) for f in nd["facts"]) else []) + [NO_MOUNTAIN_RULE]
+    return RULES + ([BIRD_RULE] if "birds" in (nd.get("subjects") or []) else []) + ([SEASON_RULE] if any(_off(f) for f in nd["facts"]) else []) + [NO_MOUNTAIN_RULE]
 
 
 DROPPED_SAY = {"newer": "見込みなし(前の現況からの見込みのため外した)",

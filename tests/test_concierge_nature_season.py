@@ -54,6 +54,18 @@ class Lowering(unittest.TestCase):
         nd = pool([cand("時期の外(作り物)", 3, "2月上旬〜3月上旬", lat=35.700, lon=139.70, **pt), cand("時期の中(作り物)", 50, "12月上旬〜1月下旬", lat=35.705, lon=139.72, **pt)])
         self.assertEqual(NT.for_star(nd, {"lat": 35.70, "lon": 139.70}, B, config())[0]["name"], "時期の中(作り物)")
 
+    def test_past_leaves_lowered_by_ikimono_stay_low(self):
+        """イキモノビヨリが時期を過ぎた紅葉として下げた候補(out_of_season)を、rank で並べ直しても先頭に戻さない。外さない(2026-12-17 の I3)。"""
+        def leaf(name, rank, date_, **kw):
+            return {"subject": "autumn_leaves", "rank": rank, "name": name, "basis": "current", "distance_km": 10, "distance_text": "直線で約10km",
+                    "prefecture": "試験県", "city": "試験市", "current_state": "色づき始め", "current_date": date_, **kw}
+        cands = [leaf("先週の紅葉(作り物)", 2, "2026-12-14"), leaf("古い紅葉(作り物)", 1, "2026-10-31", out_of_season=True)]
+        ib = {"id": "t", "now": "2026-12-16T09:00:00+09:00", "origin": "東京", "dates": {"periods": [[d.isoformat() for d in DAYS]]}, "candidates": cands, "facts": []}
+        nd, _gaps = NT.select({"brief": ib}, ["autumn_leaves"], DAYS, ORG, config(), B)
+        self.assertEqual([f["name"] for f in nd["pool"]], ["先週の紅葉(作り物)", "古い紅葉(作り物)"])
+        nd["facts"] = list(nd["pool"])
+        self.assertNotIn(NT.SEASON_RULE, NT.rules_for(nd))      # 「例年は○月」の決まりは、種の名所だけ
+
     def test_rule_only_when_a_lowered_place_is_used(self):
         nd = pool([cand("時期の外(作り物)", 3, "2月上旬〜3月上旬")])
         self.assertNotIn(NT.SEASON_RULE, NT.rules_for(nd))
