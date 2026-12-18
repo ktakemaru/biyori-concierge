@@ -820,8 +820,7 @@ def finish(stars, plans, start_line, B, c):
     L = [{"key": k, "text": stars["lines"][k]} for k in LINE_KEYS + NEW_LINE_KEYS if k in stars["lines"]]
     L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}はリフト要の地点で、運行は確かめていません。", "fact": f["id"]}
           for f in facts if f["requires_lift_access"]]
-    L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{SA.NOTE}。" + "".join(f"{f[k]}。" for k in ("winter_note", "hut_note") if f.get(k)), "fact": f["id"]}      # リフトの文と同じ扱い(書いたら必ず写す)
-          for f in facts if f.get("access") == SA.MOUNTAINEERING]
+    L += mountaineering_lines([f for f in facts if f.get("access") == SA.MOUNTAINEERING])      # リフトの文と同じ扱い(書いたら必ず写す)
     L += [{"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{f['site_note']}。", "fact": f["id"]}      # 地点の注意(冬期の通行止めなど)。書いたら必ず写す
           for f in facts if f.get("site_note")]
     L += [{"key": "star_skips", "text": t["line"], "fact": t["id"], "date": t["date"]} for t in stars["counts"] if t["line"]]
@@ -843,10 +842,32 @@ def finish(stars, plans, start_line, B, c):
     return doc, L, out
 
 
+def mountaineering_lines(mts):
+    """登山の地点の決まった文(key star_lifts)。地点ごとに「…は、登山が必要(一般向けではありません)。」。
+    冬山・山小屋の注意(winter_note・hut_note)は、同じ夜・同じ文の地点のうち最初の地点の文にだけ続け、その文の facts に
+    同じ夜・同じ注意の地点の事実をすべて入れる(どれかを書いたら、その文を写す)。2026-12-18 長時間の作業 L5(仮): 地点ごとに同じ注意が繰り返されていた。
+    夜ごとに分けるのは、ほかの夜だけを書いた答えに、書いていない夜の地点の文を求めないため。同じ注意の地点が 1 つなら、今までと同じ文。"""
+    note = lambda f: "".join(f"{f[k]}。" for k in ("winter_note", "hut_note") if f.get(k))      # noqa: E731
+    first = {}
+    for f in mts:
+        if note(f):
+            first.setdefault((f["date"], note(f)), []).append(f["id"])
+    out = []
+    for f in mts:
+        ids = first.get((f["date"], note(f))) or []
+        carrier = bool(ids) and ids[0] == f["id"]
+        x = {"key": "star_lifts", "text": f"{f['label']}の{f['name']}は、{SA.NOTE}。" + (note(f) if carrier else ""), "fact": f["id"]}
+        if carrier and len(ids) > 1:
+            x["facts"] = list(ids)
+        out.append(x)
+    return out
+
+
 def lines_out(L):
     out = {k: None for k in LINE_KEYS} | {"star_lifts": [], "star_skips": [], "star_window_ends": []}
     for x in L:
-        item = {"id": x["id"], "text": x["text"]} | ({"fact": x["fact"]} if x.get("fact") else {}) | ({"dates": x["dates"]} if x.get("dates") else {})
+        item = ({"id": x["id"], "text": x["text"]} | ({"fact": x["fact"]} if x.get("fact") else {}) | ({"facts": x["facts"]} if x.get("facts") else {})
+                | ({"dates": x["dates"]} if x.get("dates") else {}))
         if x["key"] in ("star_lifts", "star_skips", "star_showers", "star_calendar", "star_window_ends"):
             out.setdefault(x["key"], []).append(item)
         else:
