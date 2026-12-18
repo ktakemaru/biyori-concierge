@@ -1422,6 +1422,8 @@ def render_md(b):
         for x in ST.all_lines(b):
             note = {f["id"]: f["name"] for f in b["stars"]["facts"]}.get(x.get("fact"))
             kind = "月と惑星" if x in (L.get("star_sky") or []) else "流星群の極大の夜。必ず写す" if x in (L.get("star_peak") or []) else "流星群と月。星の地点が無い夜" if x in (L.get("star_calendar") or []) else "晴れ間が終わる理由" if x in (L.get("star_window_ends") or []) else SA.NOTE if SA.NOTE in x["text"] else "リフト要" if "リフト要" in x["text"] or not note else "地点の注意。書いたら必ず写す"
+            if x.get("facts"):                         # 2026-12-18 L5(仮): 冬山の注意を 1 回だけ書いた文
+                kind += f"。冬山の注意は {'・'.join(x['facts'])} の分をこの文だけに書く。どれかを書いたらこの文も写す"
             out.append(f"- [{x['id']}]" + (f"({kind}・{x['fact']})" if note or kind.startswith("流星群") else f"(星の見送り・{x['fact']})" if x.get("fact") else f"({kind})" if kind == "月と惑星" else "(星)") + f" {x['text']}")
     tail_note = {"data_runs": "モデルの回。答えの末尾、出典の前に、調べた座数の文に続けて書く。書かなくても verify が調べた座数の文のすぐあとに置く",
                  "when_notice": "答えの最初の文。書かなくても verify が答えのいちばん最初に置く"}

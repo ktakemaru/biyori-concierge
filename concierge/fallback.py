@@ -380,7 +380,7 @@ def _star_notes(brief, shown):
     if L["star_regime"] and any(s["regime"] == "ECMWF" for s in shown):
         out.append(_ln(L["star_regime"]))
     ids = {s["id"] for s in shown}
-    return out + [_ln(x) for x in L["star_lifts"] if x["fact"] in ids]
+    return out + [_ln(x) for x in L["star_lifts"] if set(x.get("facts") or [x["fact"]]) & ids]      # facts: 冬山の注意を 1 回だけ書いた文(2026-12-18 L5)
 
 
 def _star_skips(brief):
