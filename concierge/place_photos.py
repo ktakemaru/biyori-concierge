@@ -55,7 +55,8 @@ def fetch(brief, ids, c, candidates=False, run=None):
     pc = c["concierge"]["map"]["html"]["photos"]
     refs = refs_of(brief, ids)[: pc["max_places"]]
     path = Path(((c.get("ikimonobiyori") or {}).get("path")) or "C:/ikimonobiyori")
-    if not refs or not (path / "ikimonobiyori").is_dir() or (run is None and os.environ.get("BIYORI_UNDER_TEST") == "1"):
+    under_test = os.environ.get("BIYORI_UNDER_TEST") == "1" or os.environ.get("BIYORI_CONCIERGE_TEST_CLOCK") == "1"     # livepoint._under_test と同じ(2026-12-18)
+    if not refs or not (path / "ikimonobiyori").is_dir() or (run is None and under_test):
         return {}
     try:
         r = (run or NT._run)(argv(sys.executable, refs, candidates), path, pc["timeout_s"])
