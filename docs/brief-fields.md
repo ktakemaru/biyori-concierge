@@ -128,7 +128,7 @@
 | `[T1]`〜 | `stars.counts[]` | 夜ごとの状態と件数。`state` = `passed`(250km 以内に条件を通った地点がある)/ `moon`(月の無い時間帯で調べていない = `window_kind: dark`)/ `none_passed`(調べたが無い)/ `not_examined`(調べていない) |
 
 - 資料に入れる地点は、`window_kind` が `moon_free` の夜に `status` が `passed` で、`site_id` があり、出発地から直線 250km 以内のもの。`dark` の夜の `passed`(月が出ている夜に雲と光害だけ通った地点)は使わない(仮置き)。
-- 夜ごとに `top_per_night`(5)+ 近くに山がある地点 `with_mountain_per_night`(3)+ 案で山に付く地点。並びは 主軸を先 → ホシビヨリの順位(候補の夜だけにある `rank`)→ その夜の中の順位(`night_rank`。新しい出力だけ。資料の `night_rank`。答えに書かない)→ 直線距離 → `site_id`。
+- 夜ごとに `top_per_night`(5)+ 近くに山がある地点 `with_mountain_per_night`(3)+ 案で山に付く地点。並びは 主軸を先 → ホシビヨリの答えの一覧の順(`list_rank`。近場の枠つき。棚にあるときだけ。2026-12-18)→ ホシビヨリの順位(候補の夜だけにある `rank`)→ その夜の中の順位(`night_rank`。新しい出力だけ。資料の `night_rank`。答えに書かない)→ 直線距離 → `site_id`。
 - 値(`values`): 晴れ間の時間帯(`clear_start`〜`clear_end`)・月の無い時間帯(`window_start`〜`window_end`)・晴れ間の長さ(`clear_hours`。0.1 時間の刻み。丸めたら「約」)。名前は、ホシビヨリの画面・README の「晴れ間」「月の無い時間帯」。
 - 出していない値: `mean_obstruction`(視界遮蔽雲量。山の雲量と並ぶと読み違えるため)・`alr`(日本で未較正の相対指数)・`score`・`lp_index`・`winter_milky_way`。
 - モード: 天の川モードの候補(`finals` + `outlooks`)が `thresholds.milkyway_few_results`(5)より少なければ星空・星座モード、そうでなければ天の川モード(ホシビヨリの画面の案内と同じ決まり。`config.yaml` `concierge.stars.mode_rule`。仮置き)。

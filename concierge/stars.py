@@ -113,6 +113,8 @@ def _site_fact(s, night, site, d, rank, origin, B, c):
         out["window_end"] = end
     if "night_rank" in s:                       # その夜の中の順位(新しい出力だけ。無い出力の資料は 1 バイトも変えない)。答えに書かない(rank と同じ)
         out["night_rank"] = s["night_rank"]
+    if "list_rank" in s:                        # ホシビヨリの答えの一覧の順(近場の枠つき。2026-12-18 本人の決定 10 番)。無い棚の資料は 1 バイトも変えない。答えに書かない
+        out["list_rank"] = s["list_rank"]
     if "origin" in site:                        # 地点の出どころ(新しい出力だけ。ODbL の表示に使う)
         out["origin"] = site["origin"]
     return out
@@ -150,13 +152,17 @@ def window_end_line(f):
     return f"{head}{at} ごろに月(輝面{w['illuminated_pct']}%)が出るので、{when}。"
 
 
-def site_key(f, km):
+def site_key(f, km, list_order=True):
     """地点の並び: 主軸の地点を先 → ホシビヨリの候補の夜の順位 rank(無ければあと)→ その夜の中の順位 night_rank(rank が無い地点だけ効く。
     無ければあと)→ 直線距離の近い順 → site_id。night_rank の無い出力(1.2.0)では、今までの並びと同じ(docs/hoshibiyori-mapping.md 2.1)。
     登山が必要な地点は、登山を前提にした質問のときだけ候補に入るので、そのときは先に出す(2026-12-16)。
-    候補の夜で rank がある地点は rank を先に使う(ホシビヨリの画面と同じ並び。MSM の夜の 2 つの並びの食い違いは rank が勝つ。仮置き)。"""
-    nr = f.get("night_rank")
-    return (f.get("access") != SA.MOUNTAINEERING, f["group"] != "primary", f["rank"] is None, f["rank"] or 0, nr is None, nr or 0, km, f["site_id"])
+    候補の夜で rank がある地点は rank を先に使う(ホシビヨリの画面と同じ並び。MSM の夜の 2 つの並びの食い違いは rank が勝つ。仮置き)。
+    棚に list_rank(ホシビヨリの答えの一覧の順。近場の枠つき)がある地点は、それを rank より先に使う(2026-12-18 本人の決定 10 番。ホシビヨリ単体の
+    答えと同じ順にする)。list_rank の無い地点(一覧の外・欄の無い古い棚)は、そのあとに今までの並び。欄の無い棚では、今までの並びと同じ。
+    list_order=False は list_rank を使わない今までの並び(「合わせるなら」の山の近くの星を選ぶとき。指示書で変えないとされた)。"""
+    nr, lr = f.get("night_rank"), (f.get("list_rank") if list_order else None)
+    return (f.get("access") != SA.MOUNTAINEERING, f["group"] != "primary", lr is None, lr or 0,
+            f["rank"] is None, f["rank"] or 0, nr is None, nr or 0, km, f["site_id"])
 
 
 def dark_total(a):
@@ -755,7 +761,7 @@ def plan(stars, facts, all_by_day, coords, star_first, B, c):
 
     for order, f in enumerate(sorted([f for f in facts if f["main_ok"]], key=lambda f: (f["date"], B.main_key(f)))):      # 山が起点の案
         lat, lon = coords[f["mountain_id"]]
-        hits = sorted([(site_key(s, km), s, km) for s in stars["pool"].get(f["date"], []) for km in [_km(B, lat, lon, s)] if km <= near], key=lambda x: x[0])
+        hits = sorted([(site_key(s, km, list_order=False), s, km) for s in stars["pool"].get(f["date"], []) for km in [_km(B, lat, lon, s)] if km <= near], key=lambda x: x[0])
         star = put_s(hits[0][1], "near") if hits else None
         plans.append({"date": f["date"], "kind": "mountain", "order": order, "y": f, "s": star, "km": hits[0][2] if hits else None,
                       "others": max(0, len(hits) - 1)})
