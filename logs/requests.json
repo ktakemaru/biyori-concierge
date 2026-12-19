@@ -1,0 +1,65 @@
+{
+ "schema": "biyori-request-log/1",
+ "started_at": "2026-12-19T22:38:06+09:00",
+ "finished_at": "2026-12-19T22:48:48+09:00",
+ "estimated_calls_note": "estimated_calls は推定(Open-Meteo の公式の換算式は未確認。config.yaml の estimated_calls)",
+ "total": {
+  "requests": 852,
+  "by_host": {
+   "api.open-meteo.com": 852
+  },
+  "by_status": {
+   "200": 852
+  },
+  "by_error": {},
+  "http_429_kinds": {},
+  "estimated_calls": 2743
+ },
+ "agents": {
+  "yamabiyori": {
+   "requests": 231,
+   "by_host": {
+    "api.open-meteo.com": 231
+   },
+   "by_status": {
+    "200": 231
+   },
+   "by_error": {},
+   "estimated_calls": 1238,
+   "aborted": null,
+   "blocked_host": null,
+   "http_429": 0,
+   "http_429_tolerated": 0,
+   "http_429_kinds": {}
+  },
+  "hoshibiyori": {
+   "requests": 617,
+   "by_host": {
+    "api.open-meteo.com": 617
+   },
+   "by_status": {
+    "200": 617
+   },
+   "by_error": {},
+   "estimated_calls": 1505,
+   "aborted": null,
+   "blocked_host": null,
+   "http_429": 0,
+   "http_429_tolerated": 0,
+   "http_429_kinds": {}
+  }
+ },
+ "metadata": {
+  "requests": 4,
+  "by_host": {
+   "api.open-meteo.com": 4
+  },
+  "by_status": {
+   "200": 4
+  },
+  "by_error": {},
+  "http_429_kinds": {},
+  "estimated_calls": 0,
+  "aborted": null
+ }
+}
